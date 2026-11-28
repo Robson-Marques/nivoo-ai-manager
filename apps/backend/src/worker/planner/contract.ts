@@ -1,5 +1,5 @@
 import { bancoDeTesteDisponivel,TEXTO_BANCO_DE_TESTE } from '../../common/banco-de-teste';
-import { TEXTO_FOTOS,TEXTO_PADRAO_DAS_TELAS,TEXTO_ROTEIRO,TEXTO_SISTEMA_RODANDO } from '../../common/exec';
+import { TEXTO_SISTEMA_RODANDO } from '../../common/exec';
 import { mediaPlannerRules,mediaOptionalGenerationRules,mediaImageGenerationRules } from '../../specialties/media/planner-contract';
 import type { PlannerCapabilities } from './capabilities';
 
@@ -82,15 +82,12 @@ export function plannerRules(capabilities:PlannerCapabilities):string[]{
       ...(softwareInterface ? [
         ...(bancoDeTesteDisponivel() ? TEXTO_BANCO_DE_TESTE : ['- Este servidor não oferece banco de teste: testes que precisam de PostgreSQL ficam de fora (diga quais).']),
         ...TEXTO_SISTEMA_RODANDO,
-        ...(studioWorkflow?[
-          '- Ferramentas disponíveis para a evidência prevista pelo método: nivoo-fotos, nivoo-roteiro e nivoo-conferir-telas. Na construção, a validação é mínima e proporcional; a evidência integrada ocorre na aceitação da Capability quando estruturalmente completa. Não exija homologação global por slice.',
-          '- Siga a disciplina original de integridade visual/interativa; a referência da tela, os estados e as evidências são determinados pelo método, sem inspecionar código antes do gate.',
-        ]:[...TEXTO_FOTOS,...TEXTO_ROTEIRO,...TEXTO_PADRAO_DAS_TELAS]),
+        '- CONFERÊNCIA VISUAL É DO USUÁRIO, NÃO DO SOFTWARE. A verificação AUTOMÁTICA da interface é só de CÓDIGO: build, typecheck e os testes reais do projeto (erros de código, tipagem e grafia ficam com a disciplina de qualidade). NÃO gere etapa cuja verifyCommand abra navegador, tire fotos ou rode roteiro de tela para VALIDAR a interface — nada de nivoo-conferir-telas, nivoo-roteiro, nivoo-fotos, Playwright ou Chromium como portão. O que o sistema garante é que o app BUILDA e SOBE na prévia; quem confere se a tela está certa é o USUÁRIO, olhando a prévia, e a aceitação visual é uma decisão manual (MANUAL_APPROVAL) dele. NUNCA bloqueie a entrega numa foto de tela.',
         '- PRÉVIA: o usuário vê o site/sistema rodando ao lado da conversa ("Ver o projeto"). Site com index.html e package.json com',
         '  "dev"/"start" são detectados; se o projeto liga de outro jeito (monorepo, outra pasta, comando próprio), inclua no plano',
         '  um nivoo-previa.json na raiz: {"tipo":"servidor","pasta":"apps/web","instalar":"pnpm install","comando":"pnpm dev --port $PORT","caminho":"/"}',
         '  Se o software exigir outras variáveis para iniciar, declare seus nomes e configure/teste valores sintéticos próprios da prévia. O operador pode cadastrar PREVIA_ENV_<NOME> nas variáveis do projeto; somente a prévia recebe <NOME>. Nunca use credenciais de produção, nem registre senhas no Git. Não suprima a causa de uma falha de inicialização: registre código e detalhe seguro, sem segredos.',
-        '  O comando de início precisa funcionar em uma cópia limpa, com banco descartável vazio e somente as variáveis oferecidas pelo Nivoo. Inclua na preparação/início as migrações reais necessárias, sem depender de arquivos ignorados, dados ou processos da conferência. A aceitação existente deve exercitar esse mesmo comando e caminho; não criar outra revisão por IA.',
+        '  O comando de início precisa funcionar em uma cópia limpa, com banco descartável vazio e somente as variáveis oferecidas pelo Nivoo. Inclua na preparação/início as migrações reais necessárias, sem depender de arquivos ignorados, dados ou processos da conferência. A verificação automática confirma só que esse comando SOBE a prévia (build + inicialização reais); a conferência visual do funcionamento é do usuário na prévia, com aprovação manual — não crie roteiro de navegador nem teste de tela por IA.',
         '  (o sistema ouve em $PORT e recebe o banco de teste) ou {"tipo":"estatico","pasta":"dist"}.',
       ] : []),
       ...(capabilities.codexImageProvider ? [] : ['- IMAGENS INÉDITAS: use somente uma rota de geração/exportação suportada ou os ativos reais disponíveis; não invente imagens binárias com código.']),
