@@ -25,6 +25,18 @@ describe('Recuperação de trabalho',()=>{
     expect(decideFailedAttempt(job,['command not found'],'command not found','','local-shell',false,'command not found').kind).toBe('blocked');
     expect(decideFailedAttempt(job,['unrecognized arguments: --bad'],'unrecognized arguments: --bad','','local-shell',false,'unrecognized arguments: --bad').kind).toBe('blocked');
   });
+  it('trata falha de ambiente (navegador ausente no servidor) como bloqueio imediato, não culpa da IA',()=>{
+    const chrom='Conferência interrompida na verificação "roteiro de navegador em computador e celular" (CHROMIUM_INDISPONIVEL)';
+    // IA, PRIMEIRA ocorrência: já bloqueia — não gasta 3 sessões/tokens repetindo.
+    const r=decideFailedAttempt(job,[chrom],chrom,'npm run verify:pilot','codex-cli',true,'');
+    expect(r.kind).toBe('blocked');
+    expect(r.detail).toMatch(/AMBIENTE/);
+    expect(r.detail).toMatch(/Chromium/);
+    // "Executable doesn't exist" do Playwright (navegador não instalado) também.
+    expect(decideFailedAttempt(job,["browserType.launch: Executable doesn't exist"],"browserType.launch: Executable doesn't exist",'npm test','codex-cli',true,'').kind).toBe('blocked');
+    // Uma falha normal da IA (teste quebrando) continua sendo retry, não bloqueio.
+    expect(decideFailedAttempt(job,['AssertionError: esperado 1'],'AssertionError: esperado 1','npm test','codex-cli',true,'AssertionError: esperado 1').kind).toBe('retry');
+  });
   it('distingue progresso de repetição de sessão',()=>{
     const progress={...stagnant,treeAfter:'next'};
     expect(decideSessionContinuation(job,[progress,progress,progress]).kind).toBe('continue');
