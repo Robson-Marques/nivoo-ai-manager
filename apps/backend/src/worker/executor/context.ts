@@ -1,5 +1,6 @@
 import { liquidGlassTemplateContext } from '../../projects/liquid-glass-template';
 import { liquidGlassComponentsContext } from '../../projects/liquid-glass-components';
+import { liquidGlassStarterContext } from '../../projects/liquid-glass-starter';
 import { adoptionOf,adoptionSummaries } from '../../jobs/workflow/adoption-contract';
 import { adoptionInventorySpec } from '../../jobs/workflow/adoption-evidence';
 import { verificationDiagnostic } from './verification-diagnostic';
@@ -148,6 +149,7 @@ export async function buildExecutionContext(prisma:PrismaService,workspace:Works
         add('fontes-visuais',visualFontAssetsContext(visual.profile,worktree));
         if(adoptsGlass&&!skillIds.includes('software-liquid-glass'))add('pacote-adocao-original',[...liquidGlassTemplateContext(worktree),...liquidGlassComponentsContext(worktree)]);
       }
+      if((adoptsGlass||skillIds.includes('software-liquid-glass'))&&worktree)add('esqueleto-liquid-glass',liquidGlassStarterContext(worktree));
     }
     if(worktree){
       writeStageCard(worktree,stageCard(step,steps,priorAttempts,checkpoint,stepCheckpoint));
