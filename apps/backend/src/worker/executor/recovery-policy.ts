@@ -9,6 +9,12 @@ export function isRepairStep(key:string):boolean{return /^reparo-[a-z0-9_-]+-\d+
 export function immutableCommandFailure(diagnostic:string):boolean{
   return /command not found|comando não encontrado|permission denied|permissão negada|(?:unrecognized|unknown) (?:arguments?|options?)|the following arguments are required:|invalid option|opção inválida|syntax error near unexpected token/i.test(diagnostic);
 }
+/** Falha de AMBIENTE do servidor (ex.: navegador sem tela ausente para as fotos
+ * das telas), que a IA não tem como consertar: repetir só queima sessões/tokens.
+ * Bloqueia com orientação para o servidor, sem responsabilizar a IA. */
+export function environmentFailure(text:string):boolean{
+  return /CHROMIUM_INDISPON|CHROMIUM_PROVISIONAMENTO|CHROMIUM_[A-Z_]*FALHOU|Executable doesn.?t exist|Host system is missing (?:dependencies|libraries)|missing dependencies to run browser|Failed to (?:download|install)\b[^\n]{0,80}(?:chromium|browser)|playwright[^\n]{0,80}(?:install|download)[^\n]{0,40}(?:tim(?:ed)?.?out|ETIMEDOUT|ECONNRESET|falh)|navegador sem tela[^\n]{0,40}indispon/i.test(text);
+}
 export function decideFailedAttempt(job:FailureJob,errors:Array<string|null>,current:string,command:string,providerId:string,isAi:boolean,diagnostic:string){
   const repetitions=repeticoesDoMesmoErro(errors,current,command);
   // Um TIMEOUT não é "repetição improdutiva de conteúdo": é problema de tempo.
@@ -16,6 +22,11 @@ export function decideFailedAttempt(job:FailureJob,errors:Array<string|null>,cur
   // de tempo do job (maxDurationSec → LIMITE_TEMPO) e o teto de tentativas. Senão
   // 3 timeouts seguidos bloqueariam como "repetição" antes de o tempo total estourar.
   const ehTimeout=/^timeout após \d+\s*ms$/.test(current.trim());
+  // Falha de AMBIENTE (navegador sem tela ausente no servidor etc.): a IA não
+  // conserta isso, então não gasta mais sessões repetindo — bloqueia já com
+  // orientação para o servidor, preservando o trabalho e as verificações.
+  if(current.trim()&&(environmentFailure(current)||environmentFailure(diagnostic)))
+    return {kind:'blocked' as const,repetitions,detail:'A conferência precisa de um navegador sem tela (Chromium) indisponível no servidor — é problema de AMBIENTE, não do código, e repetir não resolve. Instale o Chromium no servidor (ex.: PLAYWRIGHT_BROWSERS_PATH=/opt/nivoo/navegadores node node_modules/playwright-core/cli.js install --with-deps chromium) e retome a etapa. Trabalho e verificações anteriores preservados. Detalhe: '+current.slice(-400)};
   // Limite configurado baixo (< 3) é um teto de TOTAL de tentativas da etapa, não
   // de "mesmo erro": vale mesmo quando as falhas variam a cada tentativa. (errors já
   // inclui a tentativa FALHA atual, então errors.length é o total de tentativas.)

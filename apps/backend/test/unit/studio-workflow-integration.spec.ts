@@ -21,6 +21,10 @@ describe('Studio Workflow e Skills coexistem',()=>{
     const rules=plannerRules({media:false,softwareInterface:true,studioWorkflow:true,paidVideo:false}).join('\n');
     expect(rules).toContain('Ausência de especialidade segue specialty-creation.md');
     expect(rules).toContain('Não repita aceitação global por slice');
+    // Criar um produto no Studio Workflow vai até o FIM (produto completo faseado), não para num piloto.
+    expect(rules).toContain('produto COMPLETO E FUNCIONAL');
+    expect(rules).toContain('NUNCA entregue só um piloto');
+    expect(rules).toContain('NÃO é construção parcial');
     expect(rules).toContain('O campo texto do plano É o Relatório de alinhamento');
     expect(rules).not.toContain('ausência de catálogo de especialidades');
     expect(rules).not.toContain('Leia integralmente o componente relevante');
