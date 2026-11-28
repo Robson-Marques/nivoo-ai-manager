@@ -72,6 +72,12 @@
 .nv-vs-preview[data-style=premium-dark] .nv-vs-demo-plain:has(.nv-vs-demo-nav){border-top:2px solid var(--vs-accent)}
 /* Layout only. Optical refraction, tint and rim are the original Liqui kernel. */
 .nv-vs-optical.nv-vs-preview{isolation:isolate;position:relative;border-radius:22px;background:var(--vs-bg);color:var(--vs-text)}
+/* No modo Liquid Glass, os painéis de dados e campos NÃO podem pintar um fundo
+ * branco sólido por cima do vidro (o "chapado branco"): usam um fosco translúcido
+ * para o vidro aparecer, mantendo o texto legível sobre dado denso. */
+.nv-vs-optical .nv-vs-demo-data-inner{background:color-mix(in srgb,var(--vs-surface) 40%,transparent);backdrop-filter:blur(2px)}
+.nv-vs-optical .nv-vs-faux-input{background:color-mix(in srgb,var(--vs-raised) 46%,transparent)}
+.nv-vs-optical .nv-vs-sample-form>div>.nv-vs-faux-input{background:color-mix(in srgb,var(--vs-raised) 46%,transparent)}
 .nv-vs-optical .nv-vs-preview-action{border-radius:999px}
 .nv-vs-error{font-weight:600}
 .nv-visual-selector textarea{display:block;width:100%;box-sizing:border-box;margin-block:6px}
