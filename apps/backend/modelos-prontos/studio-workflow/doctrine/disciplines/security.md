@@ -221,4 +221,3 @@ codigo nem relatorio proprio separado.
 | Versao | Estado | Revisao | Impacto |
 |---|---|---|---|
 | 1.0.0 | draft | Proposto pelo responsável pelo projeto em 2026-09-02 | Etapa 3.2. Segundo corpo profundo de disciplina da doutrina: lente agnostica de risco de seguranca (10 dimensoes, principios operacionais, escala de risco qualitativa, checklist de 12 perguntas, fronteiras com arquitetura/autenticacao/autorizacao/integracoes/observabilidade e com o Blueprint futuro). Sem fato de projeto, sem auditoria, sem threat model imposto, sem integracao com o alinhador. Permanece `draft`; promocao e eventual ligacao ao fluxo sao etapas posteriores. |
-

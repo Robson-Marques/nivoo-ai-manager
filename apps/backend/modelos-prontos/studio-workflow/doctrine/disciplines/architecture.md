@@ -204,4 +204,3 @@ alteracao de codigo nem relatorio proprio separado.
 | Versao | Estado | Revisao | Impacto |
 |---|---|---|---|
 | 1.0.0 | draft | Proposto pelo responsável pelo projeto em 2026-09-02 | Etapa 3.1. Primeiro corpo profundo de disciplina da doutrina: lente agnostica de arquitetura/impacto estrutural (10 dimensoes, escala de risco qualitativa, checklist obrigatorio, fronteira com o Architecture Blueprint). Sem fato de projeto, sem padrao imposto, sem auditoria de codigo, sem integracao com o alinhador. Permanece `draft`; promocao e eventual ligacao ao fluxo sao etapas posteriores. |
-

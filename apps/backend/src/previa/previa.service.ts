@@ -147,6 +147,39 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
 
   /** Como rodar o projeto (arquivo nivoo-previa.json ou detecção). Null se não há nada para mostrar. */
   static comoRodar(dir: string): ComoRodar | null {
+    const detectarServidor = (): ComoRodar | null => {
+      const pacote = path.join(dir, 'package.json');
+      if (!fs.existsSync(pacote)) return null;
+      let pj: any = {};
+      try {
+        pj = JSON.parse(fs.readFileSync(pacote, 'utf8'));
+      } catch {
+        return null;
+      }
+      const scripts = pj.scripts ?? {};
+      const nome = scripts.dev ? 'dev' : scripts.start ? 'start' : null;
+      if (!nome) return null;
+      const s = String(scripts[nome]);
+      // Servidores de desenvolvimento que não leem $PORT: a porta vai como argumento.
+      const vite = /\bvite\b/.test(s);
+      const extra = vite ? ' -- --port $PORT --host 127.0.0.1 --strictPort' : /\bnext\b/.test(s) ? ' -- -p $PORT -H 127.0.0.1' : '';
+      const gerenciador = fs.existsSync(path.join(dir, 'pnpm-lock.yaml')) ? 'pnpm' : fs.existsSync(path.join(dir, 'yarn.lock')) ? 'yarn' : 'npm';
+      const instalar = gerenciador === 'pnpm' ? 'pnpm install --frozen-lockfile || pnpm install' : gerenciador === 'yarn' ? 'yarn install' : fs.existsSync(path.join(dir, 'package-lock.json')) ? 'npm ci || npm install' : 'npm install';
+      return { tipo: 'servidor', pasta: '.', instalar, comando: `${gerenciador} run ${nome}${extra}`, caminho: '/', origem: `package.json (script "${nome}")` };
+    };
+
+    const fonteViteSemBuild = (pasta: string): boolean => {
+      if (pasta !== '.') return false;
+      const index = path.join(dir, 'index.html');
+      if (!fs.existsSync(index) || !fs.existsSync(path.join(dir, 'package.json'))) return false;
+      let html = '';
+      try { html = fs.readFileSync(index, 'utf8'); } catch { return false; }
+      // Servir a raiz de um projeto Vite/React deixa o navegador tentando executar
+      // TS/TSX/JSX cru. A prévia precisa ligar o dev server ou servir dist/.
+      return /<script\b[^>]*\bsrc=["'][^"']+\.(?:ts|tsx|mts|cts|jsx|mjsx)(?:["'?#]|$)/i.test(html)
+        || (fs.existsSync(path.join(dir, 'vite.config.ts')) || fs.existsSync(path.join(dir, 'vite.config.js')) || fs.existsSync(path.join(dir, 'vite.config.mjs')));
+    };
+
     const cfgArq = path.join(dir, 'nivoo-previa.json');
     if (fs.existsSync(cfgArq)) {
       let c: any;
@@ -157,28 +190,14 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
       }
       const pasta = String(c.pasta ?? '.').replace(/^\/+/, '') || '.';
       const tipo = c.tipo === 'estatico' || (!c.comando && c.tipo !== 'servidor') ? 'estatico' : 'servidor';
+      if (tipo === 'estatico' && fonteViteSemBuild(pasta)) {
+        const servidor = detectarServidor();
+        if (servidor) return servidor;
+      }
       return { tipo, pasta, instalar: c.instalar ? String(c.instalar) : undefined, comando: c.comando ? String(c.comando) : undefined, caminho: String(c.caminho ?? '/'), origem: 'nivoo-previa.json' };
     }
-    const pacote = path.join(dir, 'package.json');
-    if (fs.existsSync(pacote)) {
-      let pj: any = {};
-      try {
-        pj = JSON.parse(fs.readFileSync(pacote, 'utf8'));
-      } catch {
-        /* package.json quebrado: segue para o site estático */
-      }
-      const scripts = pj.scripts ?? {};
-      const nome = scripts.dev ? 'dev' : scripts.start ? 'start' : null;
-      if (nome) {
-        const s = String(scripts[nome]);
-        // Servidores de desenvolvimento que não leem $PORT: a porta vai como argumento.
-        const vite = /\bvite\b/.test(s);
-        const extra = vite ? ' -- --port $PORT --host 127.0.0.1 --strictPort' : /\bnext\b/.test(s) ? ' -- -p $PORT -H 127.0.0.1' : '';
-        const gerenciador = fs.existsSync(path.join(dir, 'pnpm-lock.yaml')) ? 'pnpm' : fs.existsSync(path.join(dir, 'yarn.lock')) ? 'yarn' : 'npm';
-        const instalar = gerenciador === 'pnpm' ? 'pnpm install --frozen-lockfile || pnpm install' : gerenciador === 'yarn' ? 'yarn install' : fs.existsSync(path.join(dir, 'package-lock.json')) ? 'npm ci || npm install' : 'npm install';
-        return { tipo: 'servidor', pasta: '.', instalar, comando: `${gerenciador} run ${nome}${extra}`, caminho: '/', origem: `package.json (script "${nome}")` };
-      }
-    }
+    const servidor = detectarServidor();
+    if (servidor) return servidor;
     for (const pasta of ['.', 'public', 'dist', 'build', 'site', 'docs', 'www']) {
       if (fs.existsSync(path.join(dir, pasta, 'index.html'))) return { tipo: 'estatico', pasta, caminho: '/', origem: `${pasta === '.' ? '' : `${pasta}/`}index.html` };
     }

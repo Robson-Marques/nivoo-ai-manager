@@ -1,14 +1,19 @@
 import {studioAlignmentSkills,selectSkills} from '../../src/specialties/skills';
-import {findTemplate,AREAS_INSTALADAS} from '../../src/areas/area-templates';
+import {findTemplate,AREAS_INSTALADAS,STUDIO_WORKFLOW_VERSION} from '../../src/areas/area-templates';
 import {plannerRules} from '../../src/worker/planner/contract';
 describe('Studio Workflow e Skills coexistem',()=>{
   it('disponibiliza o pacote original e mantém a base Software',()=>{
     const t=findTemplate('studio-workflow')!;
     expect(AREAS_INSTALADAS).toContain('software');
     expect(AREAS_INSTALADAS).toContain('studio-workflow');
-    expect(Object.keys(t.baseFiles)).toHaveLength(18);
+    expect(STUDIO_WORKFLOW_VERSION).toBe('4.2.2');
+    expect(Object.keys(t.baseFiles)).toHaveLength(37);
     expect(t.baseFiles['capability-contract.md']).toContain('Capability Acceptance');
     expect(t.baseFiles['architecture-baseline.md']).toContain('Architecture Recovery');
+    expect(t.baseFiles['shared/software-delivery-contract.md']).toContain('software instalável, atualizável e conferível');
+    expect(t.baseFiles['shared/structural-documentation.md']).toContain('Registro-Mestre da Memória Estrutural');
+    expect(t.baseFiles['validation/agent-validation-contract.md']).toContain('workflow.agent-validation');
+    expect(t.baseFiles['validation/scenarios/03-evidence-before-completion.md']).toContain('Evidência antes da conclusão');
   });
   it('ativa requisitos e especificação no alinhamento e preserva as três orientações na capacidade',()=>{
     expect(studioAlignmentSkills().map(s=>s.id)).toEqual(expect.arrayContaining(['software-requisitos','software-especificacao']));
@@ -26,6 +31,10 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).toContain('NUNCA entregue só um piloto');
     expect(rules).toContain('NÃO é construção parcial');
     expect(rules).toContain('O campo texto do plano É o Relatório de alinhamento');
+    expect(rules).toContain('STUDIO WORKFLOW 4.2.2');
+    expect(rules).toContain('shared/software-delivery-contract.md');
+    expect(rules).toContain('shared/structural-documentation.md');
+    expect(rules).toContain('validação comportamental em validation/');
     expect(rules).not.toContain('ausência de catálogo de especialidades');
     expect(rules).not.toContain('Leia integralmente o componente relevante');
     const normal=plannerRules({media:false,softwareInterface:true,paidVideo:false}).join('\n');

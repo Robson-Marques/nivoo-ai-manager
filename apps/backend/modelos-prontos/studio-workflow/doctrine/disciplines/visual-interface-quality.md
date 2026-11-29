@@ -282,4 +282,3 @@ Em remodelagem guiada por referencias, acrescenta:
 | 1.5.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. A superficie global de creditos/informacoes passa a concentrar fornecedores tecnicos e atribuicoes aplicaveis; telas operacionais nao sao poluidas com repeticao. |
 | 1.6.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Flaticon entra como catalogo aprovado complementar ao Icons8; introduz selecao assistida de ate tres candidatos e rastreia autor/licenca quando a escolha vier do Flaticon. |
 | 1.7.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-30 | MINOR. Iconoir, Phosphor, Tabler e Font Awesome Free tornam-se fontes primarias sem credito visual; Simple Icons atende marcas verificadas. Icons8 e Flaticon passam a excecoes licenciadas. |
-

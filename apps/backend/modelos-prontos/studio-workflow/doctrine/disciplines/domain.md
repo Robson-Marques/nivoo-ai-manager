@@ -153,4 +153,3 @@ conhecido entre fontes, se existir. O formato do Blueprint nao e definido aqui
 | Versao | Estado | Revisao | Impacto |
 |---|---|---|---|
 | 1.0.0 | draft | Proposto pelo responsável pelo projeto em 2026-09-02 | Etapa 3.5. Lente minima de dominio/regra de negocio — fecha a pergunta semantica orfa da Etapa 3.4. Propositalmente mais curta que arquitetura/seguranca/testes: orienta a localizar a regra, nao inventa-la, distinguir regra de implementacao e sinalizar ambiguidade/conflito. Sem regra de projeto, sem metodologia de dominio imposta, sem alteracao do gate. Fecha o tier `core` da doutrina (documentacao permanece so no indice, por decisao da Etapa 3.4). Permanece `draft`; promocao e ligacao ao fluxo sao etapas posteriores. |
-

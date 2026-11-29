@@ -5,6 +5,7 @@ import { currentMediaBaseRules } from '../specialties/media/runtime-profile';
 import { softwareInterfaceEnabled } from '../specialties/scope';
 import { visualProfileContext } from './visual-profile';
 import { activeBaseMaterial } from '../areas/retired-studio';
+import { STUDIO_WORKFLOW_VERSION } from '../areas/area-templates';
 
 const MAX_LISTED_FILES = 300;
 
@@ -47,7 +48,7 @@ export class ProjectProfileService {
       '',
       `## Regras da base "${project.area.name}" (versão ${baseRules?.version ?? 0})`,
       currentMediaBaseRules(project.area, baseRules?.text ?? '(sem regras)'),
-      ...(project.area.template==='studio-workflow'?['','## Studio Workflow — método ativo','Siga o pacote original de contexto/base/ conforme seu índice README.md e prompt-alinhamento.md. Use as Skills nativas como recursos da especialidade na execução, subordinadas às regras do projeto e ao método. O Nivoo executa as verificações existentes; não abra um novo revisor ou ciclo só por causa da metodologia. Distingua alinhamento, maturidade estrutural, Capability Contract, slices e aceitação integrada.']:[]),
+      ...(project.area.template==='studio-workflow'?['',`## Studio Workflow ${STUDIO_WORKFLOW_VERSION} — método ativo`,'Siga o pacote original de contexto/base/ conforme seu índice README.md e prompt-alinhamento.md. Use as Skills nativas como recursos da especialidade na execução, subordinadas às regras do projeto e ao método. O Nivoo executa as verificações existentes; não abra um novo revisor ou ciclo só por causa da metodologia. Distingua alinhamento, maturidade estrutural, Capability Contract, slices e aceitação integrada.','Quando houver módulo, dependência, consumidor ou retomada, use o contrato de documentação estrutural e o RMME do projeto. Quando houver instalação, atualização, rollback, recuperação ou prévia, use o contrato de entrega de software. Quando a própria regra, contrato ou protocolo do Workflow mudar, use a validação comportamental em contexto/base/validation/ e registre evidência.']:[]),
       '',
       `## Regras deste projeto (versão ${projectRules?.version ?? 0})`,
       projectRules?.text ?? '(o projeto ainda não tem regras próprias; valem as da base)',

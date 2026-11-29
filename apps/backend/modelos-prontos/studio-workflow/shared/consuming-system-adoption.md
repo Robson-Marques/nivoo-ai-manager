@@ -2,10 +2,10 @@
 schema: prompt-framework/v1
 id: workflow.consuming-system-adoption
 kind: capability
-version: 1.0.0
+version: 1.1.0
 status: released
 title: Governar a adoção controlada de um artefato externo (DS, framework, biblioteca) por um sistema consumidor
-extends: workflow.system-change-base@2.0.0
+extends: workflow.system-change-base@2.1.0
 policy_refs:
   - project.rules
   - project.source-of-truth
@@ -24,9 +24,9 @@ owners:
   - project-owner
 reviewers:
   - project-owner
-reviewed_at: "2026-07-23"
-released_at: "2026-07-23"
-change_reason: Nova capability agnóstica; extraída de padrão recorrente (Meta API no Studio UX; STUDIO-WORKFLOW nos 5 projetos; Studio UX no AquaPark). Adoção não é implementação em lote; é decisão + mapeamento + rollout faseado com coexistência.
+reviewed_at: "2026-11-19"
+released_at: "2026-11-19"
+change_reason: "MINOR 1.0.0 -> 1.1.0. Adota `workflow.system-change-base@2.1.0` para que pilotos, adapters, bridges e migracoes de callsites sigam o perfil normativo de implementacao de codigo e revisao integral do diff."
 ---
 
 # Adoção de artefato externo por sistema consumidor
@@ -45,7 +45,7 @@ Governar a decisão, o mapeamento e o rollout faseado da adoção de um artefato
 
 - **Regras do repositório consumidor** (`project.rules`): `CLAUDE.md`/`AGENTS.md` do repo que adota — inclui regras de governança de mudança, uma frente por vez, checkpoint entre frentes, sweeps mecânicos 1 arquivo por vez.
 - **Regras do artefato externo** (`external-artifact.rules`): documentação e regras que o próprio artefato publica (ex.: um DS que proíbe modal-sobre-modal; um framework que exige tal padrão de importação). **Ler antes** de decidir o mapeamento.
-- **`workflow.system-change-base@2.0.0`**: capability base que este ativo estende — gate **Fazer**, fontes antes de editar, documentação viva e menor mudança coesa permanecem em vigor.
+- **`workflow.system-change-base@2.1.0`**: capability base que este ativo estende — gate **Fazer**, fontes antes de editar, documentação viva, menor mudança coesa e perfil normativo de implementacao de codigo permanecem em vigor.
 - **`contexto/base/COMO-INTERAGIR-COM-O-RESPONSAVEL.md`**: regras universais de interação.
 
 ## Responsabilidades
@@ -104,11 +104,11 @@ Governar a decisão, o mapeamento e o rollout faseado da adoção de um artefato
 
 ## Como um projeto instancia esta capability
 
-Uma frente concreta de adoção em um projeto vira uma **task** local com namespace do projeto. Exemplo: `aquapark.studio-ux-adoption@1.0.0` (`kind: task`), com `extends: workflow.consuming-system-adoption@1.0.0`. A task local instancia o `external_artifact_identity` concreto (qual DS, qual versão) e aponta `policy_refs` para os arquivos reais do repo (o `CLAUDE.md` do consumidor e o `CLAUDE.md`/regras do artefato externo).
+Uma frente concreta de adoção em um projeto vira uma **task** local com namespace do projeto. Exemplo: `aquapark.studio-ux-adoption@1.0.0` (`kind: task`), com `extends: workflow.consuming-system-adoption@1.1.0`. A task local instancia o `external_artifact_identity` concreto (qual DS, qual versão) e aponta `policy_refs` para os arquivos reais do repo (o `CLAUDE.md` do consumidor e o `CLAUDE.md`/regras do artefato externo).
 
 ## Registro de revisão
 
 | Versão | Estado | Revisão | Impacto |
 |---|---|---|---|
 | 1.0.0 | released | Aprovado pelo responsável pelo projeto em 2026-07-23 | Nova capability agnóstica; extraída de padrão recorrente detectado durante a adoção do STUDIO-WORKFLOW e do Studio UX pelos projetos. Substitui o fluxo ad-hoc de "reescrever tudo em uma leva". |
-
+| 1.1.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-19 | MINOR. Adota a base 2.1.0 para aplicar regras explicitas de implementacao de codigo a pilotos, coexistencia, adapters, bridges e migracoes por callsite. |

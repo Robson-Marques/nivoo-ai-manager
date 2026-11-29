@@ -292,8 +292,10 @@ futura.
 ## Estrutura e granularidade no projeto
 
 Recomendacao: **combinacao** — um indice humano em Markdown + secoes estruturadas
-(tabelas/front matter) + arquivos por modulo quando o projeto crescer. Escolha por
-escalabilidade e custo de contexto, nao por estetica.
+(tabelas/front matter) + arquivos por modulo quando o projeto crescer. O indice
+tambem e o **Registro-Mestre da Memoria Estrutural (RMME)** do projeto e deve
+ficar em `docs/architecture/index.md`, salvo decisao documentada no proprio
+projeto. Escolha por escalabilidade e custo de contexto, nao por estetica.
 
 - **Projeto pequeno:** um unico `blueprint.md` basta.
 - **Projeto medio/grande:** dividir por modulo (leitura seletiva).
@@ -302,25 +304,29 @@ Arvore **recomendada, nao obrigatoria**:
 
 ```text
 architecture/
-  blueprint.md        # indice + identidade do sistema + secoes transversais
+  index.md            # RMME + identidade do sistema + secoes transversais
   modules/<modulo>.md # um por modulo (id, responsabilidade, refs)
   flows/<fluxo>.md    # fluxos relevantes (opcional)
   decisions/<adr>.md  # decisoes ou ponteiros a ADRs (opcional)
+  records/<data>-<slug>.md # registros de mudanca retomaveis
 ```
 
 Cada projeto pode armazenar onde sua governanca exigir, desde que preserve o
 contrato, os IDs e o namespace — mesma liberdade que o `framework.md §11` da ao
-catalogo de especialidades. A decisao de dividir uma entidade em arquivo proprio
-segue o **principio de promocao** (Convencoes transversais).
+catalogo de especialidades. Se não usar o caminho canônico, o RMME deve declarar
+o caminho adotado e continuar sendo lido primeiro. A decisao de dividir uma
+entidade em arquivo proprio segue o **principio de promocao** (Convencoes
+transversais).
 
 ## Estrategia de leitura seletiva (custo de contexto)
 
-Espelha o modelo da propria doutrina (indice fino + carga sob demanda): uma IA le
-o **indice do Sistema** + o(s) **modulo(s) tocado(s)** + as entidades
-**referenciadas por ID** (invariantes, contratos, pontos compartilhados
-relacionados) — **nunca o Blueprint inteiro nem o projeto inteiro**. Os IDs
-estaveis e a divisao por arquivo tornam a leitura direcionada. Um Blueprint bem
-formado permite responder as perguntas de impacto abrindo poucas secoes.
+Espelha o modelo da propria doutrina (indice fino + carga sob demanda). A ordem
+obrigatoria e: (1) regras do projeto; (2) RMME; (3) registro de mudança ativo,
+quando houver; (4) modulo tocado; (5) contratos e invariantes referenciados; (6)
+consumidores e integrações; (7) fontes autoritativas, testes e operação. A IA
+**nunca lê o Blueprint inteiro nem o projeto inteiro por padrão**. Dependência,
+alias, integração ou contrato não resolvido autorizam ampliar a leitura. Os IDs
+estáveis e a divisão por arquivo tornam a leitura direcionada.
 
 ## Regras de autoridade e conflito
 
@@ -337,8 +343,10 @@ formado permite responder as perguntas de impacto abrindo poucas secoes.
 Atualizar na mesma leva (principio de doc viva, `COMO-INTERAGIR §4`) quando houver:
 criacao/remocao de modulo; alteracao de responsabilidade; mudanca de contrato; nova
 dependencia; novo consumidor; alteracao de fluxo; novo invariante; mudanca de
-integracao; mudanca de permissao; mudanca estrutural compartilhada. Sem mecanismo
-automatico nesta etapa.
+integracao; mudanca de permissao; mudanca estrutural compartilhada; alteracao de
+arquivo-fonte autoritativo, comando, migracao, instalacao, atualizacao, previa,
+recuperacao ou limite de ambiente. O RMME lista os registros `active`/`blocked`;
+sem mecanismo automatico nesta etapa.
 
 ## Architecture Drift
 
@@ -403,4 +411,3 @@ toda fonte autoritativa e referenciada, nao copiada.
 |---|---|---|---|
 | 1.0.0 | draft | Proposto pelo responsável pelo projeto em 2026-09-03 | Etapa 4. Contrato agnostico do Architecture Blueprint (`kind: shared`): modelo de entidades (sistema, modulo, invariante, fluxo, dependencia/consumidor, contrato, ponto compartilhado, dados, seguranca, dominio, testes, integracao, observabilidade, infraestrutura, decisao, referencia externa, lacuna/drift), contratos de campo com obrigatorio/opcional e ausencia explicita, identificadores estaveis, granularidade por porte de projeto, leitura seletiva, autoridade/conflito, atualizacao, Architecture Drift, mapeamento Doctrine->Blueprint, lifecycle e conformidade por referencia versionada. Nao implanta Blueprint, nao cria scanner/grafo, nao integra Studio DS, nao altera o alinhador. Permanece `draft`. |
 | 1.1.0 | draft | Proposto pelo responsável pelo projeto em 2026-09-03 | Etapa 5.3. MINOR aditivo derivado do primeiro piloto real (Connect Nivoo / Identidade). Acrescenta a secao *Convencoes transversais* com: vocabulario recomendado de estado (`existente`/`parcial`/`planejado`/`ausente`/`desconhecido`/`nao-se-aplica`; `documentado-nao-implementado` = `planejado`+evidencia; `conflito` e Drift, nao estado), `evidencia` opcional direcionada e principio de promocao para arquivo proprio. Separa **Gap** (com `status`/`impact`/`relevant_to`/`blocks_when`/`source`; lacuna nao e bloqueio global) de **Drift** (com `tipo` opcional extensivel). Todos os campos novos sao opcionais; Blueprints conformes a 1.0.0 permanecem validos. |
-

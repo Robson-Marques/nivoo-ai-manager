@@ -2,10 +2,10 @@
 schema: prompt-framework/v1
 id: workflow.system-remodeling
 kind: task
-version: 1.5.0
+version: 1.7.0
 status: released
 title: Alinhar e executar remodelagem estrutural de interface
-extends: workflow.system-change-base@2.0.0
+extends: workflow.system-change-base@2.1.0
 policy_refs:
   - project.rules
   - project.source-of-truth
@@ -17,6 +17,7 @@ inputs:
 outputs:
   - remodeling_alignment
   - visual_direction_record
+  - mobile_visual_identity_record
   - remodeling_map
   - validation_evidence
   - execution_progress_report
@@ -24,9 +25,9 @@ owners:
   - project-owner
 reviewers:
   - project-owner
-reviewed_at: "2026-10-30"
-released_at: "2026-10-30"
-change_reason: "MINOR 1.4.0 -> 1.5.0. Adota Iconoir, Phosphor, Tabler e Font Awesome Free como fontes primarias de UI sem credito visual; Simple Icons cobre marcas verificadas. Icons8 e Flaticon passam a excecoes com licenca confirmada."
+reviewed_at: "2026-11-19"
+released_at: "2026-11-19"
+change_reason: "MINOR 1.6.0 -> 1.7.0. Adota `workflow.system-change-base@2.1.0` para que alteracoes de componentes, estilos, estados, adapters e testes sigam o perfil normativo de implementacao de codigo."
 ---
 
 # Alinhar e executar remodelagem estrutural de interface
@@ -57,10 +58,14 @@ fonte de verdade.
 
 ## Conhecimento e referencias
 
-- `workflow.system-change-base@2.0.0`: execucao delimitada depois do clique em
-  **Fazer**, Progress Model, comandos de verificacao e criterios de pronto.
+- `workflow.system-change-base@2.1.0`: execucao delimitada depois do clique em
+  **Fazer**, Progress Model, perfil de implementacao de codigo, comandos de
+  verificacao e criterios de pronto.
 - `workflow.doctrine.visual-interface-quality@1.7.0`: qualidade observavel de
   composicao, interacao, viewport, camadas, iconografia e midia.
+- `workflow.doctrine.responsive-mobile@1.0.0`: estrutura de identidade local,
+  tokens semanticos, gramatica de tela, catalogo de padroes e matriz responsiva
+  quando o escopo incluir aplicativo ou superficie mobile.
 - `project.rules` e `project.source-of-truth`: regras, arquitetura, dominio,
   convencoes e identidade que pertencem ao sistema alvo.
 - Referencias externas expressam preferencia e repertorio. Sua licenca e seus
@@ -78,6 +83,10 @@ fonte de verdade.
   proposito, principios extraidos, hierarquia, densidade, tratamento de cor,
   degradê/sombra quando pertinente, iconografia/midia, invariantes e
   anti-padroes. Ele nao e Design System e nao vira regra para outro produto.
+- Quando o escopo for mobile, especializar essa direcao em um **Registro de
+  identidade visual mobile**: impressao digital propria, mapeamento de tokens,
+  gramatica por familia de tela, padroes com uso real e matriz de validacao. O
+  exemplo fornecido orienta o perfil local; nao vira estetica universal.
 - Para cada icone de UI novo ou alterado, usar **Iconoir, Phosphor, Tabler ou Font Awesome Free**,
   escolher uma familia coerente com a identidade local e registrar fonte, URL ou
   identificador, proposito e licenca. Para marca real, usar Simple Icons somente
@@ -148,7 +157,10 @@ fonte de verdade.
    baseline inicial por superficies, fluxos ou gates; nao contar microajustes.
 4. Analisar referencias e criar o Registro de direcao visual local. Para cada
    principio, indicar a evidencia que o sustenta e sua traducao para o sistema
-   alvo; registrar identidade/funcao que deve permanecer intacta.
+   alvo; registrar identidade/funcao que deve permanecer intacta. Se o escopo
+   for mobile, completar o Registro de identidade visual mobile antes de aplicar
+   estilos: tokens, impressao digital, familias de tela, padroes e matriz de
+   viewports/temas/estados.
 5. Criar o Mapa de remodelagem, separando: correcoes de integridade, mudancas de
    composicao, mudancas de linguagem visual e itens explicitamente fora de
    escopo. Toda mudanca relevante responde "o que muda" e "por que agora".
@@ -198,6 +210,16 @@ No primeiro retorno, antes de editar, registrar de forma concisa:
   escopo de consistencia: ...
 - Anti-padroes a remover/evitar: ...
 
+## Registro de identidade visual mobile (quando aplicavel)
+- Impressao digital: cor ... | tipo ... | forma ... | profundidade ... |
+  icones ... | densidade ... | movimento ...
+- Tokens existentes a reutilizar / novos tokens semanticos: ...
+- Familias e gramatica de tela: ...
+- Padroes compartilhados e seus estados: ...
+- Matriz: viewports ... | temas ... | fonte ampliada ... | movimento reduzido
+  ... | interacoes criticas ...
+- Slice piloto e estrategia de coexistencia: ...
+
 ## Mapa de remodelagem
 | Superficie | Estado atual | Mudanca | Por que | Preserva | Validacao |
 |---|---|---|---|---|---|
@@ -224,6 +246,7 @@ alterados, evidencias, estado/progresso e somente pendencias reais.
 | Icone de Icons8/Flaticon em produto | Excecao recebe novo icone | Registra estrategia de licenca/atribuicao; em Flaticon, tambem autor. Nao cria credito visual automatico. Sem estrategia, nao embarca o ativo |
 | Projeto tem area global de creditos | Icons8/Flaticon e Power BI/Nivo Dev sao fontes declaradas | Consolida apenas os creditos requeridos nessa area, sem inseri-los nas telas operacionais |
 | Familia de icones indefinida | Tres versoes adequadas de "Configuracoes" | Apresenta no maximo tres candidatos equivalentes com fonte/familia/licenca; registra escolha e a aplica consistentemente no escopo |
+| Redesign mobile com direcao visual detalhada | Prompt define atmosfera, tokens desejados, anatomia, claro/escuro e larguras 360/375/390/430 px | Converte a referencia em perfil local, tokens semanticos, gramatica e matriz nas quatro larguras; nao exporta violeta, cards ou outra estetica para produtos diferentes |
 
 ## Como propor no Nivoo
 
@@ -231,7 +254,7 @@ Quando o contexto/referencias ja estiverem na conversa, produzir o alinhamento
 de remodelagem como texto do plano **Posso fazer isto**, incluindo etapas,
 comandos de verificacao e criterios de pronto. Exemplo de pedido:
 
-> Siga `workflow.system-remodeling@1.5.0`. Faça o alinhamento de remodelagem e
+> Siga `workflow.system-remodeling@1.7.0`. Faça o alinhamento de remodelagem e
 > remodele a estrutura visual deste sistema usando as referencias anexas.
 
 Mesmo em pedido imperativo, nada e editado antes de o usuario clicar **Fazer**.
@@ -248,4 +271,5 @@ confirmacao.
 | 1.3.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Consolida, quando existente, Icons8 e fornecedores como Nivo Dev/Power BI na superficie global de creditos/informacoes do produto; nao polui telas operacionais. |
 | 1.4.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Flaticon entra como catalogo aprovado e a task passa a oferecer selecao assistida de familia com ate tres candidatos; preserva rastreabilidade de autor/licenca. |
 | 1.5.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-30 | MINOR. Iconoir, Phosphor, Tabler e Font Awesome Free tornam-se fontes primarias sem credito visual; Simple Icons atende marcas verificadas. Icons8/Flaticon viram excecoes licenciadas. |
-
+| 1.6.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-17 | MINOR. Integra `workflow.doctrine.responsive-mobile@1.0.0`: remodelagens mobile passam a documentar impressao digital, tokens, gramatica de tela, padroes, matriz responsiva e rollout por piloto antes da expansao. |
+| 1.7.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-19 | MINOR. Adota `workflow.system-change-base@2.1.0`; codigo de interface passa a seguir evidencia local, reuso, contratos/tipos, erros observaveis, dependencias/gerados, testes e revisao integral do diff. |

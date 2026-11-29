@@ -9,7 +9,7 @@ import { PrismaService } from './prisma/prisma.service';
 import { WorkspaceService } from './storage/workspace.service';
 import { limparLicoes } from './worker/limpar-licoes';
 import { MODELO_DESLIGADO } from './providers/gemini-video.provider';
-import { findTemplate, LINHA_VIDEO_ANTIGA, LINHA_VIDEO_COMPLETO } from './areas/area-templates';
+import { findTemplate, LINHA_VIDEO_ANTIGA, LINHA_VIDEO_COMPLETO, STUDIO_WORKFLOW_VERSION } from './areas/area-templates';
 
 /**
  * Roda na instalação e em cada atualização (idempotente): garante o modelo padrão ("Geral") e converte em
@@ -17,6 +17,13 @@ import { findTemplate, LINHA_VIDEO_ANTIGA, LINHA_VIDEO_COMPLETO } from './areas/
  */
 const LINHA_STUDIO_ANTIGA = '- A IA só lê e edita arquivos. Não executa terminal, testes, build, lint, commit,';
 const LINHA_STUDIO_NOVA = '- A IA só lê e edita arquivos (ler com comandos de leitura — ls, cat, rg — é\n  permitido: o ChatGPT só lê arquivos assim). Não executa testes, build, lint, commit,';
+const STUDIO_WORKFLOW_VALIDATION_MARKER = 'workflow.agent-validation@1.0.0';
+const STUDIO_WORKFLOW_422_APPENDIX = [
+  '',
+  `## Studio Workflow ${STUDIO_WORKFLOW_VERSION} — validação do agente`,
+  '- Quando uma alteração mudar regras, contratos ou o comportamento do próprio Workflow, valide o comportamento com os cenários aplicáveis em contexto/base/validation/.',
+  '- Registre a evidência da rodada, incluindo baseline/guided/regression, scorecard, falhas críticas e estado da próxima ação. Revisar o texto sozinho não valida a mudança.',
+].join('\n');
 
 async function main() {
   const app = await NestFactory.createApplicationContext(CoreModule, { logger: ['warn', 'error'] });
@@ -49,12 +56,22 @@ async function main() {
   const removidas = await removerGeminiConta(prisma);
   if (removidas.length) console.log(`Conexão(ões) "Gemini (conta)" removida(s): ${removidas.join(', ')}.`);
 
-  // Studio Workflow já instalado: "não executa terminal" deixava o ChatGPT sem ler nenhum arquivo.
+  // Studio Workflow já instalado: preserve edições do responsável, mas acrescente
+  // a regra de leitura e o contrato novo de validação uma única vez.
   const studio = await prisma.area.findUnique({ where: { slug: 'studio-workflow' } });
   const regraStudio = studio ? await prisma.areaInstruction.findFirst({ where: { areaId: studio.id }, orderBy: { version: 'desc' } }) : null;
-  if (studio && regraStudio?.text.includes(LINHA_STUDIO_ANTIGA)) {
-    await app.get(AreasService).newInstructions(studio.id, { text: regraStudio.text.replace(LINHA_STUDIO_ANTIGA, LINHA_STUDIO_NOVA), author: 'sistema', reason: 'Comandos de leitura permitidos (o ChatGPT só lê arquivos assim)' });
-    console.log('Modelo "Studio Workflow": regra de leitura por comandos atualizada.');
+  if (studio && regraStudio) {
+    let texto = regraStudio.text;
+    if (texto.includes(LINHA_STUDIO_ANTIGA)) texto = texto.replace(LINHA_STUDIO_ANTIGA, LINHA_STUDIO_NOVA);
+    if (!texto.includes(STUDIO_WORKFLOW_VALIDATION_MARKER)) texto = texto.trimEnd() + STUDIO_WORKFLOW_422_APPENDIX;
+    if (texto !== regraStudio.text) {
+      await app.get(AreasService).newInstructions(studio.id, {
+        text: texto,
+        author: 'sistema',
+        reason: `Studio Workflow ${STUDIO_WORKFLOW_VERSION}: leitura e validação comportamental do agente`,
+      });
+      console.log(`Modelo "Studio Workflow": regras atualizadas para ${STUDIO_WORKFLOW_VERSION}.`);
+    }
   }
   // Modelo de vídeo já instalado: a regra antiga ("juntar ainda não é feito") vira a nova, numa versão nova.
   const video = await prisma.area.findUnique({ where: { slug: 'video-veo' } });

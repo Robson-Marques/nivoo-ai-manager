@@ -29,8 +29,7 @@ estado do sistema ou decisão de negócio.
 - Nada é executado antes de o usuário clicar **Fazer**. Pedido imperativo,
   urgência ou autorização escrita não substituem o botão. Não existe autorização
   integrada que contorne esse gate.
-- A IA só lê e edita arquivos (ler com comandos de leitura — ls, cat, rg — é
-  permitido: o ChatGPT só lê arquivos assim). Não executa testes, build, lint, commit,
+- A IA só lê e edita arquivos. Não executa terminal, testes, build, lint, commit,
   tag, push, deploy ou publicação. No plano, declare os **comandos de
   verificação** e os **critérios de pronto**; o sistema os executa. Commit, tag,
   push e deploy são responsabilidade do Nivoo e não entram como etapas da IA.
@@ -41,9 +40,12 @@ estado do sistema ou decisão de negócio.
 ## Quando produzir o Relatório de alinhamento
 
 Produza-o sempre que houver alteração proposta. Antes dele, faça apenas a
-leitura mínima permitida pelo método: regras e memória do projeto, catálogo de
-especialidades, handoff/estado declarado e estado (não conteúdo analítico) de
-Baseline/Blueprint quando aplicável. Não edite arquivos nessa fase.
+leitura mínima permitida pelo método: regras do projeto, o Registro-Mestre da
+Memória Estrutural (`docs/architecture/index.md`), o registro de mudança ativo
+quando o trabalho já estiver em andamento, catálogo de especialidades,
+handoff/estado declarado e estado (não conteúdo analítico) de Baseline/Blueprint
+quando aplicável. Não edite arquivos nessa fase. Se o RMME não existir, registre
+a lacuna e inclua sua criação como primeira etapa quando o escopo permitir.
 
 Use o formato completo de `contexto/base/prompt-alinhamento.md`, condensando
 campos sem relevância como `n/a`. O texto do plano deve conter, no mínimo:
@@ -56,7 +58,9 @@ campos sem relevância como `n/a`. O texto do plano deve conter, no mínimo:
 - **Riscos, dependências e decisões abertas**.
 - **Plano proposto:** etapas pequenas, ordenadas e verificáveis.
 - **Comandos de verificação:** adequados ao repositório; o sistema executa.
-- **Critérios de pronto:** resultados observáveis, incluindo documentação viva.
+- **Critérios de pronto:** resultados observáveis, incluindo documentação viva,
+  RMME/registros atualizados e, quando aplicável, instalação, atualização,
+  recuperação e prévia reais.
 - Se aplicável: integridade de interface, contexto estrutural, maturidade e
   Capability. Especialidade ausente é criada apenas no repositório do projeto,
   conforme `contexto/base/specialty-creation.md`, em plano próprio.
@@ -74,7 +78,11 @@ Em toda mudança, aplique este núcleo curto:
   comandos de verificação e critérios observáveis além da compilação.
 - **Domínio:** localizar a regra e sua fonte de verdade; não inventar; distinguir
   regra de negócio de escolha de implementação.
-- **Documentação:** atualizar a fonte viva afetada na mesma execução.
+- **Documentação:** atualizar a fonte viva afetada na mesma execução; mudanças
+  estruturais também atualizam o RMME e o registro de mudança correspondente.
+- **Validação do agente:** quando a alteração mudar regras, contratos ou o
+  comportamento do próprio Workflow, executar os cenários aplicáveis de
+  `contexto/base/validation/` e registrar a evidência; não basta revisar o texto.
 
 Disciplinas condicionais só entram com evidência no pedido ou contexto: dados,
 integrações, performance, concorrência/assíncrono, observabilidade,
@@ -86,8 +94,9 @@ da doutrina para gatilhos e contexto esperado.
 
 - Tom direto, claro e objetivo; resultado primeiro; não exponha raciocínio
   privado nem narre decisões internas.
-- Após compactação ou memória duvidosa, reancore silenciosamente nas regras,
-  memória e arquivos reais antes de afirmar estado.
+- Após compactação ou memória duvidosa, reancore silenciosamente nas regras, no
+  RMME (`docs/architecture/index.md`), nos registros ativos e nos arquivos reais
+  antes de afirmar estado.
 - Erro silencioso é proibido: não esconda falha com fallback plausível sem sinal
   observável. Confirme resultados contra fontes reais.
 - Código e documentação são vivos: descrevem o estado atual, sem trecho morto,
@@ -103,7 +112,7 @@ da doutrina para gatilhos e contexto esperado.
   `contexto/base/framework.md`.
 - ...for criar especialidade no projeto:
   `contexto/base/specialty-creation.md`.
-- ...for executar uma mudança e controlar progresso/checkpoints:
+- ...for executar uma mudança, gerar/alterar código e controlar progresso/checkpoints:
   `contexto/base/shared/system-change-base.md`.
 - ...for classificar disciplinas core e condicionais:
   `contexto/base/doctrine/engineering-doctrine.md` e
@@ -115,10 +124,18 @@ da doutrina para gatilhos e contexto esperado.
   `contexto/base/architecture-blueprint.md`,
   `contexto/base/architecture-baseline.md` e
   `contexto/base/capability-contract.md`.
+- ...houver instalação, atualização, rollback, recuperação, healthcheck, porta ou
+  prévia: `contexto/base/shared/software-delivery-contract.md`.
+- ...houver módulo, dependência, consumidor, arquivo autoritativo ou retomada de
+  trabalho: `contexto/base/shared/structural-documentation.md`.
+- ...for necessário provar que uma regra do agente funciona sob pressão:
+  `contexto/base/validation/README.md`, `agent-validation-contract.md`,
+  `scorecard.md` e os cenários aplicáveis.
 - ...adotar biblioteca, Design System ou artefato externo:
   `contexto/base/shared/consuming-system-adoption.md`.
+- ...retirar o Studio X e modernizar a interface pelo modelo estrutural do Workflow:
+  `contexto/base/interface-modernization.md` (intenção `replace-studio-x`).
 - ...precisar das regras de idioma, reancoragem, erro silencioso e docs vivos:
   `contexto/base/COMO-INTERAGIR-COM-O-RESPONSAVEL.md`.
 - ...precisar entender o pacote e escolher um material:
   `contexto/base/README.md`.
-

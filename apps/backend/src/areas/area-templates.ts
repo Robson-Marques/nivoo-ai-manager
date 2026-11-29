@@ -24,6 +24,11 @@ export interface AreaTemplate {
   baseFiles: Record<string, string>;
 }
 
+/** Versão do pacote Studio Workflow incorporado ao Nivoo. */
+export const STUDIO_WORKFLOW_VERSION = '4.2.2';
+export const STUDIO_WORKFLOW_SOURCE = 'https://git.nivoo.dev.br/nivoo-dev/studio-workflow/-/tree/v4.2.2';
+export const STUDIO_WORKFLOW_SOURCE_COMMIT = '1cb87954b2ec96c4d8a36ead11e604cfb0879537';
+
 /** Valem para qualquer base. */
 const COMUM = [
   'Trabalhe SOMENTE no escopo deste projeto. Se o pedido estiver fora do escopo ou contrariar as regras, não faça: explique e pergunte.',

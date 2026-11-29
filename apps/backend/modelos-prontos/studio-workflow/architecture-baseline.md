@@ -289,5 +289,3 @@ da area).
 | Versao | Estado | Revisao | Impacto |
 |---|---|---|---|
 | 1.0.0 | reviewed | Revisado pelo responsável pelo projeto em 2026-09-13 (revisao §8/§10; sem duplicacao apos correcao) | Nova frente (completude estrutural). Contrato agnostico do Architecture Baseline (`kind: shared`): pergunta de suficiencia estrutural global, cobertura minima conceitual, criterio de suficiencia relativo a demanda, vocabulario de maturidade (`baseline-disponivel`/`parcial`/`ausente`/`indisponivel`), distincao formal Baseline x Blueprint, Architecture Recovery (reconstruir o baseline atual de sistema existente sem reescrita nem historia) e Architecture Baseline Gate (projeto novo). Reutiliza o vocabulario de estado/Gap/Drift do `workflow.architecture-blueprint`. Nao implanta baseline, nao contem fato de projeto, nao integra Studio DS, nao altera o alinhador nem projetos consumidores. Permanece `draft`; promocao e ligacao ao fluxo sao etapas com plano proprio e gate **Fazer**. |
-
-

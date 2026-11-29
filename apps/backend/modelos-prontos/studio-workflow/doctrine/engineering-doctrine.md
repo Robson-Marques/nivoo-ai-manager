@@ -2,7 +2,7 @@
 schema: prompt-framework/v1
 id: workflow.engineering-doctrine
 kind: shared
-version: 1.6.0
+version: 1.7.0
 status: draft
 title: Indice agnostico de disciplinas de engenharia (Project Engineering Doctrine)
 policy_refs:
@@ -11,7 +11,7 @@ owners:
   - project-owner
 reviewers:
   - project-owner
-change_reason: "MINOR 1.5.0 -> 1.6.0. Atualiza o contexto de `visual-interface-quality`: Iconoir, Phosphor, Tabler e Font Awesome Free tornam-se fontes primarias sem credito visual; Simple Icons cobre marcas verificadas; Icons8/Flaticon viram excecoes licenciadas."
+change_reason: "MINOR 1.6.0 -> 1.7.0. `responsive-mobile` passa a ter corpo profundo na doutrina: identidade local, tokens semanticos, gramatica de tela, catalogo de padroes e matriz de validacao, sem depender de Design System externo."
 ---
 
 # Indice agnostico de disciplinas de engenharia
@@ -93,7 +93,7 @@ quando aplicavel, ser resolvido no Blueprint do projeto em etapa futura.
 | `workflow.doctrine.domain` | Dominio / regra de negocio | A regra do produto que governa a decisao. | altera calculo, fluxo, estado ou regra de negocio | doctrine | — |
 | `workflow.doctrine.testing` | Testes / validacao | Como provar que a mudanca esta correta, proporcional ao risco. | qualquer alteracao de comportamento verificavel | doctrine | — |
 | `workflow.doctrine.security` | Seguranca | Exposicao de dado, credencial, segredo ou superficie nova. | toca dado sensivel, autenticacao, entrada externa, superficie publica | doctrine | — |
-| `workflow.doctrine.documentation` | Documentacao | Documentacao viva que deve acompanhar a mudanca. | qualquer mudanca relevante em comportamento ou contrato | doctrine | — |
+| `workflow.doctrine.documentation` | Documentacao | Documentacao viva, memória estrutural e rastreabilidade que devem acompanhar a mudanca. | qualquer mudanca relevante em comportamento, contrato, modulo, consumidor ou operação | doctrine | — |
 
 ## Taxonomia — tier `conditional`
 
@@ -116,7 +116,7 @@ para onde o conhecimento profundo tende a se resolver em etapas futuras.
 | `workflow.doctrine.deploy` | Entrega | Criterios e riscos de release/publicacao executada pelo Nivoo. | release, publicacao, atualizacao de producao | doctrine | — |
 | `workflow.doctrine.performance` | Performance | Custo, latencia e volume. | latencia, custo, volume, ponto quente | doctrine | — |
 | `workflow.doctrine.accessibility` | Acessibilidade | Contraste, navegacao por teclado e semantica. | contraste, teclado, semantica, tecnologia assistiva | doctrine | — |
-| `workflow.doctrine.responsive-mobile` | Responsividade / mobile | Comportamento por viewport e toque. | viewport, breakpoint, comportamento touch, mobile | external | studio-ds (exemplo conceitual; nao integrado nesta etapa) |
+| `workflow.doctrine.responsive-mobile` | Identidade e padroes mobile | Identidade local, tokens semanticos, gramatica de tela, familias de padroes, viewport e toque. | mobile, aplicativo, identidade visual, tokens, componente, tema claro/escuro, viewport, breakpoint, safe area, comportamento touch | doctrine | — |
 
 ## Required context por disciplina
 
@@ -130,7 +130,7 @@ leitura de Blueprint ou analise de impacto associado.
 | `workflow.doctrine.domain` | regra aplicavel; fonte de verdade do dominio; fluxo afetado; estados validos |
 | `workflow.doctrine.testing` | risco da mudanca; cobertura existente; criterio de aceite; evidencia esperada |
 | `workflow.doctrine.security` | superficie exposta; dado sensivel; credencial/segredo; permissao tocada |
-| `workflow.doctrine.documentation` | doc viva afetada; contrato publico alterado; registro de mudanca exigido pelo projeto |
+| `workflow.doctrine.documentation` | RMME; módulo afetado; contrato público; consumidores; arquivos autoritativos; registro de mudança; contrato operacional quando aplicável |
 | `workflow.doctrine.frontend` | superficie/tela; estado de UI; componente; rota de navegacao |
 | `workflow.doctrine.ux-design-system` | artefato externo escolhido; componentes/callsites candidatos; regras de adocao; referencia ao especialista externo |
 | `workflow.doctrine.visual-interface-quality` | superficie/fluxo afetado; densidade e hierarquia de informacao; estados visiveis; Iconoir/Phosphor/Tabler/Font Awesome Free (fonte, familia, identificador e licenca) para icones novos/alterados; Simple Icons para marca com ficha validada; Icons8/Flaticon so como excecao licenciada, com autor Flaticon quando aplicavel; decisao de familia/selecao assistida quando aberta; imagem/midia local; referencias de preferencia quando houver; input/foco/overlay aplicavel; viewport; evidencia prevista |
@@ -145,7 +145,7 @@ leitura de Blueprint ou analise de impacto associado.
 | `workflow.doctrine.deploy` | criterios de release/publicacao; rollback; fail-safe; operacao a cargo do Nivoo |
 | `workflow.doctrine.performance` | custo; latencia; volume; ponto quente |
 | `workflow.doctrine.accessibility` | contraste; navegacao por teclado; semantica; leitura por assistiva |
-| `workflow.doctrine.responsive-mobile` | viewport; breakpoint; comportamento touch; referencia ao especialista externo |
+| `workflow.doctrine.responsive-mobile` | produto e escopo mobile; fontes visuais locais; Design System/tokens/componentes existentes; assinatura de identidade; familias de tela; viewports/orientacoes/safe areas; temas; fonte ampliada; movimento reduzido; comportamento touch; estados reais; ambiente e evidencia de validacao |
 
 ## Notas de evolucao
 
@@ -159,9 +159,13 @@ implementada nesta etapa):
 - **`ux-design-system`:** so entra quando houver adocao deliberada de artefato
   externo. Nenhum projeto precisa de um Design System compartilhado para usar a
   doutrina; identidade visual e componentes locais continuam escolhas do projeto.
-- **`responsive-mobile`, `accessibility`:** podem resolver conhecimento profundo
-  em especialista externo ou nas regras do projeto quando houver tal fonte; o
-  indice nao impõe uma biblioteca visual comum.
+- **`responsive-mobile`:** resolve sua estrutura agnostica em
+  `workflow.doctrine.responsive-mobile`; valores visuais, componentes e
+  assinatura de marca continuam pertencendo ao projeto. Pode consultar um
+  Design System externo somente quando o projeto o adotar deliberadamente.
+- **`accessibility`:** pode resolver conhecimento profundo em especialista
+  externo ou nas regras do projeto quando houver tal fonte; o indice nao impoe
+  uma biblioteca visual comum.
 - **`visual-interface-quality`:** nao concorre com UX/DS. Ela define a lente de
   qualidade observavel da interface; o especialista externo continua dono de
   componentes, tokens e padroes concretos.
@@ -194,5 +198,4 @@ implementada nesta etapa):
 | 1.4.0 | draft | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Declara Icons8 como fonte padrao de icones de UI novos/alterados no contexto visual; exige condicao de licenca/atribuicao, sem padronizar paleta ou estilo. |
 | 1.5.0 | draft | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Acrescenta Flaticon como catalogo aprovado complementar e o contexto de autor/licenca/selecao assistida de familia. |
 | 1.6.0 | draft | Aprovado pelo responsável pelo projeto em 2026-10-30 | MINOR. Iconoir, Phosphor, Tabler e Font Awesome Free tornam-se fontes primarias; Simple Icons cobre marcas verificadas e Icons8/Flaticon passam a excecoes licenciadas. |
-
-
+| 1.7.0 | draft | Aprovado pelo responsavel pelo projeto em 2026-11-17 | MINOR. `responsive-mobile` muda de ownership conceitual `external` para `doctrine` e passa a apontar para o corpo profundo `workflow.doctrine.responsive-mobile@1.0.0`: identidade local, tokens, gramatica de tela, padroes, responsividade, toque e matriz de validacao, sem impor estetica ou Design System comum. |

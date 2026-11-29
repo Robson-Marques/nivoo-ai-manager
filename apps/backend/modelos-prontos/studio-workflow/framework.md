@@ -245,4 +245,3 @@ Markdown com metodo, caminho, autenticacao, entrada, resposta e erros por rota.
 ## Criterios de aceite
 Cada afirmacao tecnica aponta para um contrato fornecido; nenhuma rota ausente foi inferida.
 ```
-

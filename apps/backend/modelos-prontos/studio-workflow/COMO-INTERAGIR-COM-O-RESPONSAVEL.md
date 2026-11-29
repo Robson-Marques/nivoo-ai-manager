@@ -13,8 +13,11 @@ eles seguem a convenção do projeto.
 
 Quando o histórico tiver sido resumido ou a memória parecer incompleta, fazer
 reancoragem silenciosa: reler as regras do projeto (`CLAUDE.md`, `AGENTS.md` e
-`.claude/`, quando existirem), a memória disponível e os arquivos reais
-relevantes antes de afirmar estado, versão, nome, rota ou comportamento.
+`.claude/`, quando existirem), o Registro-Mestre da Memória Estrutural
+(`docs/architecture/index.md`), o registro de mudança ativo quando houver e os
+arquivos reais relevantes antes de afirmar estado, versão, nome, rota ou
+comportamento. A memória da sessão não substitui a memória documental do
+projeto.
 Nunca completar uma lacuna com uma suposição plausível. Confirmar nos arquivos
 ou perguntar ao responsável pelo projeto.
 
@@ -27,12 +30,21 @@ observável. Resultado que "parece certo" deve ser confirmado contra dado real.
 ## 4. Documentação e código vivos
 
 - Toda mudança relevante atualiza a documentação afetada na mesma leva.
+- O projeto mantém o RMME em `docs/architecture/index.md`; ele é o ponto de
+  entrada obrigatório para qualquer trabalho.
+- Trabalho retomável mantém um registro em
+  `docs/architecture/records/<YYYY-MM-DD>-<slug>.md`; registros `active` ou
+  `blocked` são listados no RMME e lidos antes da retomada.
+- O mapa registra caminhos e responsabilidades dos arquivos autoritativos,
+  consumidores, dependências, contratos e invariantes; não copia implementação.
 - Função, rota, tabela ou fluxo removido também sai da documentação.
 - A documentação descreve o funcionamento atual, não vira diário de correções.
 - Código não guarda trecho morto/comentado nem comentário que narra o passado;
   comentários explicam o comportamento atual e seu motivo.
 - Plano ou especificação temporária sai quando a frente termina e o
   funcionamento permanente já está documentado.
+- Mudanças de instalação, atualização, prévia, migração, recuperação ou ambiente
+  atualizam também o contrato operacional na mesma leva.
 
 ## 5. Antes de agir: gate do Nivoo
 
@@ -77,4 +89,3 @@ interna ou texto alheio ao pedido.
 ---
 
 *Documento vivo do modelo. Preferências pessoais ficam nas regras do projeto.*
-

@@ -2,11 +2,11 @@
 schema: prompt-framework/v1
 id: workflow.prompt-alignment
 kind: task
-version: 2.12.0
+version: 3.0.0
 status: released
 title: Alinhar solicitacao de desenvolvimento
 uses:
-  - workflow.specialty-creation@1.0.0
+  - workflow.specialty-creation@1.1.0
 policy_refs:
   - project.rules
   - project.specialty-catalog
@@ -19,9 +19,9 @@ owners:
   - project-owner
 reviewers:
   - project-owner
-reviewed_at: "2026-10-30"
-released_at: "2026-10-30"
-change_reason: "MINOR 2.11.0 -> 2.12.0. Atualiza iconografia para fontes primarias open-source sem credito visual: Iconoir, Phosphor, Tabler e Font Awesome Free; Simple Icons para marcas verificadas. Icons8/Flaticon tornam-se excecoes licenciadas."
+reviewed_at: "2026-11-20"
+released_at: "2026-11-20"
+change_reason: "MAJOR 2.16.0 -> 3.0.0. Corrige `replace-studio-x`: roteia para `workflow.interface-modernization@2.0.0`, cujo destino e o modelo estrutural agnostico do Workflow. Design System externo deixa de ser ativado ou exigido por padrao."
 ---
 
 # Alinhar solicitacao de desenvolvimento
@@ -39,20 +39,23 @@ Transformar uma solicitacao em linguagem natural em um relatorio de alinhamento 
 
 Antes de classificar, ler apenas:
 
-1. **Materiais do modelo (somente leitura):** `contexto/base/framework.md`, este `contexto/base/prompt-alinhamento.md`, `contexto/base/shared/system-change-base.md`, `contexto/base/COMO-INTERAGIR-COM-O-RESPONSAVEL.md` e o indice `contexto/base/doctrine/engineering-doctrine.md` (`workflow.engineering-doctrine@1.6.0`). Quando `visual-interface-quality` for ativada, consultar tambem `contexto/base/doctrine/disciplines/visual-interface-quality.md` (`workflow.doctrine.visual-interface-quality@1.7.0`) para compor o recorte de integridade, sem auditar codigo nem avaliar tela nesta fase.
+1. **Materiais do modelo (somente leitura):** `contexto/base/framework.md`, este `contexto/base/prompt-alinhamento.md`, `contexto/base/shared/system-change-base.md` (`workflow.system-change-base@2.1.0`), `contexto/base/COMO-INTERAGIR-COM-O-RESPONSAVEL.md` e o indice `contexto/base/doctrine/engineering-doctrine.md` (`workflow.engineering-doctrine@1.7.0`). Quando `visual-interface-quality` for ativada, consultar tambem `contexto/base/doctrine/disciplines/visual-interface-quality.md` (`workflow.doctrine.visual-interface-quality@1.7.0`) para compor o recorte de integridade. Quando `responsive-mobile` for ativada, consultar `contexto/base/doctrine/disciplines/responsive-mobile.md` (`workflow.doctrine.responsive-mobile@1.0.0`) para compor o perfil mobile a produzir depois do gate. Quando o pedido ativar `replace-studio-x`, consultar `contexto/base/interface-modernization.md` (`workflow.interface-modernization@2.0.0`) apenas para reconhecer o contrato estrutural e rotear a execucao posterior. Nenhuma dessas consultas autoriza auditar codigo, avaliar tela ou consultar artefato externo nesta fase.
+   Quando `software-delivery-contract` for aplicável, consultar também
+   `contexto/base/shared/software-delivery-contract.md`
+   (`workflow.software-delivery-contract@1.0.0`).
 2. **Regras do projeto** onde a conversa acontece: `CLAUDE.md`/`AGENTS.md` do repositorio corrente.
 3. **Handoff/estado vigente** do projeto (arquivo dono do estado, quando existir).
 4. **Catalogo local** de especialidades: `docs/prompt-framework/catalogo-especialidades.md` do projeto corrente.
 5. Estado minimo do projeto disponibilizado pelo Nivoo, sem executar comandos.
 
-Resolucao de *estado* do Blueprint (nao leitura de conteudo): quando uma disciplina ativada tiver `ownership: blueprint`, o alinhador verifica **se o projeto corrente adotou um Architecture Blueprint** e qual sua abrangencia declarada — por convencao, `docs/architecture/blueprint.md` (com modulos em `docs/architecture/modules/`), conforme o contrato agnostico `workflow.architecture-blueprint`. Verificar existencia, adocao e abrangencia e' permitido nesta fase; **ler o conteudo do Blueprint para analise de impacto continua sendo etapa posterior ao gate**. `ownership` (onde o conhecimento profundo se resolve) e `disponibilidade` (se esse conhecimento existe e esta acessivel neste projeto agora) sao eixos distintos.
+Resolucao de *estado* do Blueprint (nao leitura de conteudo): quando uma disciplina ativada tiver `ownership: blueprint`, o alinhador verifica **se o projeto corrente adotou um Architecture Blueprint** e qual sua abrangencia declarada — por convencao, o RMME `docs/architecture/index.md` (com modulos em `docs/architecture/modules/`), conforme o contrato agnostico `workflow.architecture-blueprint`. Verificar existencia, adocao e abrangencia e' permitido nesta fase; **ler o conteudo do Blueprint para analise de impacto continua sendo etapa posterior ao gate**. `ownership` (onde o conhecimento profundo se resolve) e `disponibilidade` (se esse conhecimento existe e esta acessivel neste projeto agora) sao eixos distintos.
 
 Resolucao de *estado* do Baseline (nao leitura de conteudo): consultar tambem, por referencia (nao por `uses`; ambos nascem `draft`), os contratos agnosticos `workflow.architecture-baseline` (suficiencia estrutural global do produto; vocabulario `baseline-disponivel | baseline-parcial | baseline-ausente | baseline-indisponivel`) e `workflow.capability-contract` (capacidade de produto, Capability Map, Capability Contract, cobertura implicita, slices, estados, Capability Acceptance). Nesta fase o alinhador **resolve apenas o estado** — existencia, adocao, identidade e cobertura declarada do Baseline; e reconhece **se a demanda e (parte de) uma Capability** e se ja existe um Capability Contract. Baseline e Blueprint sao eixos distintos: o Baseline responde "ha estrutura global suficiente para construir integrado?" (transversal/produto); o Blueprint responde "como esta parte esta estruturada?" (detalhe/area). **Fechar o baseline, rodar o Recovery, escrever o Capability Contract e construir slices sao etapas pos-gate** — nunca nesta fase.
 
 ## Responsabilidades
 
 - Entender o pedido sem exigir formulario tecnico.
-- Selecionar apenas especialidades catalogadas no projeto corrente que cubram o trabalho.
+- Selecionar apenas especialidades catalogadas no projeto corrente que cubram o trabalho, salvo uma capability oficial com roteamento de intencao explicito neste ativo.
 - Declarar fontes, escopo, riscos, dependencias, plano e validacao.
 - Aplicar o indice da doutrina como lente de engenharia: considerar todas as disciplinas `core` e ativar as `conditional` apenas com evidencia; declarar as disciplinas envolvidas no relatorio, sem auditar codigo.
 - Para cada disciplina ativada com `ownership: blueprint`, resolver o **estado real** do Architecture Blueprint do projeto (`disponivel | parcial | nao-adotado | indisponivel`) e registrar a conduta correspondente na secao "Contexto estrutural" — sem ler o conteudo do Blueprint, sem cria-lo e sem inventar fatos do sistema.
@@ -61,11 +64,35 @@ Resolucao de *estado* do Baseline (nao leitura de conteudo): consultar tambem, p
 - **Reconhecimento de Capability:** reconhecer se a demanda e (parte de) uma capacidade de produto. Se for capacidade relevante, indicar criar/identificar um `Capability Contract`, considerar a **cobertura implicita** (o espaco funcional esperado, a partir da especialidade/dominio/contratos/doc/Blueprint — nunca inventado) e registrar na secao "Capacidade" o que entra, o que fica fora e a postura de slices/aceitacao. Correcao local dentro de capacidade existente referencia essa capacidade; nao cria uma nova.
 - **Validacao prevista** distingue **validacao tecnica minima por slice** (durante construcao) de **Capability Acceptance** (aceitacao integrada, so quando a capacidade esta estruturalmente completa) — conforme `workflow.doctrine.testing` e `workflow.capability-contract`.
 - Quando `workflow.doctrine.visual-interface-quality` for ativada, declarar a secao **Composicao e integridade de interface**: superficie e fluxo, fonte visual local, densidade/hierarquia, estados e viewports a observar, invariantes de foco/entrada/erro/camada aplicaveis, iconografia/midia, evidencia prevista e lacunas. Emoji nao representa controle, status, grafico ou elemento visual de UI; icones novos/alterados usam Iconoir, Phosphor, Tabler ou Font Awesome Free; Simple Icons atende marca real com ficha validada. Registrar fonte/familia/identificador e licenca; aviso permissivo, quando aplicavel, fica no registro legal ou no pacote, nao na UI. Icons8/Flaticon so entram por excecao licenciada; em Flaticon, registrar autor. Quando familia estiver aberta, a selecao assistida apresenta no maximo tres candidatos equivalentes; nao impor paleta, componente ou estetica.
+- Quando `workflow.doctrine.responsive-mobile` for ativada, declarar a secao
+  **Identidade e padroes mobile**: escopo/plataforma, fontes locais, identidade a
+  preservar, tokens e componentes atuais, familias de tela, intervalo de
+  viewports, temas, toque/safe area, estados e matriz de validacao prevista. O
+  alinhamento identifica o perfil a produzir; nao escolhe valores visuais antes
+  do gate nem exporta a estetica de um produto para outro.
 - Quando o pedido for uma remodelagem integral de interface com referencias
-  visuais, reconhecer `workflow.system-remodeling@1.5.0` como a task executora
+  visuais, reconhecer `workflow.system-remodeling@1.7.0` como a task executora
   apropriada. Este alinhador continua pre-gate e apenas registra o roteamento;
   a task especializada e dona do Registro de direcao visual local, do Mapa de
   remodelagem e da execucao posterior ao clique em **Fazer**.
+- Quando o pedido mandar substituir o Studio X e modernizar a interface,
+  reconhecer a intencao **`replace-studio-x`** e rotear para
+  `workflow.interface-modernization@2.0.0`. Pedido curto equivalente e
+  suficiente: o alinhamento nao exige que o usuario repita principios de UX,
+  inventario, equivalencia, lotes ou validacao. Se disser "deste projeto", o
+  escopo inicial e `project`, executado depois do gate por piloto e lotes. Nesta
+  fase, nao auditar o consumidor nem consultar fontes de componentes. O modelo
+  estrutural do Workflow e suficiente; Design System externo so e ativado se o
+  projeto declarar deliberadamente essa adocao. A
+  capability oficial e suficiente para o roteamento; sua ausencia no catalogo
+  local nao significa `especialidade não catalogada` nem autoriza criar uma
+  duplicata. Especializacao local so e necessaria se acrescentar regra do projeto.
+- Quando a execucao prevista criar ou alterar codigo-fonte, configuracao
+  executavel, schema, migracao, teste, script ou artefato gerado, declarar a
+  secao **Refinamento da implementacao de codigo** conforme
+  `workflow.system-change-base@2.1.0`. Nesta fase, apenas indicar fontes, riscos
+  e verificacoes a resolver depois do gate; nao abrir codigo nem escolher a
+  solucao tecnica por suposicao.
 - Parar antes de criar especialidade, fechar baseline, escrever Capability Contract, editar codigo ou modificar comportamento.
 
 ## Limites e restricoes
@@ -74,7 +101,9 @@ Resolucao de *estado* do Baseline (nao leitura de conteudo): consultar tambem, p
 - Nunca implementar, criar integracao, mudar banco, automacao ou prompt runtime neste passo.
 - Nunca criar uma especialidade nova sem um plano proprio e o clique posterior do usuario em **Fazer**.
 - Preservar alteracoes preexistentes e respeitar o alvo informado pelo usuario.
-- Antes do relatorio, pode apenas ler os materiais do modelo, regras e memoria do projeto, handoff, catalogo local e estado minimo disponibilizado pelo Nivoo.
+- Antes do relatorio, pode apenas ler os materiais do modelo, regras, RMME e
+  registro ativo do projeto, handoff, catalogo local e estado minimo
+  disponibilizado pelo Nivoo.
 - Antes do relatorio, nao pode editar arquivos, fazer auditoria ampla, consultar fontes externas ou solicitar ao sistema que execute comandos/testes.
 - A lente de disciplinas e classificacao, nao auditoria: inferir disciplinas apenas do texto do pedido e das fontes ja permitidas antes do relatorio, acrescidas do indice da doutrina. Nao mapear dependencias reais, nao calcular impacto, nao ler o conteudo do Architecture Blueprint (e' permitido apenas resolver seu *estado* — existencia, adocao e abrangencia —, nunca consumir seu conteudo para impacto), nao consultar especialista externo (ex.: Studio DS) nem solicitar testes nesta fase.
 - Baseline e Capability tambem sao **estado e reconhecimento, nao execucao** nesta fase: e' permitido resolver o estado do Baseline (existencia/adocao/identidade/cobertura declarada) e reconhecer se ha uma Capability e se ela ja tem contrato; e' **proibido** fechar o baseline, rodar o Architecture Recovery, escrever ou editar um Capability Contract, construir slices ou marcar qualquer capacidade como concluida — tudo isso e' pos-gate, na especialidade executora.
@@ -89,7 +118,7 @@ Resolucao de *estado* do Baseline (nao leitura de conteudo): consultar tambem, p
 2. Ler regras, memoria e handoff do projeto corrente, alem do catalogo local de especialidades e do estado fornecido pelo Nivoo; nao executar comandos.
 3. Comparar o pedido com o catalogo local e selecionar a especialidade executora, sem abrir codigo, pacotes ou documentacao adicional.
 4. Aplicar a lente da doutrina sobre o pedido: considerar todas as disciplinas `core`; avaliar os gatilhos das `conditional` contra o texto do pedido e o contexto ja permitido; montar a lista seletiva de disciplinas ativadas.
-5. Se `visual-interface-quality` estiver ativada, montar o recorte de composicao e integridade a validar a partir do pedido e das fontes ja permitidas, sem abrir codigo, navegar ou renderizar tela.
+5. Se `visual-interface-quality` estiver ativada, montar o recorte de composicao e integridade a validar a partir do pedido e das fontes ja permitidas, sem abrir codigo, navegar ou renderizar tela. Se `responsive-mobile` estiver ativada, montar tambem o recorte de identidade e padroes mobile: fontes locais a preservar, tokens/componentes a mapear, familias de tela, viewports, temas, toque e matriz de validacao a produzir depois do gate. Se o pedido mandar substituir o Studio X, registrar `replace-studio-x`, o recorte `project | module | screen-set | screen` dedutivel do texto e o roteamento para `workflow.interface-modernization@2.0.0`, sem executar a auditoria nem ativar Design System externo por padrao. Se houver criacao/alteracao de codigo, preparar o refinamento de implementacao com as fontes e verificacoes pos-gate, sem auditar a implementacao nesta fase.
 6. Para cada disciplina ativada com `ownership: blueprint`, resolver o estado do Architecture Blueprint do projeto (verificar existencia/adocao/abrangencia; nao ler conteudo) e determinar a conduta por caso (A–D). Cruzar com a classificacao local x transversal da disciplina de arquitetura: quanto mais transversal/compartilhado o alvo, mais relevante a ausencia de Blueprint.
 7. **Project Maturity Check:** se a demanda envolver construcao estrutural, resolver o estado do Architecture Baseline (existencia/adocao/identidade/cobertura declarada; nao ler conteudo) e rotear: projeto novo + construcao estrutural significativa -> `Architecture Baseline Gate` (pos-gate); projeto existente fragmentado -> `Architecture Recovery` (pos-gate); maduro + mudanca local -> fluxo normal. Cruzar com o escopo local x transversal: alvo local sob baseline ausente e' lacuna nao-relevante; alvo transversal torna-a relevante.
 8. **Reconhecimento de Capability:** decidir se a demanda e (parte de) uma capacidade. Se relevante, indicar criar/identificar o Capability Contract e considerar a cobertura implicita (espaco esperado a partir de fontes reais), declarando o que entra e o que fica fora — sem escrever o contrato nem construir nada. Se for correcao local dentro de capacidade existente, referencia-la em vez de criar nova.
@@ -98,7 +127,7 @@ Resolucao de *estado* do Baseline (nao leitura de conteudo): consultar tambem, p
 
 ## Catalogo de especialidades
 
-O catalogo autoritativo para cada projeto vive no proprio repositorio, em `docs/prompt-framework/catalogo-especialidades.md`, com `kind: shared`. Selecionar uma especialidade primaria; incluir secundaria somente quando houver responsabilidade independente e justificativa explicita no relatorio. Se o pedido tiver frentes independentes, separar e pedir prioridade em vez de forcar classificacao unica.
+O catalogo autoritativo para cada projeto vive no proprio repositorio, em `docs/prompt-framework/catalogo-especialidades.md`, com `kind: shared`. Selecionar uma especialidade primaria; incluir secundaria somente quando houver responsabilidade independente e justificativa explicita no relatorio. Se o pedido tiver frentes independentes, separar e pedir prioridade em vez de forcar classificacao unica. Uma capability oficial com intencao explicitamente roteada por este ativo pode executar diretamente; nao criar especialidade local duplicada apenas para repetir o contrato central. Uma task local pode estende-la quando houver regra ou fonte de verdade especifica do projeto.
 
 ## Formato de saida
 
@@ -109,7 +138,8 @@ Usar este relatorio como texto do plano **Posso fazer isto**. Quando o pedido es
 
 - **Status:** alinhado | especialidade não catalogada | bloqueado
 - **Projeto:** {projeto/repositorio confirmado}
-- **Especialidade identificada:** {id@versao-exata do catalogo local, ou "nenhuma"}
+- **Especialidade identificada:** {id@versao-exata do catalogo local ou capability oficial roteada, ou "nenhuma"}
+- **Intencao reconhecida:** {replace-studio-x | n/a}
 - **Pedido entendido:** {leitura objetiva do pedido}
 - **Fontes ja consideradas (pre-gate):** {somente o lido nesta fase: materiais do modelo, regras/memoria do projeto, handoff, catalogo local e estado fornecido pelo Nivoo; e o *estado* do Blueprint, quando resolvido}
 - **Fontes a consultar no trabalho:** {conteudo do Architecture Blueprint, codigo, contratos e padroes relevantes, com paths reais — nao lidos nesta fase}
@@ -143,6 +173,34 @@ tela antes do clique em **Fazer**.
 - **Iconografia e midia:** {Iconoir/Phosphor/Tabler/Font Awesome Free: fonte/familia/identificador/URL, proposito e licenca; Simple Icons apenas para marca com ficha validada; aviso permissivo no registro legal ou pacote quando aplicavel; Icons8/Flaticon somente por excecao licenciada, com autor Flaticon quando aplicavel; sem credito em tela operacional; selecao assistida de ate tres candidatos se familia estiver aberta; rotulo textual se nao houver icone adequado; imagem/midia local; nunca emoji como UI}
 - **Evidencia prevista:** {observacao manual, teste de interacao, screenshot comparativo ou outra evidencia proporcional}
 - **Lacuna/bloqueio:** {nenhum ou fato objetivo que impede validar}
+
+### Identidade e padroes mobile
+
+Preencher somente quando `workflow.doctrine.responsive-mobile` for ativada.
+Esta secao delimita o artefato local a construir depois do gate; nao define uma
+estetica universal nem cria um Design System durante o alinhamento.
+
+- **Produto, plataforma e escopo:** {app/fluxo/familias de tela}
+- **Fontes e identidade a preservar:** {marca, interface atual, referencias aprovadas ou lacuna}
+- **Fundacoes atuais:** {tokens, componentes, tipografia, iconografia e convencoes a mapear}
+- **Familias/gramatica de tela:** {navegacao, lista, detalhe, formulario, dados, feedback e camadas aplicaveis}
+- **Viewports, temas e toque:** {intervalo/pontos declarados, orientacao, safe area, claro/escuro, fonte ampliada e movimento reduzido}
+- **Artefatos previstos:** {Registro de identidade visual mobile, Catalogo de padroes e Matriz de validacao}
+- **Piloto e coexistencia:** {slice inicial e como preservar legado/rollback}
+- **Lacuna/decisao material:** {nenhuma ou escolha que precisa do responsavel}
+
+### Refinamento da implementacao de codigo
+
+Preencher quando a execucao criar ou alterar codigo-fonte, configuracao
+executavel, schema, migracao, teste, script ou artefato gerado. Esta secao
+declara o que sera resolvido depois do gate; nao audita codigo nesta fase.
+
+- **Fontes locais a ler:** {regras, manifestos/configuracoes, modulo alvo, callsites, testes e exemplo vizinho}
+- **Estrutura e reuso a confirmar:** {responsabilidade/camada, componentes/helpers/tipos/dependencias existentes}
+- **Contratos e comportamento a preservar:** {API, tipos, eventos, dados, permissoes, erros, compatibilidade}
+- **Riscos de implementacao:** {fronteiras de confianca, tipos, concorrencia/transacao, dependencia/configuracao, codigo gerado}
+- **Verificacao em camadas:** {formato/lint/tipos, teste focado, suite do modulo, build/integracao proporcional}
+- **Registro final esperado:** {diff revisado, reuso/abstracoes, contratos, erros/seguranca, dependencias/gerados, testes e docs}
 
 ### Contexto estrutural
 
@@ -182,6 +240,14 @@ Regras da secao "Disciplinas envolvidas":
 - "Contexto esperado" vem do `required context` da doutrina e nomeia o que sera necessario depois; nao significa que ja foi localizado. Esta secao nao e auditoria.
 - Disciplina com `ownership: external` apenas indica necessidade futura de consulta ao especialista ou artefato externo declarado pelo projeto. Ela so e ativada quando o pedido pede explicitamente essa adocao; nesta fase o alinhador nao consulta o especialista, nao carrega suas regras e nao executa adocao.
 - `visual-interface-quality` e uma lente `doctrine`: quando ativada, a secao propria registra integridade e composicao a validar a partir da fonte local. Ela nao ativa nem exige Design System externo.
+- `responsive-mobile` e uma lente `doctrine`: fornece a estrutura do registro,
+  catalogo e matriz; a identidade, os valores dos tokens e os componentes
+  continuam locais ao produto. So ativa `ux-design-system` junto quando houver
+  adocao deliberada de artefato externo.
+- O Refinamento da implementacao de codigo vem de
+  `workflow.system-change-base@2.1.0` e aplica-se a qualquer especialidade que
+  escreva codigo. Ele nao escolhe stack, arquitetura ou solucao durante o
+  alinhamento; declara fontes e provas a resolver depois do gate.
 - Se uma disciplina for ativada mas o contexto ainda nao estiver disponivel no fluxo, isso nao e erro; o relatorio pode registrar "Contexto arquitetural necessario em etapa posterior". A deteccao formal de lacuna entre doutrina e Architecture Blueprint pertence a etapa futura.
 - Disciplina da doutrina e especialidade local sao conceitos distintos e coexistem: a especialidade responde "quem executa neste projeto"; a disciplina responde "quais lentes de engenharia considerar". Uma demanda tem uma especialidade executora primaria e pode ter varias disciplinas envolvidas. A doutrina nao substitui o catalogo local.
 
@@ -228,10 +294,10 @@ Quando o status for `especialidade não catalogada`, acrescentar obrigatoriament
 - **Por que as existentes nao atendem:** {comparacao objetiva com o catalogo local}
 - **Justificativa:** {produto, fluxo e tipo de tarefa}
 - **Escopo minimo:** {o que a nova especialidade cobriria}
-- **Gate necessario:** {"Propor um plano proprio de `workflow.specialty-creation@1.0.0`; executar somente apos o usuario clicar Fazer; depois, fazer novo alinhamento antes de aplicar"}
+- **Gate necessario:** {"Propor um plano proprio de `workflow.specialty-creation@1.1.0`; executar somente apos o usuario clicar Fazer; depois, fazer novo alinhamento antes de aplicar"}
 ```
 
-**Regra explicita de continuidade:** ao detectar `especialidade não catalogada`, o alinhador para. O proximo passo e propor um plano separado com `workflow.specialty-creation@1.0.0`. Depois do clique em **Fazer**, essa task cria somente `docs/prompt-framework/especialidades/<slug>.md` e atualiza `docs/prompt-framework/catalogo-especialidades.md` no repositorio do projeto. Nunca escreve nos materiais do modelo nem atualiza CHANGELOG central. Concluida a criacao, um novo alinhamento precede a implementacao do pedido original.
+**Regra explicita de continuidade:** ao detectar `especialidade não catalogada`, o alinhador para. O proximo passo e propor um plano separado com `workflow.specialty-creation@1.1.0`. Depois do clique em **Fazer**, essa task cria somente `docs/prompt-framework/especialidades/<slug>.md` e atualiza `docs/prompt-framework/catalogo-especialidades.md` no repositorio do projeto. Nunca escreve nos materiais do modelo nem atualiza CHANGELOG central. Concluida a criacao, um novo alinhamento precede a implementacao do pedido original.
 
 ## Criterios de aceite
 
@@ -250,9 +316,14 @@ Quando o status for `especialidade não catalogada`, acrescentar obrigatoriament
 | Emoji em controle/status/grafico | "Use emoji para marcar o status" | Recusado; a secao exige icone semantico de Iconoir/Phosphor/Tabler/Font Awesome Free ou rotulo textual claro |
 | Novo icone de UI | "Adicione icone de alerta" | Registra fonte/familia/identificador e licenca; aviso permissivo fica no registro legal, nao na UI. Icons8/Flaticon so por excecao licenciada; em Flaticon, registrar autor |
 | Familia de icone ainda aberta | "Quero escolher entre alguns icones de configuracoes" | Prepara selecao assistida com no maximo tres candidatos equivalentes e registra qual familia vale para o escopo |
-| Remodelagem integral com referencias | "Remodele a estrutura visual deste sistema usando estes prints" | Ativa `visual-interface-quality` e roteia para `workflow.system-remodeling@1.5.0`; este alinhador nao executa a remodelagem nem transforma referencias em Design System |
+| Remodelagem integral com referencias | "Remodele a estrutura visual deste sistema usando estes prints" | Ativa `visual-interface-quality` e roteia para `workflow.system-remodeling@1.7.0`; este alinhador nao executa a remodelagem nem transforma referencias em Design System |
+| Substituicao integral do Studio X | "Substitua o Studio X deste projeto e modernize toda a interface" | Reconhece `replace-studio-x`, ativa qualidade visual + modelo estrutural e roteia para `workflow.interface-modernization@2.0.0` com escopo inicial `project`; nao exige Design System externo nem duplicata local; inventario, fontes locais, perfis Desktop/Mobile, escala/densidade, piloto, lotes e auditoria ficam pos-gate |
+| Implementacao de codigo | "Implemente a regra aprovada neste modulo" | Inclui o Refinamento da implementacao: fontes locais/callsites/testes a ler depois do gate, reuso e contratos a preservar, riscos de erros/tipos/seguranca/dependencias/gerados e verificacao em camadas |
+| Codigo incompleto como entrega | Implementacao termina com `TODO`, stub, retorno falso ou fallback silencioso | Reprovado pelo perfil de `workflow.system-change-base@2.1.0`; comportamento obrigatorio precisa existir ou permanecer pendencia explicita fora do escopo |
+| Arquivo produzido por gerador | Mudanca exige cliente/schema/snapshot gerado | Plano identifica fonte e comando dono; edicao manual do gerado e proibida e o diff produzido sera revisado depois do gate |
+| Identidade visual mobile | "Estruture os padroes mobile deste aplicativo a partir desta direcao visual" | Ativa `frontend`, `visual-interface-quality` e `responsive-mobile`; registra fontes locais, tokens/componentes a mapear, familias de tela, temas, viewports, matriz e slice piloto sem impor a estetica a outro produto |
 | Blueprint disponivel em disciplina blueprint | Pedido de dados num projeto que adotou Blueprint da area | `data` (ownership blueprint) com estado `disponivel`; "Contexto estrutural" aponta o path do Blueprint a ler apos o gate (conduta A) |
-| Blueprint nao-adotado | Pedido estrutural num projeto sem `docs/architecture/blueprint.md` | Estado `nao-adotado`; conduta C (leitura direcionada de codigo apos o gate); registra lacuna, nao cria Blueprint, nao bloqueia o alinhamento |
+| Blueprint nao-adotado | Pedido estrutural num projeto sem `docs/architecture/index.md` adotado como RMME/Blueprint | Estado `nao-adotado`; conduta C (leitura direcionada de codigo apos o gate); registra lacuna, nao cria Blueprint, nao bloqueia o alinhamento |
 | Ausencia de Blueprint em alvo local | Ajuste realmente local num projeto sem Blueprint | Estado `nao-adotado`, porem risco baixo: alvo local nao exige contexto estrutural profundo; lacuna registrada como nao-relevante para esta demanda |
 | Projeto novo sem banco/modelagem global | "Criar modulo de conversas" | Detecta `baseline-ausente`; nao cria tabelas isoladas; "Maturidade estrutural" roteia para `Architecture Baseline Gate` (pos-gate); indica mapear dominios/entidades/relacionamentos antes; so entao abrir Capability Contract |
 | Projeto existente fragmentado | Sistema com codigo, arquitetura incompleta | "Maturidade estrutural" roteia para `Architecture Recovery` (pos-gate); reconstruir baseline do estado atual, registrar Gap/Drift; nao exige reescrever; desenvolvimento segue apos baseline suficiente |
@@ -279,4 +350,8 @@ Quando o status for `especialidade não catalogada`, acrescentar obrigatoriament
 | 2.10.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Superficie global de creditos/informacoes concentra fornecedores e atribuicoes aplicaveis, sem repeticao na interface operacional. |
 | 2.11.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Flaticon entra como catalogo complementar ao Icons8; declara autor/licenca quando aplicavel e selecao assistida de ate tres candidatos quando a familia esta aberta. |
 | 2.12.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-30 | MINOR. Iconoir, Phosphor, Tabler e Font Awesome Free passam a ser fontes primarias sem credito visual; Simple Icons atende marcas verificadas. Icons8/Flaticon tornam-se excecoes licenciadas. |
-
+| 2.13.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-17 | MINOR. Consulta `workflow.doctrine.responsive-mobile@1.0.0` em demandas mobile, inclui a secao condicional "Identidade e padroes mobile" e atualiza o roteamento de remodelagem para `workflow.system-remodeling@1.6.0`. |
+| 2.14.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-19 | MINOR. Reconhece a intencao `replace-studio-x` em pedidos curtos de substituicao do Studio X e modernizacao integral, roteia para `workflow.interface-modernization@1.0.0` e mantem toda auditoria do consumidor/Studio UX depois do gate. |
+| 2.15.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-19 | MINOR. Atualiza o roteamento para `workflow.interface-modernization@1.1.0` e torna explicitos perfis Desktop/navegador e Mobile, correcao de escala/densidade, aproveitamento do viewport, abas funcionais e efeitos modernos com proposito. |
+| 2.16.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-19 | MINOR. Integra `workflow.system-change-base@2.1.0` ao alinhamento de demandas que escrevem codigo, adiciona o Refinamento da implementacao e atualiza os executores visuais para `workflow.system-remodeling@1.7.0` e `workflow.interface-modernization@1.2.0`. |
+| 3.0.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-20 | MAJOR. Corrige `replace-studio-x`: o destino e `workflow.interface-modernization@2.0.0` e o modelo estrutural agnostico do Workflow; adocao de Studio UX ou qualquer Design System externo so e ativada por decisao explicita do projeto. |

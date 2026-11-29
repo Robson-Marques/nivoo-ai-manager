@@ -2,10 +2,10 @@
 schema: prompt-framework/v1
 id: workflow.specialty-creation
 kind: task
-version: 1.0.0
+version: 1.1.0
 status: released
 title: Criar uma nova especialidade no projeto pelo fluxo do Nivoo
-extends: workflow.system-change-base@2.0.0
+extends: workflow.system-change-base@2.1.0
 policy_refs:
   - project.rules
   - project.specialty-catalog
@@ -20,6 +20,9 @@ owners:
   - project-owner
 reviewers:
   - project-owner
+reviewed_at: "2026-11-19"
+released_at: "2026-11-19"
+change_reason: "MINOR 1.0.0 -> 1.1.0. Atualiza a heranca para `workflow.system-change-base@2.1.0`; o perfil de codigo permanece condicional e nao muda a missao documental desta task."
 ---
 
 # Criar uma nova especialidade catalogada
@@ -115,4 +118,4 @@ O plano preserva o formato de `workflow.prompt-alignment` e explicita:
 | Versão | Estado | Revisão | Impacto |
 |---|---|---|---|
 | 1.0.0 | released | Aprovado pelo responsável pelo projeto em 2026-07-23 | Fecha o loop de especialidade não catalogada. Na adaptação ao Nivoo, a criação passa a ocorrer exclusivamente no repositório do projeto e sob o gate **Fazer**. |
-
+| 1.1.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-19 | MINOR. Atualiza a base para 2.1.0 sem alterar a missao; como esta task cria somente documentacao, o perfil de implementacao de codigo nao e ativado. |
