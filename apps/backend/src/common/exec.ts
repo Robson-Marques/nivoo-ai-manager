@@ -1,6 +1,7 @@
 import * as net from 'node:net';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
+import { TEXTO_CREDENCIAIS_DE_TESTE } from './test-credentials';
 
 export interface RunOptions {
   cwd: string;
@@ -173,6 +174,7 @@ export const TEXTO_SISTEMA_RODANDO = [
   '  responder e conferir com curl (página, API, /health). Ex.: PORT=$NIVOO_PORTA_TESTE npm start > out/servidor.log 2>&1 &',
   '  for i in $(seq 1 60); do curl -fsS http://127.0.0.1:$NIVOO_PORTA_TESTE/health >/dev/null && break; sleep 1; done;',
   '  curl -fsS http://127.0.0.1:$NIVOO_PORTA_TESTE/api/... | grep -q "esperado". O sistema desliga tudo que a conferência ligou.',
+  ...TEXTO_CREDENCIAIS_DE_TESTE.split('\n'),
 ];
 
 /** Ferramentas do Nivoo para as conferências (ex.: nivoo-fotos), postas no PATH delas. */

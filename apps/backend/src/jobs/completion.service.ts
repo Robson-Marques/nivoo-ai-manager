@@ -25,6 +25,7 @@ import { assinaturasDasFalhas, MARCADOR_RECUPERACAO, MAX_OCORRENCIAS_MESMA_FALHA
 import { capturasMotionDesatualizadas } from './motion-capture-freshness';
 import { escreverArquivosDaMemoria, gravarNoProjeto } from '../memory/camadas';
 import { descartarBancoDeTeste } from '../common/banco-de-teste';
+import { CREDENCIAIS_DE_TESTE_OUTPUT, credenciaisDeTesteParaEntrega } from '../common/test-credentials';
 import { avisarConversaQueParou } from '../conversations/jobs-da-conversa';
 import { tipoDe } from '../accounts/connections';
 import { automaticGoldfishDecision,AUTOMATIC_GOLDFISH_KIND,type AutoReviewRequest } from '../specialties/software/egm/automatic-review';
@@ -619,7 +620,8 @@ export class CompletionService {
       const p=c.evidence.egmProof as {observed?:{actionId:string;scenario:string}[]}|undefined;
       return c.passed?(p?.observed??[]).map(e=>'- '+e.actionId+' — cenário registrado no teste '+c.key+': '+e.scenario):[];
     }):[];
-    const content=[handoff?SPECIALTY_HANDOFF_NOTICE:'Trabalho concluído. Os arquivos e as prévias produzidas estão disponíveis abaixo para conferência. Nenhuma aprovação adicional será solicitada automaticamente. Resultado incorporado à pasta principal do projeto.', 'Critérios deste trabalho verificados pelo Nivoo: '+approved.length+' de '+checks.length+'.', ...adoption,...skillSummary,...(liteNotice?[liteNotice]:[]),...(egmProofLines.length?['Evidências de regressão Goldfish (contratos executados, não revisão semântica independente):',...egmProofLines]:[]), ...approved.slice(0,20).map(c=>'- '+c.key+' ('+c.kind+')'), ...(approved.length>20?['… demais critérios no relatório do trabalho.']:[]), 'Este estado comprova os critérios registrados do trabalho, não a aceitação automática de uma capacidade ou de todo o software. Os arquivos e as prévias estão disponíveis abaixo.'].join('\n');
+    const credentials = await this.credenciaisDeTeste(jobId);
+    const content=[handoff?SPECIALTY_HANDOFF_NOTICE:'Trabalho concluído. Os arquivos e as prévias produzidas estão disponíveis abaixo para conferência. Nenhuma aprovação adicional será solicitada automaticamente. Resultado incorporado à pasta principal do projeto.', 'Critérios deste trabalho verificados pelo Nivoo: '+approved.length+' de '+checks.length+'.', ...(credentials?['',credentials,'Use estas credenciais somente na prévia deste trabalho; elas são sintéticas.']:[]), ...adoption,...skillSummary,...(liteNotice?[liteNotice]:[]),...(egmProofLines.length?['Evidências de regressão Goldfish (contratos executados, não revisão semântica independente):',...egmProofLines]:[]), ...approved.slice(0,20).map(c=>'- '+c.key+' ('+c.kind+')'), ...(approved.length>20?['… demais critérios no relatório do trabalho.']:[]), 'Este estado comprova os critérios registrados do trabalho, não a aceitação automática de uma capacidade ou de todo o software. Os arquivos e as prévias estão disponíveis abaixo.'].join('\n');
     // A entrega é determinística: os arquivos e quadros reais já são exibidos pela interface.
     // Nunca iniciar uma segunda sessão de IA só para repetir o pedido de aprovação.
     // Também evita nova entrega se uma avaliação for repetida.
@@ -685,6 +687,17 @@ export class CompletionService {
         }
       }
     });
+  }
+
+  /** Credenciais só são promovidas para a conversa a partir do artefato reservado e sintético. */
+  private async credenciaisDeTeste(jobId: string): Promise<string | null> {
+    const artifact = await this.prisma.artifact.findFirst({
+      where: { jobId, name: CREDENCIAIS_DE_TESTE_OUTPUT, kind: 'FILE' },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!artifact || artifact.sizeBytes > 32 * 1024) return null;
+    const { content } = await this.artifacts.read(artifact.projectId, artifact.id);
+    return credenciaisDeTesteParaEntrega(content.toString('utf8'));
   }
 
   /** Versionamento padrão: tag da próxima versão + push (o commit já entrou na pasta principal). */

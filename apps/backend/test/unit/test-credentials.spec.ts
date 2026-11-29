@@ -1,0 +1,26 @@
+import { credenciaisDeTesteParaEntrega, TEXTO_CREDENCIAIS_DE_TESTE } from '../../src/common/test-credentials';
+
+describe('credenciais sintéticas da prévia', () => {
+  it('aceita o formato reservado e prepara o bloco da entrega', () => {
+    const texto = [
+      '# Credenciais de teste da prévia',
+      'Ambiente: prévia',
+      'Origem: sintética',
+      'Usuário: demo@exemplo.test',
+      'Senha: Demo-1234!',
+      'Perfil: administrador',
+    ].join('\n');
+    expect(credenciaisDeTesteParaEntrega(texto)).toContain('Usuário: demo@exemplo.test');
+    expect(credenciaisDeTesteParaEntrega(texto)).toContain('Senha: Demo-1234!');
+  });
+
+  it('recusa arquivo sem origem sintética ou sem senha', () => {
+    expect(credenciaisDeTesteParaEntrega('# Credenciais de teste\nAmbiente: prévia\nUsuário: demo')).toBeNull();
+    expect(credenciaisDeTesteParaEntrega('# Credenciais de teste\nAmbiente: produção\nOrigem: sintética\nUsuário: demo\nSenha: x')).toBeNull();
+  });
+
+  it('mantém o contrato textual entregue ao executor', () => {
+    expect(TEXTO_CREDENCIAIS_DE_TESTE).toContain('out/credenciais-de-teste.md');
+    expect(TEXTO_CREDENCIAIS_DE_TESTE).toContain('nunca credenciais de produção');
+  });
+});
