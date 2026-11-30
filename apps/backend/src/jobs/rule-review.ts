@@ -178,7 +178,15 @@ export function conferenciasDasEtapas(steps: Array<{ key: string; verifyCommand:
     vistos.add(c);
     lista.push(`( ${c} )`);
   }
-  // Telas: com nivoo-previa.json, liga o sistema, fotografa e roda os roteiros de interação (sem prévia, não faz nada).
-  if (!lista.some((c) => c.includes('nivoo-conferir-telas'))) lista.push('( nivoo-conferir-telas --se-houver )');
+  // A conferência visual é manual. Não transforme o navegador/capturas em
+  // portão automático: o executor pode estar usando uma origem estática do
+  // painel em vez do servidor definido pelo manifesto da aplicação.
   return lista;
+}
+
+/** Remove somente o portão visual legado acrescentado automaticamente. */
+export function removerPortaoVisualLegado(command: string | null): string | null {
+  if (!command) return command;
+  const limpo = command.replace(/\s*&&\s*\(\s*nivoo-conferir-telas\s+--se-houver\s*\)\s*$/i, '').trim();
+  return limpo || 'true';
 }

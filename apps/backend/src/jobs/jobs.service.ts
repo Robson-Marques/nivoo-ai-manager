@@ -27,7 +27,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProviderRegistry } from '../providers/provider-registry.service';
 import { QueueService } from '../queue/queue.service';
 import { LogService } from './log.service';
-import { aceitarRevisao, conferenciasDasEtapas, lerRevisao, RULE_REVIEW_CRITERION, RULE_REVIEW_STEP, ruleReviewStep } from './rule-review';
+import { aceitarRevisao, conferenciasDasEtapas, lerRevisao, removerPortaoVisualLegado, RULE_REVIEW_CRITERION, RULE_REVIEW_STEP, ruleReviewStep } from './rule-review';
 import { OrchestratorService } from './orchestrator.service';
 import { approvedGoldfish,checkApprovedGoldfishStep } from '../specialties/software/egm/resolution-execution';
 import { assertGoldfishProofContracts } from '../specialties/software/egm/resolution-proof';
@@ -403,6 +403,15 @@ export class JobsService {
             status: 'PENDENTE',
           },
         });
+      }
+      // Jobs antigos podem ter guardado o portão visual automático no
+      // verifyCommand. Ao retomar, remova apenas esse sufixo legado; comandos
+      // visuais escritos explicitamente pelo projeto permanecem intactos.
+      for (const s of job.steps) {
+        const verifyCommand = removerPortaoVisualLegado(s.verifyCommand);
+        if (verifyCommand !== s.verifyCommand) {
+          await tx.step.update({ where: { id: s.id }, data: { verifyCommand } });
+        }
       }
       for (const s of job.steps) {
         if (dispensaRevisaoFinal && s.key === RULE_REVIEW_STEP) {

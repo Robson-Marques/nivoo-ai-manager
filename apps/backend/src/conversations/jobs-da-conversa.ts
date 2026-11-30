@@ -31,6 +31,7 @@ export async function avisarConversaQueParou(
   },
   jobId: string,
   motivo: string,
+  entregaInicial = '',
 ): Promise<void> {
   try {
     // Parada pedida pelo usuário (pausar/interromper) não é erro: não propor conserto.
@@ -54,7 +55,7 @@ export async function avisarConversaQueParou(
     if (jaPropostas < AUTOCORRIGIR_MAX) {
       // A IA da conversa recebe o erro (entrega pendente) e PROPÕE o conserto como plano a aprovar.
       await prisma.$transaction(async (tx: any) => {
-        const m = await tx.conversationMessage.create({ data: { conversationId, role: 'ASSISTENTE', content: '', status: 'PENDENTE', kind: 'entrega', jobId } });
+        const m = await tx.conversationMessage.create({ data: { conversationId, role: 'ASSISTENTE', content: entregaInicial, status: 'PENDENTE', kind: 'entrega', jobId } });
         await tx.queueTask.create({ data: { type: 'PLAN_MESSAGE', messageId: m.id } });
       });
       return;
@@ -63,7 +64,7 @@ export async function avisarConversaQueParou(
     await prisma.conversationMessage.create({
       data: {
         conversationId, role: 'ASSISTENTE', status: 'PRONTA', kind: 'sistema', jobId,
-        content: `O trabalho "${job?.title ?? ''}" parou de novo e já propus conserto ${jaPropostas}x: ${motivo.replace(/\s+/g, ' ').slice(0, 300)}. Me diga aqui como seguir (ou ajuste o pedido).`,
+        content: `${entregaInicial ? `${entregaInicial}\n\n` : ''}O trabalho "${job?.title ?? ''}" parou de novo e já propus conserto ${jaPropostas}x: ${motivo.replace(/\s+/g, ' ').slice(0, 300)}. Me diga aqui como seguir (ou ajuste o pedido).`,
       },
     });
   } catch {

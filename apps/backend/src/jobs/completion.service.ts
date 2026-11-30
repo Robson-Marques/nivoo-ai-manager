@@ -499,7 +499,13 @@ export class CompletionService {
     // Versão nova só quando o trabalho mudou arquivos (trabalho sem mudança não gera tag vazia).
 
     if (updated) await escreverArquivosDaMemoria(this.prisma, job.projectId);
-    if (updated && status === 'BLOQUEADO') await avisarConversaQueParou(this.prisma, job.id, detail);
+    if (updated && status === 'BLOQUEADO') {
+      const credentials = await this.credenciaisDeTeste(job.id);
+      const entregaInicial = credentials
+        ? `${credentials}\n\nEstas credenciais são sintéticas e foram encontradas nos resultados desta execução; use-as somente na prévia deste trabalho.`
+        : '';
+      await avisarConversaQueParou(this.prisma, job.id, detail, entregaInicial);
+    }
     // Fim do trabalho (concluído ou parado na conferência final): limpeza de dependências e caches da pasta do trabalho.
     if (updated && status !== 'AGUARDANDO_APROVACAO' && !(report.finalStatus === 'EXECUTANDO')) {
       const limpo = await this.workspace.limparLixoDeExecucao(path.join(this.workspace.projectDirs(job.project.dirKey).worktrees, job.id)).catch(() => null);

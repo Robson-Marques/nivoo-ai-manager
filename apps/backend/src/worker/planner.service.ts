@@ -48,6 +48,7 @@ import { extractJson,salvarTextoDaResposta,normalizarPerguntas } from './planner
 import { ProjectProfileService } from '../projects/project-profile.service';
 import { registrarErro } from '../diagnostico/erros';
 import { escreverArquivosDaMemoria, gravarNoProjeto } from '../memory/camadas';
+import { CREDENCIAIS_DE_TESTE_OUTPUT, credenciaisDeTesteParaEntrega } from '../common/test-credentials';
 
 
 /**
@@ -68,6 +69,16 @@ export class PlannerService {
     private readonly artifacts: ArtifactStoreService,
     private readonly conversations: ConversationsService,
   ) {}
+
+  private async credenciaisDoResultado(jobId: string): Promise<string | null> {
+    const artifact = await this.prisma.artifact.findFirst({
+      where: { jobId, name: CREDENCIAIS_DE_TESTE_OUTPUT, kind: 'FILE' },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!artifact || artifact.sizeBytes > 32 * 1024) return null;
+    const { content } = await this.artifacts.read(artifact.projectId, artifact.id);
+    return credenciaisDeTesteParaEntrega(content.toString('utf8'));
+  }
 
   async handle(task: ClaimedTask, workerId: string, signal: AbortSignal): Promise<void> {
     const msg = await this.prisma.conversationMessage.findUnique({
@@ -925,6 +936,7 @@ export class PlannerService {
     }catch(e){egmDelivery=['Rastreabilidade Goldfish indisponível: '+(e as Error).message+'. Não afirmar correção dos achados.'];}
     // Trabalho que PAROU (bloqueado/falhou): a IA recebe o erro para DIAGNOSTICAR e PROPOR UM PLANO que conserta.
     if (job.status === 'BLOQUEADO' || job.status === 'FALHOU' || job.status === 'AGUARDANDO_RECURSO') {
+      const credenciais = await this.credenciaisDoResultado(jobId);
       const logs = await this.prisma.logEntry.findMany({ where: { jobId }, orderBy: { id: 'desc' }, take: 18 });
       const etapaRuim = job.steps.find((s) => ['BLOQUEADO', 'FALHOU', 'AGUARDANDO_RECURSO'].includes(s.status)) ?? job.steps[job.steps.length - 1];
       const tentativasDaEtapa = job.attempts.filter((a) => a.stepId === etapaRuim?.id).slice(0, 3);
@@ -932,6 +944,7 @@ export class PlannerService {
         `${job.status === 'AGUARDANDO_RECURSO' ? 'O TRABALHO AGUARDA UM RECURSO/ARQUIVO (não foi concluído)' : 'O TRABALHO PAROU COM ERRO (não concluiu)'}: "${job.title}" — status ${job.status}${job.blockedReason ? ` (${job.blockedReason})` : ''}.`,
         `Objetivo do trabalho: ${job.objectives[0]?.text ?? ''}`,
         `Motivo da parada: ${(job.statusDetail ?? '').replace(/\s+/g, ' ').slice(0, 800) || '(sem detalhe)'}`,
+        ...(credenciais ? ['', credenciais, 'Estas credenciais são sintéticas e foram verificadas na execução; use-as somente na prévia deste trabalho.'] : []),
         `Etapa com problema: "${etapaRuim?.title || etapaRuim?.key}" (executor ${etapaRuim?.provider ?? job.defaultProvider}).`,
         ...tentativasDaEtapa.map((a) => `- tentativa #${a.number}: ${a.status}${a.error ? ` — ${a.error.replace(/\s+/g, ' ').slice(0, 400)}` : ''}`),
         ...job.criteria.filter((c) => c.status !== 'APROVADO').map((c) => `- critério "${c.key}" (${c.kind}) ${c.status}: ${c.description.slice(0, 150)}${c.checks[0] ? ` — evidência: ${JSON.stringify(c.checks[0].evidence).slice(0, 300)}` : ''}`),
