@@ -448,6 +448,11 @@ export class JobsService {
         if (regraReprovada && s.key === RULE_REVIEW_STEP && s.status === 'CONCLUIDO') {
           await tx.step.update({ where: { id: s.id }, data: {
             status: 'PENDENTE',
+            // O checkpoint anterior pertence à tentativa já concluída. Avance
+            // a fronteira de retomada para que o executor crie uma nova
+            // tentativa, em vez de tentar finalizar novamente o checkpoint
+            // antigo com a etapa pendente.
+            resumeFromAttempt: s.attemptCount,
             statusDetail: 'reaberta na retomada: revisão técnica antiga reprovou por evidência visual; conferir somente contratos técnicos',
           } });
           continue;
