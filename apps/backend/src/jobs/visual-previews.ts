@@ -21,7 +21,11 @@ export function approvalPresentation(approval:{kind:string;description:string;su
   if(!isVisualApproval(approval.description))return 'decision';
   const criterion=job.criteria.find(c=>c.id===approval.subjectId&&c.kind==='MANUAL_APPROVAL');
   const motion=job.steps.some(s=>s.provider==='local-shell'&&/\bnivoo-conferir-arte\b/.test(s.instructions));
-  const application=/\b(?:aplica[cç][aã]o|software|sistema)\b[^.!?]{0,80}\b(?:em |na |pela |de )?pr[eé]via\b|\bpr[eé]via\b[^.!?]{0,80}\b(?:aplica[cç][aã]o|software|sistema)\b/i.test(approval.description);
+  const application=/\b(?:aplica[cç][aã]o|software|sistema)\b[^.!?]{0,80}\b(?:em |na |pela |de )?pr[eé]via\b|\bpr[eé]via\b[^.!?]{0,80}\b(?:aplica[cç][aã]o|software|sistema)\b/i.test(approval.description)
+    // Critérios reais de acesso costumam dizer apenas que a prévia abre
+    // login/sessão. Isso ainda é uma aplicação executável, não uma galeria de
+    // PNGs; reconhecer esses termos evita cair no fluxo legado de imagens.
+    || (/\bpr[eé]via\b/i.test(approval.description) && /\b(?:login|entrar|sair|sess[aã]o|credenciais?)\b/i.test(approval.description));
   if(approval.kind==='CRITERIO_SUBJETIVO'&&criterion&&!motion&&softwareInterfaceEnabled(job.project.area)&&(application||capabilityReference(criterion.config)?.phase==='decision'))return 'application';
   return 'images';
 }
