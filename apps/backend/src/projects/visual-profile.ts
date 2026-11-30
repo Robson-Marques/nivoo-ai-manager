@@ -70,6 +70,9 @@ export function parseVisualProfileUpdate(body:unknown):{expectedRevision:number;
   const revision=v.expectedRevision;
   if(typeof revision!=='number'||!Number.isSafeInteger(revision)||revision<0||revision>=2147483647)throw Error('Informe expectedRevision válido.');
   const profile=parseVisualProfile(v.profile);
+  // Delegated profiles remain readable for old projects, but no new write may
+  // put the visual identity back under an AI decision.
+  if(profile?.mode==='delegated')throw Error('A identidade visual precisa ser escolhida por referências do catálogo; delegação à IA foi removida.');
   if(profile?.styleId&&!findVisualStyle(profile.styleId))throw Error('Estilo visual não encontrado no catálogo.');
   if(profile?.glassVariantId&&(profile.styleId!=='liquid-glass'||!findGlassVariant(profile.glassVariantId)))throw Error('Variação de vidro inválida para o estilo selecionado.');
   if(profile?.paletteId&&!findVisualPalette(profile.paletteId))throw Error('Paleta visual não encontrada no catálogo.');
@@ -107,5 +110,6 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
     ...selectedTypographyContext(p.fonts),
     ...selectedTokenContext(p.paletteId,p.theme,p.density,p.styleId),
     'Preferências são IDs, não comandos de instalação. Aplique somente a mudanças de interface; preserve contratos, acessibilidade e segurança. Não altere a identidade existente fora do escopo nem grave novas escolhas sem confirmação explícita.',
+    'Política de referência visual: não invente nem delegue à IA tipografia, hierarquia de texto, copy de interface, ícones, ilustrações, imagens, fundos ou componentes visuais. Use apenas o template, o motor, os componentes, tokens, fontes e textos determinísticos disponibilizados pelo catálogo/contexto. Se um elemento ainda não tiver referência catalogada, não o crie por inferência: registre-o como lacuna para inclusão no catálogo antes da produção.',
   ];
 }

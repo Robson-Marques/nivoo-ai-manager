@@ -7,8 +7,7 @@ import type { Prisma } from '@prisma/client';
 export const VISUAL_DISCOVERY_KIND='perfil-visual';
 export const VISUAL_BRIEFING_KIND='perfil-visual-briefing';
 export const VISUAL_CONFIRMED_KIND='perfil-visual-confirmado';
-export const VISUAL_DISCOVERY_TEXT='Antes do plano, escolha um template visual do catálogo e confira a composição na prévia. Esta etapa usa somente referências, componentes e paletas catalogadas; nenhuma identidade visual ou imagem é gerada por IA.';
-const DELEGATE='delegated';
+export const VISUAL_DISCOVERY_TEXT='Antes do plano, escolha um template visual do catálogo e confira a composição na prévia. Esta etapa usa somente referências, componentes, tipografia, textos fictícios e paletas catalogadas; nenhuma identidade visual, fonte, copy, ícone, imagem ou componente visual é escolhido ou gerado por IA.';
 type Option={id:string;rotulo:string;descricao:string};
 type Question={id:string;pergunta:string;opcoes:Option[];multipla:false;visualDiscovery:{version:1;projectId:string;revision:number}};
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -108,15 +107,13 @@ export function profileFromVisualAnswers(text:string,raw:unknown,projectId:strin
   });
   if(answers.some(v=>!v))return null;
   const [style,usage,typography,theme]=answers;
-  const profile:Record<string,unknown>={schemaVersion:1,mode:answers.includes(DELEGATE)?'delegated':'guided'};
-  if(style!==DELEGATE)profile.styleId=style;
-  if(usage!==DELEGATE)profile.usage=usage;
-  if(theme!==DELEGATE)profile.theme=theme;
-  if(typography!==DELEGATE){
-    const pairing=FONT_PAIRINGS.find(p=>p.id===typography);
-    if(!pairing)return null;
-    profile.fonts={...pairing.fonts};
-  }
+  const profile:Record<string,unknown>={schemaVersion:1,mode:'guided'};
+  profile.styleId=style;
+  profile.usage=usage;
+  profile.theme=theme;
+  const pairing=FONT_PAIRINGS.find(p=>p.id===typography);
+  if(!pairing)return null;
+  profile.fonts={...pairing.fonts};
   try{return parseVisualProfileUpdate({expectedRevision:revision,profile}).profile;}catch{return null;}
 }
 

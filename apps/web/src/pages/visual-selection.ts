@@ -1,7 +1,7 @@
 export type VisualTheme='light'|'dark'|'system';
 export type VisualDensity='compact'|'balanced'|'spacious';
 export type VisualUsage='desktop'|'mobile'|'both';
-export type VisualProfile={schemaVersion:1;mode:'guided'|'delegated';styleId?:string;glassVariantId?:string;paletteId?:string;fonts?:{heading?:string;body?:string;mono?:string};theme?:VisualTheme;density?:VisualDensity;usage?:VisualUsage};
+export type VisualProfile={schemaVersion:1;mode:'guided';styleId?:string;glassVariantId?:string;paletteId?:string;fonts?:{heading?:string;body?:string;mono?:string};theme?:VisualTheme;density?:VisualDensity;usage?:VisualUsage};
 export type VisualQuestion={id:string;pergunta:string;opcoes:{id:string;rotulo:string;descricao:string}[];visualDiscovery:{version:1;projectId:string;revision:number}};
 export type Style={id:string;name:string;description:string;preferredTheme:VisualTheme};
 export type GlassVariant={id:string;name:string;description:string;preferredTheme:VisualTheme;tintOpacity:number;blurPx:number;highlight:string};
@@ -13,14 +13,12 @@ export type Density={id:VisualDensity;name:string;spacing:{xs:number;sm:number;m
 export type Foundation={styleId:string;radius:{control:number;panel:number;overlay:number};shadow:{panel:string;overlay:string}};
 export type Catalog={styles:Style[];glassVariants:GlassVariant[];fonts:Font[];pairings:Pairing[];palettes:Palette[];densities:Density[];foundations:Foundation[]};
 export type Choices={style:string;glassVariant:string;usage:string;typography:string;theme:string;palette:string;density:string};
-export const DELEGATE='delegated';
 export const emptyChoices:Choices={style:'',glassVariant:'',usage:'',typography:'',theme:'',palette:'',density:''};
-export const delegatedChoices:Choices={style:DELEGATE,glassVariant:DELEGATE,usage:DELEGATE,typography:DELEGATE,theme:DELEGATE,palette:DELEGATE,density:DELEGATE};
 export function validQuestions(raw:unknown,projectId:string):raw is VisualQuestion[]{
   if(!Array.isArray(raw)||raw.length!==4)return false;
   const ids=['style','usage','typography','theme'];
   const revision=raw[0]?.visualDiscovery?.revision;
-  return Number.isSafeInteger(revision)&&revision>=0&&raw.every((q,i)=>q?.id===ids[i]&&q.visualDiscovery?.version===1&&q.visualDiscovery.projectId===projectId&&q.visualDiscovery.revision===revision&&Array.isArray(q.opcoes)&&q.opcoes.some((o:any)=>o?.id!==DELEGATE));
+  return Number.isSafeInteger(revision)&&revision>=0&&raw.every((q,i)=>q?.id===ids[i]&&q.visualDiscovery?.version===1&&q.visualDiscovery.projectId===projectId&&q.visualDiscovery.revision===revision&&Array.isArray(q.opcoes)&&q.opcoes.length>0&&q.opcoes.every((o:any)=>o?.id&&o.id!=='delegated'));
 }
 export function buildVisualSelection(c:Choices,questions:VisualQuestion[],catalog:Catalog):VisualProfile|null{
   for(const q of questions){
