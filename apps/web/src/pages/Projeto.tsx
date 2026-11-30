@@ -1360,7 +1360,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
                 <button className={tamanho === 'computador' ? 'secondary ativo' : 'secondary'} onClick={() => mudarTamanho('computador')}>Computador</button>
                 <button className={tamanho === 'celular' ? 'secondary ativo' : 'secondary'} onClick={() => mudarTamanho('celular')}>Celular</button>
               </span>
-              <a className="link small" href={e.url} target="_blank" rel="noreferrer">Abrir em nova aba</a>
+              <a className="link small" href={e.url} target="_blank" rel="noreferrer" title="Abre uma sessão dedicada da prévia para interação">Interagir em nova aba</a>
             </>
           )}
           {(estado === 'no-ar' || estado === 'ligando') && <button className="secondary" onClick={() => acao('desligar')}>Desligar</button>}

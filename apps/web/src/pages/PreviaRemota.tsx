@@ -114,12 +114,13 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
   }
   return <div className={'previa-remota t-'+tamanho}>
     <div className="previa-remota-barra">
-      <span className="small muted">{imagem?'Navegador conectado':'Conectando navegador…'}</span>
+      <span className="small muted" title="Clique na tela para focar. Teclado e colagem são enviados ao Chromium isolado do servidor.">{imagem?'Prévia interativa remota':'Conectando prévia…'}</span>
       <button type="button" className="secondary" disabled={!imagem} onClick={()=>enviar({tipo:'voltar'})}>Voltar</button>
       <input aria-label="Texto para o campo selecionado no software" placeholder="Digite no campo selecionado" value={texto} onChange={e=>setTexto(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&texto){enviar({tipo:'texto',texto});setTexto('');}}} />
       <button type="button" className="secondary" disabled={!imagem||!texto} onClick={()=>{enviar({tipo:'texto',texto});setTexto('');}}>Digitar</button>
       <button type="button" className="secondary" disabled={!imagem} onClick={()=>enviar({tipo:'tecla',tecla:'Enter'})}>Enter</button>
     </div>
+    {imagem&&<div className="previa-remota-ajuda small muted">Clique dentro da tela para focar; digite, cole e use o teclado normalmente. Para uma aba de interação dedicada, use “Interagir em nova aba”.</div>}
     {erro&&<div className="error small previa-remota-erro">{erro} <button type="button" className="secondary" onClick={()=>setTentativa(x=>x+1)}>Reconectar</button></div>}
     <div ref={foco} className="previa-remota-tela" tabIndex={0} aria-label="Tela interativa do software" onKeyDown={tecla} onPaste={e=>{e.preventDefault();enviar({tipo:'texto',texto:e.clipboardData.getData('text').slice(0,4000)});}}>
       {imagem?<img ref={img} draggable={false} alt="Tela do software em execução" src={imagem} onPointerDown={down} onPointerUp={up} onPointerCancel={()=>{toque.current=null;}}/>:<div className="previa-info">{erro?'A conexão falhou.':'Abrindo o software no Chromium do servidor…'}</div>}
