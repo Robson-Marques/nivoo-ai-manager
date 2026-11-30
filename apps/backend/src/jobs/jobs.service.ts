@@ -445,7 +445,7 @@ export class JobsService {
           } });
           continue;
         }
-        if (regraReprovada && s.key === RULE_REVIEW_STEP && s.status === 'CONCLUIDO') {
+        if (regraReprovada && s.key === RULE_REVIEW_STEP && ['CONCLUIDO', 'PENDENTE'].includes(s.status)) {
           await tx.step.update({ where: { id: s.id }, data: {
             status: 'PENDENTE',
             // O checkpoint anterior pertence à tentativa já concluída. Avance
