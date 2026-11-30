@@ -1371,6 +1371,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
         <div className="aviso-sistema">A prévia ainda não tem endereço público configurado. Para usar o domínio atual, execute <code>nivoo previa</code>.</div>
       )}
       {e?.sourceJobId&&<div className="aviso-sistema">Exibindo a cópia selecionada para avaliação · {String(e.sourceCommit??'').slice(0,8)}. Teste com dados descartáveis; a prévia não altera a versão principal nem aprova o trabalho.</div>}
+      {e?.credenciais&&<div className="aviso-sistema previa-credenciais" role="status"><strong>Acesso de teste da prévia</strong><pre className="texto-arquivo">{e.credenciais}</pre><span className="muted small">Use somente nesta prévia; os dados são sintéticos.</span></div>}
       {erro && <div className="error small">{erro}</div>}
       <div className="previa-corpo">
         {estado === 'no-ar' && e?.url ? (

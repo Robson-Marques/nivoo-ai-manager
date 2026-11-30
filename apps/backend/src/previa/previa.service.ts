@@ -8,6 +8,7 @@ import * as path from 'node:path';
 import { BadRequestException, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { descartarBancoDeTeste, prepararBancoDeTeste } from '../common/banco-de-teste';
 import { ambienteDaConferencia, portaLivre, runProcess } from '../common/exec';
+import { CREDENCIAIS_DE_TESTE_OUTPUT, credenciaisDeTesteParaEntrega } from '../common/test-credentials';
 import { resolveInside } from '../common/path-guard';
 import { PrismaService } from '../prisma/prisma.service';
 import { WorkspaceService } from '../storage/workspace.service';
@@ -221,13 +222,14 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
 
   estado(projectId: string) {
     const p = this.previas.get(projectId);
-    if (!p) return { estado: 'parada' as Estado, mensagem: '', url: null, log: '', visualizador: modoCaminho(), enderecoConfigurado: !!process.env.NIVOO_PREVIA_URL };
+    if (!p) return { estado: 'parada' as Estado, mensagem: '', url: null, log: '', credenciais: null, visualizador: modoCaminho(), enderecoConfigurado: !!process.env.NIVOO_PREVIA_URL };
     p.ultimoUso = Date.now();
     return {
       estado: p.estado,
       sourceJobId: p.sourceJobId ?? null,
       sourceCommit: p.sourceCommit ?? null,
       mensagem: p.mensagem,
+      credenciais: this.credenciaisDaPrevia(p),
       tipo: p.como?.tipo ?? null,
       origem: p.como?.origem ?? null,
       url: p.estado === 'no-ar' ? (modoCaminho() ? '/previa/'+p.projectId : `${this.urlPublica()}/__nivoo_previa/abrir?t=${p.token}&caminho=${encodeURIComponent(p.como?.caminho ?? '/')}`) : null,
@@ -238,6 +240,16 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
       ligadaEm: p.ligadaEm ?? null,
       log: p.log.slice(-6000),
     };
+  }
+
+  private credenciaisDaPrevia(p: Previa): string | null {
+    if (!p.dir) return null;
+    const arquivo = path.join(p.dir, 'out', CREDENCIAIS_DE_TESTE_OUTPUT);
+    try {
+      return credenciaisDeTesteParaEntrega(fs.readFileSync(arquivo, 'utf8'));
+    } catch {
+      return null;
+    }
   }
 
   /** Liga (ou religa, com a última versão da pasta principal). Volta logo; o estado diz quando está no ar. */

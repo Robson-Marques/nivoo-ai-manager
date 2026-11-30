@@ -148,6 +148,7 @@ export function PreviaEmNovaAba() {
       {estado?.estado==='parada'&&<button onClick={()=>void api('/projects/'+pid+'/previa/ligar','POST').then(setEstado).catch(e=>setErro(e.message))}>Ligar prévia</button>}
     </div>
     {estado?.sourceJobId&&<div className="aviso-sistema">Cópia selecionada para avaliação · {String(estado.sourceCommit??'').slice(0,8)}. A prévia não aprova o trabalho.</div>}
+    {estado?.credenciais&&<div className="aviso-sistema previa-credenciais" role="status"><strong>Acesso de teste da prévia</strong><pre className="texto-arquivo">{estado.credenciais}</pre><span className="muted small">Use somente nesta prévia; os dados são sintéticos.</span></div>}
     {erro&&<div className="error">{erro}</div>}
     {estado?.estado==='no-ar'&&estado.visualizador?<PreviaRemota projetoId={pid} tamanho={tamanho} geracao={String(estado.ligadaEm)} recarga={recarga}/>:<p className="previa-info">{estado?.mensagem||'Aguardando a prévia do projeto.'}</p>}
   </main>;
