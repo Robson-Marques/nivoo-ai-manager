@@ -372,7 +372,7 @@ export class CompletionService {
       }
     }catch(e){return this.blockGoldfishEvaluation(job,report,(e as Error).message,lease);}
     let worktree:string;
-    try{worktree=egm?await this.workspace.ensureJobWorktree(job.project.dirKey,job.id,egm.revision):await this.workspace.ensureJobWorktree(job.project.dirKey,job.id);}
+    try{worktree=await this.workspace.ensureJobWorktree(job.project.dirKey,job.id,egm?.revision??job.baseCommit??undefined);}
     catch(e){if(!egm)throw e;return this.blockGoldfishEvaluation(job,report,(e as Error).message,lease);}
     let status: 'CONCLUIDO' | 'AGUARDANDO_APROVACAO' | 'BLOQUEADO' = 'BLOQUEADO';
     let reason: string | null = null;

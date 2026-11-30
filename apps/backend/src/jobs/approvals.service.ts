@@ -46,7 +46,7 @@ export class ApprovalsService {
         const commit=await confirmApplication(a.projectId,job.id);
         reason=[reason,'NIVOO_APPLICATION_PREVIEW:'+commit].filter(Boolean).join('; ');
       }else{
-      const root = await this.workspace.ensureJobWorktree(job.project.dirKey, job.id);
+      const root = await this.workspace.ensureJobWorktree(job.project.dirKey, job.id, job.baseCommit ?? undefined);
       const previews = visualPreviews(root, job.steps);
       const required = requiredPreviewCount(a.description);
       if (previews.length < required) {

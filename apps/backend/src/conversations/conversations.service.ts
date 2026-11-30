@@ -336,12 +336,12 @@ export class ConversationsService {
    * para a pasta do trabalho antes de ele começar, num commit; entram na pasta principal junto com o trabalho
    * (depois da conferência). A IA não consegue gravar imagem sozinha, por isso o sistema copia.
    */
-  private async copiarAnexosParaOProjeto(projectId: string, conversationId: string, jobId: string, pedidos: unknown) {
+  private async copiarAnexosParaOProjeto(projectId: string, conversationId: string, jobId: string, pedidos: unknown, baseCommit?: string | null) {
     if (!Array.isArray(pedidos) || !pedidos.length) return;
     const projeto = await this.prisma.project.findUniqueOrThrow({ where: { id: projectId }, select: { dirKey: true } });
     const dirs = this.workspace.projectDirs(projeto.dirKey);
     const raiz = dirs.root;
-    const worktree = await this.workspace.ensureJobWorktree(projeto.dirKey, jobId);
+    const worktree = await this.workspace.ensureJobWorktree(projeto.dirKey, jobId, baseCommit ?? undefined);
     const noGit: string[] = [];
     for (const p of pedidos as Array<{ anexo: string; para: string }>) {
       const [mensagem, nome] = String(p.anexo ?? '').replace(/^contexto\/anexos\//, '').split('/');
@@ -443,7 +443,7 @@ export class ConversationsService {
       throw e;
     }
     await this.prisma.conversationMessage.update({ where: { id: msg.id }, data: { jobId: job.id } });
-    await this.copiarAnexosParaOProjeto(projectId, conversationId, job.id, (msg.plan as any)?.anexosNoProjeto);
+    await this.copiarAnexosParaOProjeto(projectId, conversationId, job.id, (msg.plan as any)?.anexosNoProjeto, job.baseCommit);
     if (body?.start !== false) await this.jobs.start(projectId, job.id);
     await this.prisma.conversationMessage.create({
       data: { conversationId, role: 'ASSISTENTE', status: 'PRONTA', kind: 'sistema', content: `Plano aprovado por ${decidedBy}. Job "${plan.title}" criado${body?.start !== false ? ' e iniciado' : ''}.`, jobId: job.id },

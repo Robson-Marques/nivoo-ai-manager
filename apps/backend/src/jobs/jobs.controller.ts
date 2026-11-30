@@ -53,7 +53,7 @@ export class JobsController {
       include: { project: { select: { dirKey: true } }, steps: true },
     });
     if (!job) throw new NotFoundException('Trabalho não encontrado');
-    const root = await this.workspace.ensureJobWorktree(job.project.dirKey, jid);
+    const root = await this.workspace.ensureJobWorktree(job.project.dirKey, jid, job.baseCommit ?? undefined);
     return visualPreviews(root, job.steps).map(({ key, title, updatedAt }) => ({ key, title, updatedAt }));
   }
 
@@ -70,7 +70,7 @@ export class JobsController {
       include: { project: { select: { dirKey: true } }, steps: true },
     });
     if (!job) throw new NotFoundException('Trabalho não encontrado');
-    const root = await this.workspace.ensureJobWorktree(job.project.dirKey, jid);
+    const root = await this.workspace.ensureJobWorktree(job.project.dirKey, jid, job.baseCommit ?? undefined);
     const preview = visualPreviews(root, job.steps).find((item) => item.key === key);
     if (!preview) throw new NotFoundException('Prévia não encontrada ou ainda não produzida');
     res.setHeader('Content-Type', 'image/png');

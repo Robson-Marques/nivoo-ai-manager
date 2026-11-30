@@ -260,6 +260,8 @@ model Job {
   repetitionWindow   Int        @default(2)
   maxSessionsPerStep Int        @default(8)
   gitBranch          String?
+  /// Commit do resultado não incorporado que este trabalho de recuperação deve editar.
+  baseCommit         String?
   mergeStatus        String? // INCORPORADO | CONFLITO: resultado do job na pasta principal do projeto
   mergedCommit       String?
   completionState    Json? // durable verified integration and publication receipt

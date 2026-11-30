@@ -86,7 +86,9 @@ export class JobsService {
     if (criteria.length === 0) throw new BadRequestException('O plano precisa de critérios de aceitação verificáveis');
     requireAdoptionContract({title,objective,steps:brutas,criteria},area,visualProfile,request);
     const limits = plan.limits && typeof plan.limits === 'object' ? plan.limits : {};
-    return { title, objective, defaultProvider, steps: brutas, criteria, limits };
+    const baseCommit = optString(plan, 'baseCommit', 64);
+    if (baseCommit && !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i.test(baseCommit)) throw new BadRequestException('baseCommit deve ser um commit Git SHA-1 ou SHA-256');
+    return { title, objective, defaultProvider, steps: brutas, criteria, limits, ...(baseCommit ? { baseCommit } : {}) };
   }
 
   async create(projectId: string, body: any, approvedScope?: import('./approved-scope').ApprovedScope) {
@@ -95,6 +97,8 @@ export class JobsService {
     const title = reqString(body, 'title', 300);
     const objective = reqString(body, 'objective', 50000);
     const defaultProvider = optString(body, 'defaultProvider', 60) ?? 'local-shell';
+    const baseCommit = optString(body, 'baseCommit', 64);
+    if (baseCommit && !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i.test(baseCommit)) throw new BadRequestException('baseCommit deve ser um commit Git SHA-1 ou SHA-256');
     if (!this.registry.has(defaultProvider)) throw new BadRequestException(`Conector desconhecido: ${defaultProvider}`);
     const compiled = compileWorkflowDefinition(body.steps??[],body.criteria,defaultProvider,objective,project.area);
     const steps = parseSteps(this.registry,compiled.steps,defaultProvider);
@@ -137,6 +141,7 @@ export class JobsService {
         title,
         defaultProvider,
         ...(approvedScope?{approvedScope:approvedScope as unknown as Prisma.InputJsonValue}:{}),
+        ...(baseCommit ? { baseCommit } : {}),
         maxAttemptsPerStep: optNumber(limits, 'maxAttemptsPerStep', 1, 100),
         // 0 = sem limite (sessões e tempo).
         maxDurationSec: limits.maxDurationSec === 0 ? 0 : optNumber(limits, 'maxDurationSec', 10, 7 * 24 * 3600),

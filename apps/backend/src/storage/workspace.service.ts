@@ -332,7 +332,7 @@ export class WorkspaceService {
       if (exists.exitCode === 0) await this.gitOk(dirs.repo, ['worktree', 'add', '-q', wt, branch]);
       else await this.gitOk(dirs.repo, ['worktree', 'add', '-q', '-b', branch, wt, approvedBase??'main']);
     }
-    if(approvedBase&&(await this.git(wt,['merge-base','--is-ancestor',approvedBase,'HEAD'])).exitCode!==0)throw Error('Worktree não descende da revisão Goldfish aprovada. Arquivos preservados.');
+    if(approvedBase&&(await this.git(wt,['merge-base','--is-ancestor',approvedBase,'HEAD'])).exitCode!==0)throw Error('Worktree não descende da revisão base aprovada. Arquivos preservados.');
     fs.mkdirSync(path.join(wt, 'out'), { recursive: true });
     const exclude = path.join(dirs.repo, '.git', 'info', 'exclude');
     fs.mkdirSync(path.dirname(exclude), { recursive: true });

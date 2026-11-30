@@ -35,6 +35,8 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).toContain('shared/software-delivery-contract.md');
     expect(rules).toContain('shared/structural-documentation.md');
     expect(rules).toContain('validação comportamental em validation/');
+    expect(rules).toContain('baseCommit');
+    expect(rules).toContain('não invente SHA');
     expect(rules).not.toContain('ausência de catálogo de especialidades');
     expect(rules).not.toContain('Leia integralmente o componente relevante');
     const normal=plannerRules({media:false,softwareInterface:true,paidVideo:false}).join('\n');

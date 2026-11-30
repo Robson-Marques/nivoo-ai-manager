@@ -40,6 +40,8 @@ export function plannerRules(capabilities:PlannerCapabilities):string[]{
       'projeto, ou comandos no servidor quando há ferramenta de servidor (SSH) — use a ferramenta; ela pede a permissão dele.',
       'Formato do job:',
       '{"title":"...","objective":"objetivo completo e verificável",',
+      ' "baseCommit":"<SHA somente ao recuperar/corrigir um resultado não incorporado identificado no contexto>",',
+      '  Em recuperação de uma versão rejeitada ou aguardando avaliação, preencha baseCommit apenas com o SHA exato da branch/resultado identificado no contexto; não invente SHA e omita o campo em trabalhos novos ou já incorporados.',
       ' "steps":[{"key":"etapa1","title":"...","instructions":"o que a IA deve fazer","dependsOn":[],',
       '           "verifyCommand":"comando bash que retorna 0 quando a etapa está pronta, ex.: test -s docs/briefing.md"}],',
       ' "criteria":[{"key":"...","description":"...","kind":"FILE_EXISTS","config":{"path":"docs/briefing.md"}}]}',
