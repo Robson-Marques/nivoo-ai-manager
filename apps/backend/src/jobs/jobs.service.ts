@@ -404,6 +404,14 @@ export class JobsService {
           },
         });
       }
+      // Atualiza o contrato do revisor legado ao retomar. Assim, trabalhos
+      // criados antes da separação entre conferência técnica e aprovação visual
+      // não continuam usando instruções que reprovam capturas da prévia.
+      const reviewStep = job.steps.find((s) => s.key === RULE_REVIEW_STEP);
+      if (reviewStep) {
+        const review = ruleReviewStep(reviewStep.dependsOn, reviewStep.provider ?? job.defaultProvider);
+        await tx.step.update({ where: { id: reviewStep.id }, data: { instructions: review.instructions, verifyCommand: review.verifyCommand } });
+      }
       // Jobs antigos podem ter guardado o portão visual automático no
       // verifyCommand. Ao retomar, remova apenas esse sufixo legado; comandos
       // visuais escritos explicitamente pelo projeto permanecem intactos.

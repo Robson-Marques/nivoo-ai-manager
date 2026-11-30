@@ -1,5 +1,5 @@
 import { credenciaisDeTesteParaEntrega, TEXTO_CREDENCIAIS_DE_TESTE } from '../../src/common/test-credentials';
-import { removerPortaoVisualLegado } from '../../src/jobs/rule-review';
+import { removerPortaoVisualLegado, ruleReviewStep } from '../../src/jobs/rule-review';
 
 describe('credenciais sintéticas da prévia', () => {
   it('aceita o formato reservado e prepara o bloco da entrega', () => {
@@ -28,5 +28,12 @@ describe('credenciais sintéticas da prévia', () => {
   it('não transforma a conferência visual em portão automático e limpa o sufixo legado ao retomar', () => {
     expect(removerPortaoVisualLegado('( npm test ) && ( nivoo-conferir-telas --se-houver )')).toBe('( npm test )');
     expect(removerPortaoVisualLegado('( comando-do-projeto ) && ( nivoo-conferir-telas )')).toBe('( comando-do-projeto ) && ( nivoo-conferir-telas )');
+  });
+
+  it('separa a revisão técnica da aprovação visual do usuário', () => {
+    const prompt = ruleReviewStep([], 'codex-cli').instructions;
+    expect(prompt).toContain('a conferência visual da interface pertence ao usuário');
+    expect(prompt).toContain('NÃO transforme fotos, capturas');
+    expect(prompt).toContain('saúde HTTP');
   });
 });
