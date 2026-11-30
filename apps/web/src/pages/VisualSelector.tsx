@@ -1,12 +1,12 @@
 import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { api } from '../api';
-import { buildVisualSelection,DELEGATE,delegatedChoices,emptyChoices,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant } from './visual-selection';
+import { buildVisualSelection,DELEGATE,emptyChoices,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant } from './visual-selection';
 import './VisualSelector.css';
 import { NivooGlassRoot,NivooGlassSurface,NivooGlassBackdrop } from '../vendor/liqui/nivoo';
 import './VisualFonts.css';
 import { LOCAL_FONTS,loadVisualFont,type FontStates } from './visual-fonts';
 
-type Props={questions:VisualQuestion[];onConfirm:(profile:VisualProfile)=>Promise<void>;onFree?: (text:string)=>Promise<void>};
+type Props={questions:VisualQuestion[];onConfirm:(profile:VisualProfile)=>Promise<void>};
 
 function fontPreview(font:Font|undefined,states:FontStates):{stack:string;label:string}{
   if(!font)return {stack:'system-ui, sans-serif',label:'Fonte do sistema'};
@@ -79,7 +79,7 @@ function Preview({style,palette,dark,mobile,density,heading,body,mono,catalog,va
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
 }
 
-export function VisualSelector({questions,onConfirm,onFree}:Props){
+export function VisualSelector({questions,onConfirm}:Props){
   const [catalog,setCatalog]=useState<Catalog|null>(null);
   const [fontStates,setFontStates]=useState<FontStates>({});
   useEffect(()=>{let live=true;for(const font of LOCAL_FONTS)void loadVisualFont(font).then(state=>{if(live)setFontStates(s=>({...s,[font.id]:state}));});return ()=>{live=false;};},[]);
@@ -91,7 +91,6 @@ export function VisualSelector({questions,onConfirm,onFree}:Props){
   const [loading,setLoading]=useState(true);
   const [retry,setRetry]=useState(0);
   const [saving,setSaving]=useState(false);
-  const [free,setFree]=useState('');
   const sending=useRef(false);
   useEffect(()=>{
     let live=true;
@@ -115,13 +114,7 @@ export function VisualSelector({questions,onConfirm,onFree}:Props){
     try{await onConfirm(profile);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível confirmar.');}
     finally{sending.current=false;setSaving(false);}
   };
-  const sendFree=async()=>{
-    if(!onFree||!free.trim()||sending.current)return;
-    sending.current=true;setSaving(true);setErro('');
-    try{await onFree(free.trim());}catch(e){setErro(e instanceof Error?e.message:'Não foi possível enviar.');}
-    finally{sending.current=false;setSaving(false);}
-  };
-  if(!catalog)return <section className="nv-visual-selector" aria-label="Identidade visual"><p role="status">{loading?'Carregando catálogo visual…':erro}</p>{!loading&&<button type="button" className="secondary" onClick={()=>setRetry(v=>v+1)}>Tentar novamente</button>}<button type="button" disabled={saving} onClick={()=>send({schemaVersion:1,mode:'delegated'})}>Delegar tudo à IA</button></section>;
+  if(!catalog)return <section className="nv-visual-selector" aria-label="Identidade visual"><p role="status">{loading?'Carregando catálogo visual…':erro}</p>{!loading&&<button type="button" className="secondary" onClick={()=>setRetry(v=>v+1)}>Tentar novamente</button>}</section>;
   const profile=buildVisualSelection(choices,questions,catalog);
   const missingFonts=profile?.fonts?Object.values(profile.fonts).filter(id=>id&&LOCAL_FONTS.some(f=>f.id===id)&&fontStates[id]!=='ready'):[];
   const style=catalog.styles.find(s=>s.id===choices.style)??catalog.styles.find(s=>s.id==='corporate')??catalog.styles[0];
@@ -134,14 +127,14 @@ export function VisualSelector({questions,onConfirm,onFree}:Props){
   const previewDark=choices.theme==='dark'||(choices.theme!=='light'&&dark);
   const previewMobile=choices.usage==='mobile'||(choices.usage!=='desktop'&&device==='mobile');
   return <section className="nv-visual-selector" aria-label="Identidade visual do software">
-    <div className="nv-vs-header"><h3>Identidade visual</h3><p>Escolha as preferências e compare o resultado em uma única prévia. Nenhuma escolha será gravada antes da confirmação.</p><button type="button" className="secondary" disabled={saving} onClick={()=>setChoices({...delegatedChoices})}>Delegar tudo à IA</button></div>
+    <div className="nv-vs-header"><h3>Identidade visual por template</h3><p>Escolha somente referências do catálogo e compare a composição na prévia antes de produzir o software. Nenhuma imagem ou identidade visual é gerada por IA nesta etapa.</p></div>
     <fieldset className="nv-vs-config" disabled={saving} aria-label="Preferências visuais">
       {questions.map(q=><div key={q.id} className="nv-vs-question">
         <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}/>
-        {q.id==='style'&&choices.style==='liquid-glass'&&<ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={[...catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description})),{id:DELEGATE,label:'IA escolhe'}]} onChange={chooseGlass}/>}
+        {q.id==='style'&&choices.style==='liquid-glass'&&<ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/>}
       </div>)}
-      <ChoiceField label="Paleta de cores" value={choices.palette} options={[...catalog.palettes.map(p=>({id:p.id,label:p.name})),{id:DELEGATE,label:'IA escolhe'}]} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.accent,palette.dark.accent,palette.light.background,palette.dark.surface].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
-      <ChoiceField label="Densidade" value={choices.density} options={[...catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'})),{id:DELEGATE,label:'IA escolhe'}]} onChange={id=>choose('density',id)}/>
+      <ChoiceField label="Paleta de cores (fundo, superfície e destaque)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
+      <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>
     <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style.name}{style.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)'):''}</small></div>
       <div className="nv-vs-toolbar">
@@ -151,12 +144,11 @@ export function VisualSelector({questions,onConfirm,onFree}:Props){
       </div>
       <Preview fontStates={fontStates} style={style} variant={variant} palette={palette} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>
       {pairing&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
-      <small>Dados fictícios. Campos delegados usam amostras apenas para a prévia; não serão gravados.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
+      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo; nada é gerado por IA nesta etapa.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
     </div>
     {erro&&<p role="alert" className="nv-vs-error">{erro}</p>}
     <button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>
     {missingFonts.length>0&&<small role="status">As fontes originais escolhidas ainda não carregaram. Recarregue se necessário ou escolha outra combinação.</small>}
-    {!profile&&<small>Escolha ou delegue as quatro preferências principais.</small>}
-    {onFree&&<details><summary>Prefiro explicar com minhas palavras</summary><label>Briefing visual (não grava um perfil automaticamente)<textarea value={free} onChange={e=>setFree(e.target.value)} disabled={saving} rows={3}/></label><button type="button" className="secondary" disabled={!free.trim()||saving} onClick={sendFree}>Enviar briefing</button></details>}
+    {!profile&&<small>Escolha todas as referências do catálogo para habilitar a confirmação.</small>}
   </section>;
 }

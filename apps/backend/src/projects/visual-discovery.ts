@@ -7,7 +7,7 @@ import type { Prisma } from '@prisma/client';
 export const VISUAL_DISCOVERY_KIND='perfil-visual';
 export const VISUAL_BRIEFING_KIND='perfil-visual-briefing';
 export const VISUAL_CONFIRMED_KIND='perfil-visual-confirmado';
-export const VISUAL_DISCOVERY_TEXT='Antes do plano, escolha como deseja utilizar e visualizar o software. Você pode delegar cada decisão à IA ou responder livremente.';
+export const VISUAL_DISCOVERY_TEXT='Antes do plano, escolha um template visual do catálogo e confira a composição na prévia. Esta etapa usa somente referências, componentes e paletas catalogadas; nenhuma identidade visual ou imagem é gerada por IA.';
 const DELEGATE='delegated';
 type Option={id:string;rotulo:string;descricao:string};
 type Question={id:string;pergunta:string;opcoes:Option[];multipla:false;visualDiscovery:{version:1;projectId:string;revision:number}};
@@ -28,7 +28,7 @@ export function visualDiscoveryIntent(text:string):boolean{
 // um alvo visual real, então um ajuste comum de função ("corrigir cálculo",
 // "mudar o endpoint") não dispara a seleção visual. Diferente de visualDiscoveryIntent,
 // não exige que seja um produto novo: vale também para software existente.
-const REDESIGN_PHRASE=/\b(?:(?:nova|outra) (?:cara|aparencia|identidade|interface|roupagem)|cara nova|(?:novo|outro) visual|visual novo|redesenh\w*|reestiliz\w*|repagin\w*|remodel\w*)\b/;
+const REDESIGN_PHRASE=/\b(?:(?:nova|outra) (?:cara|aparencia|identidade|interface|roupagem|previa)|cara nova|(?:novo|outro) visual|visual novo|redesenh\w*|reestiliz\w*|repagin\w*|remodel\w*|reformul\w*)\b/;
 const REDESIGN_TARGET='visual|tema|template|estilo|layout|design|aparencia|identidade|interface|cara|cores|paleta|liquid[- ]glass|vidro liquido|glassmorphism';
 const REDESIGN_VERB=new RegExp('\\b(?:troc\\w*|mud\\w*|alter\\w*|atualiz\\w*|renov\\w*|moderniz\\w*|migr\\w*|aplic\\w*|adot\\w*|convert\\w*|transform\\w*|pass\\w*|sair|ir|deix\\w*|coloc\\w*|refazer|refaz\\w*)\\b[^.?!]{0,40}\\b(?:'+REDESIGN_TARGET+')\\b');
 const REDESIGN_PARA_LIQUID=/\b(?:para|pro|pra|ao|a)\s+(?:o\s+)?(?:liquid[- ]glass|vidro liquido)\b/;
@@ -45,7 +45,7 @@ export function visualRedesignIntent(text:string):boolean{
 export function visualDiscoveryReason(input:{software:boolean;profile:unknown;gitUrl?:string|null;hasWork:boolean;answered:boolean;text:string}):'ask'|'other-domain'|'profile-defined'|'existing-repository'|'existing-work'|'answered'|'not-new-ui'{
   if(!input.software)return 'other-domain';
   const redesign=visualRedesignIntent(input.text);
-  if(input.answered)return 'answered';
+  if(input.answered&&!redesign)return 'answered';
   if(input.profile!=null)return redesign?'ask':'profile-defined';
   if(input.gitUrl)return redesign?'ask':'existing-repository';
   if(input.hasWork)return redesign?'ask':'existing-work';
@@ -63,7 +63,6 @@ export async function visualDiscoveryForRequest(db:DiscoveryDb,project:Discovery
   ]);
   return visualDiscoveryReason({...input,hasWork:!!work,answered:!!briefing});
 }
-const delegate=():Option=>({id:DELEGATE,rotulo:'IA escolhe',descricao:'Delegar esta preferência sem definir um valor agora.'});
 function ordered(options:Option[],recommended:string):Option[]{
   return [...options].sort((a,b)=>Number(b.id===recommended)-Number(a.id===recommended)).map(o=>o.id===recommended?{...o,rotulo:o.rotulo+' (recomendado)'}:o);
 }
@@ -75,7 +74,7 @@ export function visualDiscoveryQuestions(text:string,projectId:string,revision:n
   const glass=/\bliquid[- ]glass\b|\bvidro liquido\b|\bglassmorphism\b/.test(t);
   const style=glass?'liquid-glass':operational?'corporate':mobile?'liquid-glass':publicSite?'minimalist':'minimalist';
   const meta={version:1 as const,projectId,revision};
-  const q=(id:string,pergunta:string,opcoes:Option[]):Question=>({id,pergunta,opcoes:[...opcoes,delegate()],multipla:false,visualDiscovery:meta});
+  const q=(id:string,pergunta:string,opcoes:Option[]):Question=>({id,pergunta,opcoes,multipla:false,visualDiscovery:meta});
   return [
     q('style','Qual identidade visual você prefere?',ordered(VISUAL_STYLES.map(s=>({id:s.id,rotulo:s.name,descricao:s.description})),style)),
     q('usage','Onde o software será mais utilizado?',ordered([
@@ -126,7 +125,7 @@ export function profileFromVisualAnswers(text:string,raw:unknown,projectId:strin
 export function validateVisualSelection(value:unknown,projectId:string,revision:number,raw:unknown):VisualProfileV1{
   if(!Array.isArray(raw)||raw.length!==4||raw.some(q=>q?.visualDiscovery?.version!==1||q.visualDiscovery.projectId!==projectId||q.visualDiscovery.revision!==revision))throw Error('Perguntas visuais desatualizadas.');
   const result=parseVisualProfileUpdate({expectedRevision:revision,profile:value});
-  if(!result.profile)throw Error('Escolha preferências ou delegue à IA.');
+  if(!result.profile||result.profile.mode!=='guided')throw Error('Escolha referências do catálogo; a delegação à IA não está disponível nesta etapa.');
   return result.profile;
 }
 export function visualDecisionText(p:VisualProfileV1):string{

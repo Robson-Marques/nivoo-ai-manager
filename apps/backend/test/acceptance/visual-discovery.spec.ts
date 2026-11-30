@@ -40,9 +40,7 @@ describe('Chat — assistente de definição visual',()=>{
     expect(m.perguntas).toHaveLength(4);
     expect(await h.prisma.queueTask.count({where:{messageId:m.id}})).toBe(0);
     expect(await h.prisma.job.count({where:{projectId:p.id}})).toBe(0);
-    const next=(await h.http().post(url).send({content:'Prefiro seguir a identidade própria que descrevi em texto.'}).expect(201)).body;
-    expect(next.messages.some((m:any)=>m.kind==='perfil-visual-briefing')).toBe(true);
-    expect(next.messages.at(-1).status).toBe('PENDENTE');
+    await h.http().post(url).send({content:'Prefiro seguir a identidade própria que descrevi em texto.'}).expect(400);
   });
   it('correção pontual segue diretamente ao planejador',async()=>{
     const {url}=await create('Manutenção visual');
@@ -65,6 +63,12 @@ describe('Chat — assistente de definição visual',()=>{
     expect(m).toBeDefined();
     expect(m.perguntas).toHaveLength(4);
     expect(m.perguntas[0].opcoes[0].id).toBe('liquid-glass');
+    expect(m.perguntas.every((q:any)=>q.opcoes.every((o:any)=>o.id!=='delegated'))).toBe(true);
     expect(await h.prisma.queueTask.count({where:{messageId:m.id}})).toBe(0);
+    const selection={schemaVersion:1,mode:'guided',styleId:'liquid-glass',glassVariantId:'frosted-glass',paletteId:'violet',theme:'system',density:'balanced',usage:'both',fonts:{heading:'manrope',body:'inter',mono:'system-mono'}};
+    await h.http().post(red.url).send({visualAnswer:{messageId:m.id,profile:selection}}).expect(201);
+    const updated=await h.prisma.project.findUniqueOrThrow({where:{id:red.p.id}});
+    expect(updated.visualProfile).toEqual(selection);
+    expect(updated.visualProfileRevision).toBe(1);
   });
 });

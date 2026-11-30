@@ -28,26 +28,26 @@ describe('Assistente de definição visual',()=>{
     expect(visualDiscoveryReason({...base,gitUrl:'https://example.com/repo'})).toBe('ask');
     expect(visualDiscoveryReason({...base,text:'Adicionar um relatório'})).toBe('existing-work');
     expect(visualDiscoveryReason({...base,profile:{schemaVersion:1,mode:'guided'},text:'Adicionar um relatório'})).toBe('profile-defined');
-    expect(visualDiscoveryReason({...base,answered:true})).toBe('answered');
+    expect(visualDiscoveryReason({...base,answered:true})).toBe('ask');
+    expect(visualDiscoveryReason({...base,answered:true,text:'Adicionar um relatório'})).toBe('answered');
     expect(visualDiscoveryReason({...base,software:false})).toBe('other-domain');
     expect(visualDiscoveryQuestions('Deixar o sistema com Liquid Glass','p',0)[0].opcoes[0].id).toBe('liquid-glass');
   });
-  it('recomenda sem impor, delega e valida respostas do chat existente',()=>{
+  it('recomenda templates catalogados e valida respostas explícitas',()=>{
     const q=visualDiscoveryQuestions('Criar ERP','p',0);
     expect(q).toHaveLength(4);
     expect(q[0].opcoes[0].id).toBe('corporate');
     expect(visualDiscoveryQuestions('Criar aplicativo','p',0)[0].opcoes[0].id).toBe('liquid-glass');
     const answer=(ids:string[])=>['Minhas respostas:',...q.map((x,i)=>(i+1)+'. '+x.pergunta+'\n→ '+x.opcoes.find(o=>o.id===ids[i])!.rotulo)].join('\n\n');
     expect(profileFromVisualAnswers(answer(['liquid-glass','both','geometric','system']),q,'p',0)).toEqual({schemaVersion:1,mode:'guided',styleId:'liquid-glass',usage:'both',fonts:{heading:'manrope',body:'inter',mono:'system-mono'},theme:'system'});
-    expect(profileFromVisualAnswers(answer(['delegated','delegated','delegated','delegated']),q,'p',0)).toEqual({schemaVersion:1,mode:'delegated'});
-    expect(profileFromVisualAnswers(answer(['corporate','both','delegated','light']),q,'p',0)?.mode).toBe('delegated');
+    expect(q.every(x=>x.opcoes.every(o=>o.id!=='delegated'))).toBe(true);
     expect(profileFromVisualAnswers(answer(['corporate','both','native','light'])+'; outra fonte',q,'p',0)).toBeNull();
     expect(profileFromVisualAnswers(answer(['corporate','both','native','light']),q,'outro',0)).toBeNull();
     expect(profileFromVisualAnswers(answer(['corporate','both','native','light']),q,'p',1)).toBeNull();
     expect(profileFromVisualAnswers('Quero estilo personalizado',q,'p',0)).toBeNull();
     expect(validateVisualSelection({schemaVersion:1,mode:'guided',paletteId:'emerald',density:'compact'},'p',0,q)).toEqual({schemaVersion:1,mode:'guided',paletteId:'emerald',density:'compact'});
     expect(()=>validateVisualSelection({schemaVersion:1,mode:'guided',paletteId:'unknown'},'p',0,q)).toThrow();
-    expect(()=>validateVisualSelection({schemaVersion:1,mode:'delegated'},'p',1,q)).toThrow();
-    expect(visualDecisionText({schemaVersion:1,mode:'delegated'})).toContain('plano para aprovação');
+    expect(()=>validateVisualSelection({schemaVersion:1,mode:'delegated'},'p',0,q)).toThrow();
+    expect(visualDecisionText({schemaVersion:1,mode:'guided',styleId:'corporate'})).toContain('plano para aprovação');
   });
 });

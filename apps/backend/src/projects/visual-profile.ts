@@ -95,7 +95,7 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
   const variant=p.styleId==='liquid-glass'&&p.glassVariantId?findGlassVariant(p.glassVariantId):undefined;
   return [
     '## Perfil visual do projeto — revisão '+revision,
-    p.mode==='delegated'?'Escolhas não definidas foram delegadas à IA; preserve a marca e o padrão já aprovados.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
+    p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha referências explícitas do catálogo.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
     ...([
       ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Paleta',p.paletteId],['Layout',p.layoutId],
       ['Fonte de títulos',p.fonts?.heading],['Fonte de texto',p.fonts?.body],['Fonte monoespaçada',p.fonts?.mono],
