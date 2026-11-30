@@ -29,12 +29,13 @@ import { VisualizadoresPrevia } from './previa-browser';
  * Nivoo. O acesso é por um código aleatório (cookie), entregue pelo Nivoo.
  *
  * Como rodar: nivoo-previa.json na raiz do projeto ({"tipo":"servidor"|"estatico","pasta":"…","instalar":"…",
- * "comando":"… usando $PORT","caminho":"/"}) ou detecção (index.html; package.json com start/dev).
+ * "build":"…","comando":"… usando $PORT","caminho":"/"}) ou detecção (index.html; package.json com start/dev).
  */
 export interface ComoRodar {
   tipo: 'estatico' | 'servidor';
   pasta: string;
   instalar?: string;
+  build?: string;
   comando?: string;
   caminho: string;
   origem: string;
@@ -194,7 +195,15 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
         const servidor = detectarServidor();
         if (servidor) return servidor;
       }
-      return { tipo, pasta, instalar: c.instalar ? String(c.instalar) : undefined, comando: c.comando ? String(c.comando) : undefined, caminho: String(c.caminho ?? '/'), origem: 'nivoo-previa.json' };
+      return {
+        tipo,
+        pasta,
+        instalar: c.instalar ? String(c.instalar) : undefined,
+        build: c.build ? String(c.build) : undefined,
+        comando: c.comando ? String(c.comando) : undefined,
+        caminho: String(c.caminho ?? '/'),
+        origem: 'nivoo-previa.json',
+      };
     }
     const servidor = detectarServidor();
     if (servidor) return servidor;
@@ -369,6 +378,13 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
       this.registrar(p, '$ '+como.instalar+'\n'+r.stdout+r.stderr+'\n');
       if (cancelada(p)) return;
       if (r.exitCode !== 0) throw new Error('a instalação das dependências falhou (exit '+r.exitCode+'); veja o registro abaixo');
+    }
+    if (como.build) {
+      p.mensagem = 'compilando a interface antes de ligar a prévia';
+      const r = await runProcess('bash', ['-o', 'pipefail', '-c', como.build], { cwd: pastaAbs, env, signal: p.abort.signal, timeoutMs: 15 * 60_000, maxBuffer: 5 * 1024 * 1024, encerrarGrupoAoSair: true });
+      this.registrar(p, '$ '+como.build+'\n'+r.stdout+r.stderr+'\n');
+      if (cancelada(p)) return;
+      if (r.exitCode !== 0) throw new Error('a compilação da interface falhou (exit '+r.exitCode+'); veja o registro abaixo');
     }
     if (cancelada(p)) return;
     p.mensagem = `ligando o sistema (${como.comando})`;

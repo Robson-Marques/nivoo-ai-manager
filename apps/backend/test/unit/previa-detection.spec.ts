@@ -35,4 +35,27 @@ describe('detecção da prévia', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('preserva o comando e o build de um servidor explicitamente configurado', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nivoo-previa-servidor-'));
+    try {
+      fs.writeFileSync(path.join(dir, 'nivoo-previa.json'), JSON.stringify({
+        tipo: 'servidor',
+        instalar: 'npm ci',
+        build: 'npm run build',
+        comando: 'node server/index.mjs --previa',
+        caminho: '/',
+      }));
+
+      expect(PreviaService.comoRodar(dir)).toMatchObject({
+        tipo: 'servidor',
+        origem: 'nivoo-previa.json',
+        instalar: 'npm ci',
+        build: 'npm run build',
+        comando: 'node server/index.mjs --previa',
+      });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });
