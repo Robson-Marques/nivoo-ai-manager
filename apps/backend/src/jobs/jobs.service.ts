@@ -375,6 +375,11 @@ export class JobsService {
       typeof (c.config as { path?: unknown } | null)?.path === 'string');
     const criterioRegraLegado = job.criteria.find((c) => c.key === RULE_REVIEW_STEP);
     const dispensaRevisaoFinal = motionLegadoBloqueado && !!entregaFinal && !!criterioRegraLegado;
+    // Um trabalho pode estar bloqueado com todas as etapas CONCLUÍDAS quando
+    // somente o critério final da revisão reprovou. Nesse caso, "Retomar"
+    // precisa reabrir o revisor; caso contrário o worker não encontra etapa
+    // pendente e o botão parece não fazer nada.
+    const regraReprovada = !!criterioRegraLegado && job.criteria.some((c) => c.key === RULE_REVIEW_STEP && c.status === 'REPROVADO');
     // Se o fluxo é direto, não há razão para gerar outra captura só para
     // alimentar o revisor artificial que foi dispensado.
     const pasta = motionLegadoBloqueado ? null : await this.pastaDoTrabalho(projectId, jobId);
@@ -437,6 +442,13 @@ export class JobsService {
           await tx.step.update({ where: { id: s.id }, data: {
             status: 'CONCLUIDO',
             statusDetail: 'Dispensada: revisão visual adicional antiga do Nivoo, sem aprovação artística; seguir para renderização da composição existente',
+          } });
+          continue;
+        }
+        if (regraReprovada && s.key === RULE_REVIEW_STEP && s.status === 'CONCLUIDO') {
+          await tx.step.update({ where: { id: s.id }, data: {
+            status: 'PENDENTE',
+            statusDetail: 'reaberta na retomada: revisão técnica antiga reprovou por evidência visual; conferir somente contratos técnicos',
           } });
           continue;
         }
