@@ -28,8 +28,9 @@ import { VisualizadoresPrevia } from './previa-browser';
  * separada do Nivoo: o sistema do projeto roda na raiz (rotas e telas funcionam) e o código dele não alcança o token do
  * Nivoo. O acesso é por um código aleatório (cookie), entregue pelo Nivoo.
  *
- * Como rodar: nivoo-previa.json na raiz do projeto ({"tipo":"servidor"|"estatico","pasta":"…","instalar":"…",
- * "build":"…","comando":"… usando $PORT","caminho":"/"}) ou detecção (index.html; package.json com start/dev).
+ * Como rodar: nivoo-previa.json na raiz do projeto (aceita o contrato do Workflow:
+ * {"install":"…","build":"…","command":"… usando $PORT","path":"/","portEnv":"PORT"})
+ * ou as chaves legadas em português; sem manifesto, usa detecção (index.html; package.json com start/dev).
  */
 export interface ComoRodar {
   tipo: 'estatico' | 'servidor';
@@ -38,6 +39,7 @@ export interface ComoRodar {
   build?: string;
   comando?: string;
   caminho: string;
+  portEnv?: string;
   origem: string;
 }
 
@@ -190,7 +192,10 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
         throw new BadRequestException('nivoo-previa.json inválido (não é JSON)');
       }
       const pasta = String(c.pasta ?? '.').replace(/^\/+/, '') || '.';
-      const tipo = c.tipo === 'estatico' || (!c.comando && c.tipo !== 'servidor') ? 'estatico' : 'servidor';
+      const instalar = c.instalar ?? c.install;
+      const comando = c.comando ?? c.command;
+      const caminho = c.caminho ?? c.path;
+      const tipo = c.tipo === 'estatico' || (!comando && c.tipo !== 'servidor') ? 'estatico' : 'servidor';
       if (tipo === 'estatico' && fonteViteSemBuild(pasta)) {
         const servidor = detectarServidor();
         if (servidor) return servidor;
@@ -198,10 +203,11 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
       return {
         tipo,
         pasta,
-        instalar: c.instalar ? String(c.instalar) : undefined,
+        instalar: instalar ? String(instalar) : undefined,
         build: c.build ? String(c.build) : undefined,
-        comando: c.comando ? String(c.comando) : undefined,
-        caminho: String(c.caminho ?? '/'),
+        comando: comando ? String(comando) : undefined,
+        caminho: String(caminho ?? '/'),
+        portEnv: c.portEnv ? String(c.portEnv) : undefined,
         origem: 'nivoo-previa.json',
       };
     }
@@ -370,7 +376,8 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
     const previewVars=variaveisDaPrevia(p.projectId);
     const secrets=[...Object.entries(previewVars).filter(([k])=>/PASSWORD|SECRET|TOKEN|KEY|URL/i.test(k)).map(([,v])=>v),...Object.entries(banco?.env??{}).filter(([k])=>/PASSWORD|URL/.test(k)).map(([,v])=>v)].filter(Boolean).sort((a,b)=>b.length-a.length);
     p.redact=value=>secrets.reduce((out,secret)=>out.split(secret).join('[SEGREDO]'),value);
-    const env = ambienteDaConferencia({ ...previewVars, PORT: String(p.porta), HOST: '127.0.0.1', NIVOO_PORTA_TESTE: String(p.porta), NODE_ENV: 'development', ...(banco?.env ?? {}) });
+    const portEnv = como.portEnv?.trim() || 'PORT';
+    const env = ambienteDaConferencia({ ...previewVars, PORT: String(p.porta), [portEnv]: String(p.porta), HOST: '127.0.0.1', NIVOO_PORTA_TESTE: String(p.porta), NODE_ENV: 'development', ...(banco?.env ?? {}) });
     delete env.CI; // prévia não é teste
     if (como.instalar) {
       p.mensagem = 'instalando as dependências e preparando o frontend';

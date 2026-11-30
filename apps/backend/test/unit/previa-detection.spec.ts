@@ -40,11 +40,11 @@ describe('detecção da prévia', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nivoo-previa-servidor-'));
     try {
       fs.writeFileSync(path.join(dir, 'nivoo-previa.json'), JSON.stringify({
-        tipo: 'servidor',
-        instalar: 'npm ci',
+        install: 'npm ci',
         build: 'npm run build',
-        comando: 'node server/index.mjs --previa',
-        caminho: '/',
+        command: 'node server/index.mjs --previa',
+        portEnv: 'PORT',
+        path: '/',
       }));
 
       expect(PreviaService.comoRodar(dir)).toMatchObject({
@@ -53,6 +53,7 @@ describe('detecção da prévia', () => {
         instalar: 'npm ci',
         build: 'npm run build',
         comando: 'node server/index.mjs --previa',
+        portEnv: 'PORT',
       });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
