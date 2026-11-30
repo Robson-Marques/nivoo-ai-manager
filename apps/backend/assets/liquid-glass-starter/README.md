@@ -37,8 +37,22 @@ não é um exemplo decorativo, é o ponto de partida do produto.
 ## O que já vem montado
 
 - `src/App.tsx` — `NivooGlassRoot` + `NivooGlassBackdrop`, shell com nav e
-  sidebar de vidro, alternância de tema claro/escuro, e o wrapper `Surface`.
+  sidebar de vidro, navegação persistente no topo, fundo ambiente em camadas,
+  alternância de tema claro/escuro e o wrapper `Surface`.
 - `src/screens/Login.tsx` — login em vidro.
 - `src/screens/Workspace.tsx` — dashboard (métricas + tabela), lista e
   formulário, todos em superfícies de vidro, com dados de exemplo para você
   substituir pelos reais.
+
+## Contrato de composição
+
+- A navegação principal deve continuar alcançável durante o scroll. Em telas de
+  seções ancoradas, use `position: sticky` ou um shell equivalente, `z-index`
+  explícito e `scroll-margin-top` nos alvos; nunca deixe a pessoa presa numa
+  seção sem voltar ao topo.
+- O material não é uma cor única aplicada em tudo: use superfície neutra,
+  vidro com tonalidade da marca e vidro de destaque conforme a função. Ações
+  comuns, filtros, tabs e controles continuam translúcidos; cor sólida fica
+  reservada a estados críticos ou destrutivos.
+- O fundo precisa oferecer contraste e camadas para o motor óptico trabalhar.
+  Uma cor lisa atrás de todos os painéis não demonstra Liquid Glass.

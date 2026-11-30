@@ -55,7 +55,7 @@ export function App() {
         <Login onLogin={() => setLogged(true)} />
       ) : (
         <div className="lg-shell">
-          <Surface small contentClassName="lg-nav-inner">
+          <Surface small className="lg-nav" contentClassName="lg-nav-inner">
             <span className="lg-brand">
               <i>N</i>
               <strong>Gestão de Clientes</strong>
@@ -68,7 +68,7 @@ export function App() {
           </Surface>
 
           <div className="lg-body">
-            <Surface small contentClassName="lg-side-inner">
+            <Surface small className="lg-side" contentClassName="lg-side-inner">
               <a className={view === 'dashboard' ? 'active' : undefined} onClick={() => setView('dashboard')}>
                 ◈ Visão geral
               </a>

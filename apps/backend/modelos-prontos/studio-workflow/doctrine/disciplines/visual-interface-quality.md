@@ -2,7 +2,7 @@
 schema: prompt-framework/v1
 id: workflow.doctrine.visual-interface-quality
 kind: domain
-version: 1.7.0
+version: 1.8.0
 status: released
 title: Composicao e integridade de interface (lente agnostica de qualidade)
 policy_refs:
@@ -12,9 +12,9 @@ owners:
   - project-owner
 reviewers:
   - project-owner
-reviewed_at: "2026-10-30"
-released_at: "2026-10-30"
-change_reason: "MINOR 1.6.0 -> 1.7.0. Troca catalogos com atribuicao comercial por bibliotecas open-source como primeira escolha: Iconoir, Phosphor, Tabler e Font Awesome Free para UI; Simple Icons para marcas verificadas. Icons8 e Flaticon passam a ser excecoes dependentes de licenca."
+reviewed_at: "2026-11-30"
+released_at: "2026-11-30"
+change_reason: "MINOR 1.7.0 -> 1.8.0. Adiciona continuidade de navegacao durante scroll, matriz de materiais e criterios explicitos para interfaces com profundidade/transparencia; nao padroniza uma identidade visual global."
 ---
 
 # Composicao e integridade de interface
@@ -143,6 +143,15 @@ Para uma superficie de UI afetada, identificar somente as dimensoes aplicaveis:
    contraste, uso intencional de cor/degrade/sombra, tratamento de dados e
    agrupamento. O resultado declara o que mudar, o por que e o que preservar no
    sistema alvo; nao transforma uma referencia em template a ser copiado.
+11. **Continuidade de navegacao e material.** Quando a superficie tiver scroll ou
+   secoes ancoradas, o menu e o retorno ao topo permanecem alcancaveis, com
+   `position: sticky`/shell persistente, camada explicita e `scroll-margin-top`
+   compativel. Quando houver uma linguagem de material (vidro, sombra,
+   transparencia ou profundidade), registrar uma matriz curta por funcao:
+   superficie, navegacao, acao comum, acao primaria, estado critico e conteudo
+   denso. Nao transformar todas as acoes em preenchimentos solidos nem aplicar
+   uma unica cor a toda a interface; validar hover, foco, disabled, contraste e
+   fallback de reducao de transparencia.
 
 O resultado da lente e um **recorte de composicao e integridade** para a validacao
 da frente: superficie, fluxo, densidade, estados e viewports a observar;
@@ -269,6 +278,9 @@ Em remodelagem guiada por referencias, acrescenta:
 | Nao ha fonte visual confiavel para julgar "estranho" | Registrar lacuna e pedir decisao/referencia; nao converter gosto pessoal em regra tecnica |
 | Referencia externa tem gradiente, cartao ou grafico desejavel | Extrair o principio visual e aplicar com identidade/ativos do sistema alvo; nao copiar tela, marca ou asset sem licenca |
 | Remodelagem de dashboard denso | Declarar o que cabe no primeiro enquadramento, o que fica em aprofundamento e por que cada agrupamento, card e scroll existe |
+| Menu some ao rolar uma tela longa ou uma ancora nao oferece retorno | Bloqueante de continuidade; manter navegacao/retorno alcancaveis, reservar `scroll-margin-top` e validar teclado, toque e viewport movel |
+| Liquid Glass usa a mesma cor/estilo solido em todos os controles | Reprovado; aplicar matriz de materiais com vidro neutro, vidro tonalizado/elevado e solido apenas em estados criticos/destrutivos |
+| Fundo liso nao revela translucidez, bordas ou profundidade | Registrar a lacuna e corrigir a composicao ambiental antes de declarar Liquid Glass visualmente validado |
 
 ## Registro de revisao
 
@@ -282,3 +294,4 @@ Em remodelagem guiada por referencias, acrescenta:
 | 1.5.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. A superficie global de creditos/informacoes passa a concentrar fornecedores tecnicos e atribuicoes aplicaveis; telas operacionais nao sao poluidas com repeticao. |
 | 1.6.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-26 | MINOR. Flaticon entra como catalogo aprovado complementar ao Icons8; introduz selecao assistida de ate tres candidatos e rastreia autor/licenca quando a escolha vier do Flaticon. |
 | 1.7.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-30 | MINOR. Iconoir, Phosphor, Tabler e Font Awesome Free tornam-se fontes primarias sem credito visual; Simple Icons atende marcas verificadas. Icons8 e Flaticon passam a excecoes licenciadas. |
+| 1.8.0 | released | Revisado pelo responsavel pelo projeto em 2026-11-30 | MINOR. Formaliza navegacao persistente, scroll-margin-top, matriz de materiais, estados dos controles e fundo ambiental como criterios observaveis de interface. |

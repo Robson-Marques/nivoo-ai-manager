@@ -14,6 +14,7 @@ describe('Esqueleto Liquid Glass', () => {
     expect(app).toContain('NivooGlassRoot');
     expect(app).toContain('NivooGlassBackdrop');
     expect(app).toContain('NivooGlassSurface');
+    expect(app).toContain('className="lg-nav"');
     // Login usa a MESMA superfície de vidro, não um card chapado.
     const login = files.find((f) => f.name === 'src/screens/Login.tsx')!.content;
     expect(login).toContain('Surface');
@@ -22,6 +23,8 @@ describe('Esqueleto Liquid Glass', () => {
     const readme = files.find((f) => f.name === 'README.md')!.content;
     expect(readme).toMatch(/login/i);
     expect(readme).toContain('NivooGlassSurface');
+    expect(readme).toContain('navegação principal');
+    expect(readme).toContain('matriz de materiais');
   });
 
   it('materializa no worktree e instrui o uso, mas é inerte sem worktree', () => {
