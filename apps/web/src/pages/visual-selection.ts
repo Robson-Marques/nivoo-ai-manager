@@ -1,20 +1,21 @@
 export type VisualTheme='light'|'dark'|'system';
 export type VisualDensity='compact'|'balanced'|'spacious';
 export type VisualUsage='desktop'|'mobile'|'both';
-export type VisualProfile={schemaVersion:1;mode:'guided';styleId?:string;glassVariantId?:string;glassCompositionId?:string;paletteId?:string;accentColor?:string;backgroundId?:string;fonts?:{heading?:string;body?:string;mono?:string};theme?:VisualTheme;density?:VisualDensity;usage?:VisualUsage};
+export type VisualProfile={schemaVersion:1;mode:'guided';styleId?:string;glassVariantId?:string;glassCompositionId?:string;glassReferenceId?:string;paletteId?:string;accentColor?:string;backgroundId?:string;fonts?:{heading?:string;body?:string;mono?:string};theme?:VisualTheme;density?:VisualDensity;usage?:VisualUsage};
 export type VisualQuestion={id:string;pergunta:string;opcoes:{id:string;rotulo:string;descricao:string}[];visualDiscovery:{version:1;projectId:string;revision:number}};
 export type Style={id:string;name:string;description:string;preferredTheme:VisualTheme};
 export type GlassVariant={id:string;name:string;description:string;preferredTheme:VisualTheme;tintOpacity:number;blurPx:number;highlight:string};
 export type GlassComposition={id:string;name:string;description:string;componentKit:string;scene:'neutral'|'gradient'|'photographic';preferredTheme:VisualTheme;guidance:string};
+export type GlassReference={id:string;name:string;author:string;kind:string;sourceUrl:string;imageUrl:string;description:string};
 export type Font={id:string;name:string;stack:string;description:string;license:'OFL-1.1'|'Apache-2.0'|null;availability:'system'|'optional-local';roles:string[]};
 export type Colors={background:string;surface:string;surfaceRaised:string;text:string;muted:string;border:string;accent:string;onAccent:string;success:string};
 export type Palette={id:string;name:string;description:string;light:Colors;dark:Colors};
 export type Background={id:string;name:string;description:string;light:{base:string;secondary:string;glow:string};dark:{base:string;secondary:string;glow:string}};
 export type Density={id:VisualDensity;name:string;spacing:{xs:number;sm:number;md:number;lg:number;xl:number};controlMinHeight:number};
 export type Foundation={styleId:string;radius:{control:number;panel:number;overlay:number};shadow:{panel:string;overlay:string}};
-export type Catalog={styles:Style[];glassVariants:GlassVariant[];glassCompositions:GlassComposition[];fonts:Font[];palettes:Palette[];backgrounds:Background[];densities:Density[];foundations:Foundation[]};
-export type Choices={style:string;glassVariant:string;glassComposition:string;usage:string;typography:string;theme:string;palette:string;accentColor:string;background:string;density:string};
-export const emptyChoices:Choices={style:'',glassVariant:'',glassComposition:'',usage:'',typography:'',theme:'',palette:'',accentColor:'',background:'',density:''};
+export type Catalog={styles:Style[];glassVariants:GlassVariant[];glassCompositions:GlassComposition[];glassReferences:GlassReference[];fonts:Font[];palettes:Palette[];backgrounds:Background[];densities:Density[];foundations:Foundation[]};
+export type Choices={style:string;glassVariant:string;glassComposition:string;glassReference:string;usage:string;typography:string;theme:string;palette:string;accentColor:string;background:string;density:string};
+export const emptyChoices:Choices={style:'',glassVariant:'',glassComposition:'',glassReference:'',usage:'',typography:'',theme:'',palette:'',accentColor:'',background:'',density:''};
 
 type Hsl=[number,number,number];
 function hexRgb(hex:string):[number,number,number]{const n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255];}
@@ -60,7 +61,7 @@ export function buildVisualSelection(c:Choices,questions:VisualQuestion[],catalo
   if(!c.style||!c.usage||!c.typography||!c.theme||!c.palette||!c.background||!c.density)return null;
   const out:VisualProfile={schemaVersion:1,mode:'guided'};
   if(!catalog.styles.some(s=>s.id===c.style))return null;out.styleId=c.style;
-  if(c.style==='liquid-glass'){if(!c.glassVariant||!catalog.glassVariants.some(v=>v.id===c.glassVariant))return null;if(!c.glassComposition||!catalog.glassCompositions.some(v=>v.id===c.glassComposition))return null;out.glassVariantId=c.glassVariant;out.glassCompositionId=c.glassComposition;}
+  if(c.style==='liquid-glass'){if(!c.glassVariant||!catalog.glassVariants.some(v=>v.id===c.glassVariant))return null;if(c.glassComposition){if(!catalog.glassCompositions.some(v=>v.id===c.glassComposition))return null;out.glassCompositionId=c.glassComposition;}if(!c.glassReference||!catalog.glassReferences.some(v=>v.id===c.glassReference))return null;out.glassVariantId=c.glassVariant;out.glassReferenceId=c.glassReference;}
   if(!['desktop','mobile','both'].includes(c.usage))return null;out.usage=c.usage as VisualUsage;
   if(!['light','dark','system'].includes(c.theme))return null;out.theme=c.theme as VisualTheme;
   const f=catalog.fonts.find(x=>x.id===c.typography);
