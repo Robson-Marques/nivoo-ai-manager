@@ -104,7 +104,8 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-vs-scene-secondary':scene.secondary,'--nv-vs-scene-glow':scene.glow,
     '--nv-glass-frost':String(optics.frost),'--nv-glass-blur':optics.blur+'px','--nv-glass-bezel':optics.bezel+'px','--nv-glass-specular':String(optics.specular??.72),'--nv-glass-dispersion':String(optics.dispersion??0),
   } as CSSProperties;
-  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(reference?' nv-vs-reference-'+reference.kind+' nv-vs-reference-'+reference.id:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
+  const kit=composition?.componentKit;
+  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(kit?' nv-vs-kit-'+kit:'')+(reference?' nv-vs-reference-'+reference.kind+' nv-vs-reference-'+reference.id:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
   const navLinks=navItems.map(item=>{
     const active=screen===item.id||(screen==='form'&&item.id==='clients');
@@ -129,7 +130,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     </div>
     <div className="nv-vs-sample-dock"><SampleSurface glass={glass} kind="dock">{navLinks}</SampleSurface></div>
   </>;
-  if(glass)return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
+  if(glass)return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kind={reference?.kind} data-nivoo-glass-kit={kit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
 }
 
@@ -203,7 +204,7 @@ export function VisualSelector({questions,onConfirm}:Props){
       glassVariant:selected.glassVariantId,
       glassComposition:selected.glassCompositionId,
       palette:selected.paletteId,
-      accentColor:'',
+      accentColor:selected.accentColor??'',
       background:selected.backgroundId,
       theme:selected.theme,
       density:selected.density,
@@ -237,6 +238,8 @@ export function VisualSelector({questions,onConfirm}:Props){
   const mono=catalog.fonts.find(f=>f.id===(selectedFont?.roles.includes('mono')?selectedFont.id:'system-mono'));
   const previewDark=choices.theme==='dark'||(choices.theme!=='light'&&dark);
   const previewMobile=choices.usage==='mobile'||(choices.usage!=='desktop'&&device==='mobile');
+  const activeColors=previewDark?palette.dark:palette.light;
+  const activeScene=previewDark?background.dark:background.light;
   const googleFontRows=googleFonts.map(font=>{const previewReady=googlePreviewStates[font.id]==='ready';return <div key={font.id} className="nv-vs-google-font"><div className="nv-vs-google-font-info"><strong>{font.name}</strong><small>{font.license} · fonte oficial</small><span className={'nv-vs-google-sample'+(previewReady?' is-ready':'')} style={previewReady?{fontFamily:'"'+font.name+'", system-ui, sans-serif'}:undefined}>Aa — Você verá a fonte aqui antes de instalar.</span></div><div className="nv-vs-google-font-actions"><button type="button" className="secondary" onClick={()=>void previewGoogle(font)} disabled={!!googlePreviewing||!!googleImporting}>{googlePreviewing===font.id?'Carregando…':previewReady?'Atualizar prévia':'Pré-visualizar'}</button>{font.installed?<><span className="nv-vs-google-installed">Já instalada</span><button type="button" className="danger secondary" onClick={()=>void removeGoogle(font)} disabled={!!googleImporting||!!googlePreviewing}>Excluir</button></>:<button type="button" className="secondary" onClick={()=>void importGoogle(font.id)} disabled={!!googleImporting||!!googlePreviewing}>{googleImporting===font.id?'Salvando…':'Instalar e usar'}</button>}</div></div>;});
   return <section className="nv-visual-selector" aria-label="Identidade visual do software">
     <div className="nv-vs-header"><h3>Identidade visual por template</h3><p>Escolha somente referências do catálogo e compare a composição na prévia antes de produzir o software. Fontes, textos de demonstração, ícones, imagens, fundos e componentes seguem referências catalogadas.</p></div>
@@ -248,9 +251,9 @@ export function VisualSelector({questions,onConfirm}:Props){
         {q.id==='style'&&choices.style==='liquid-glass'&&<ReferenceGallery references={catalog.glassReferences} value={choices.glassReference} onChange={applyReference}/>}
       </div>)}
       <div className="nv-vs-field nv-vs-google-field"><span className="nv-vs-label-row"><strong>Adicionar fonte do catálogo Google Fonts</strong><InfoTip text="Pesquise e veja um exemplo da família sem instalá-la. Só Instalar e usar grava a fonte e a licença no servidor."/></span><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFontRows}</div>}</div>
-      <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
-      <div className="nv-vs-field nv-vs-color-field"><label><span className="nv-vs-label-row"><strong>Cor base ajustável</strong><InfoTip text="A cor escolhida gera automaticamente fundos, superfícies, bordas, texto, glow e contraste claro/escuro dentro do padrão selecionado."/></span><input type="color" value={choices.accentColor||basePalette.light.accent} onChange={e=>setChoices(c=>({...c,accentColor:e.target.value}))}/></label></div>
-      <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${background.light.base},${background.light.secondary},${background.light.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
+      <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[activeColors.background,activeColors.surface,activeColors.accent,activeColors.border].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
+      <div className="nv-vs-field nv-vs-color-field"><label><span className="nv-vs-label-row"><strong>Cor base ajustável</strong><InfoTip text="A cor escolhida gera automaticamente fundos, superfícies, bordas, texto, glow e contraste claro/escuro dentro do padrão selecionado."/></span><input type="color" value={choices.accentColor||activeColors.accent} onChange={e=>setChoices(c=>({...c,accentColor:e.target.value}))}/></label></div>
+      <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${activeScene.base},${activeScene.secondary},${activeScene.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
       <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>
     <div className="nv-vs-confirm"><button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>{missingFonts.length>0&&<small role="status">As fontes originais escolhidas ainda não carregaram. Recarregue se necessário ou escolha outra combinação.</small>}{!profile&&<small>Escolha todas as referências do catálogo para habilitar a confirmação.</small>}</div>

@@ -16,6 +16,7 @@ export type GlassReference={
   description:string;
   /** The reference is a complete, local visual preset. */
   paletteId:string;
+  accentColor?:string;
   backgroundId:string;
   glassVariantId:string;
   glassCompositionId:string;
