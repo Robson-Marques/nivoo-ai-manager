@@ -805,7 +805,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={tecla}
             onPaste={colar}
-            placeholder={pensando ? 'A IA está respondendo…' : 'Escreva sua mensagem (Enter envia, Shift+Enter quebra linha). Arraste ou cole imagem, vídeo, áudio ou .zip aqui.'}
+            placeholder={pensando ? 'A IA está respondendo…' : 'Ask anything. @ para mencionar, / para ações'}
             disabled={pensando}
           />
           <BotaoDitado texto={texto} onTexto={setTexto} desativado={pensando || ocupado} pararRef={pararDitado} />

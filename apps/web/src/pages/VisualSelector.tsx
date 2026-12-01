@@ -66,14 +66,6 @@ function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:Gla
 function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;
 }
-function OpticalStudyDemo({optics}:{optics:GlassOptics}){
-  return <div className="nv-vs-optical-study-stage">
-    <NivooGlassSurface className="nv-vs-optical-study-bar" radius={24} refraction={optics.refraction} bezel={optics.bezel} blur={optics.blur} frost={optics.frost} specular={optics.specular??1} dispersion={optics.dispersion??.22} finish="prism" elevated contentClassName="nv-vs-optical-study-content">
-      <div className="nv-vs-optical-study-prompt">Ask anything. @ to mention, / for actions</div>
-      <div className="nv-vs-optical-study-actions"><button type="button" className="nv-vs-optical-study-plus" aria-label="Adicionar">+</button><span className="nv-vs-optical-study-agent">Agent</span><button type="button" className="nv-vs-optical-study-submit" aria-label="Enviar">↑</button></div>
-    </NivooGlassSurface>
-  </div>;
-}
 function Preview({style,palette,background,dark,mobile,density,heading,body,mono,catalog,variant,composition,reference,fontStates,screen}:{style:Style;variant?:GlassVariant;composition?:GlassComposition;reference?:GlassReference;fontStates:FontStates;palette:Palette;background:Catalog['backgrounds'][number];dark:boolean;mobile:boolean;density?:string;heading?:Font;body?:Font;mono?:Font;catalog:Catalog;screen:PreviewScreen}){
   const colors=dark?palette.dark:palette.light;
   const scene=dark?background.dark:background.light;
@@ -139,8 +131,8 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(glass){
     // Only the original optical engine draws the lens. This background supplies
     // visible edges to refract and is not an imitation of an optical surface.
-    const backdrop=<NivooGlassBackdrop dark={dark} background={opticalStudy?'#0b0b0f':scene.base} accent={opticalStudy?'#ff4bd8':colors.accent} secondary={opticalStudy?'#9fffd1':scene.secondary}/>;
-    return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{opticalStudy?<OpticalStudyDemo optics={optics}/>:children}</NivooGlassRoot>;
+    const backdrop=<NivooGlassBackdrop dark={dark} background={scene.base} accent={colors.accent} secondary={scene.secondary}/>;
+    return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</NivooGlassRoot>;
   }
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
 }

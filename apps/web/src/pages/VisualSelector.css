@@ -112,21 +112,12 @@
 .nv-vs-reference-selected{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(180px,1fr);gap:12px;align-items:stretch;padding:9px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,currentColor 10%,transparent),color-mix(in srgb,currentColor 4%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.14)}
 .nv-vs-reference-selected img{display:block;width:100%;height:180px;object-fit:cover;border-radius:9px;background:#dfe7ef}
 .nv-vs-reference-selected div{display:grid;align-content:center;gap:6px;min-width:0}.nv-vs-reference-selected strong{font-size:1rem;line-height:1.2}.nv-vs-reference-selected small{font-size:.78rem;line-height:1.35}.nv-vs-reference-selected a{font-size:.78rem}
-.nv-vs-optical-study-stage{position:relative;display:grid;place-items:center;min-height:360px;overflow:hidden;border-radius:18px;background:radial-gradient(circle at 50% 47%,rgba(255,61,207,.13),transparent 22%),linear-gradient(145deg,#09090d,#121217 58%,#07070a)}
-.nv-vs-optical-study-stage::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.3;background-image:radial-gradient(rgba(255,255,255,.13) .55px,transparent .55px);background-size:8px 8px;mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 82%,transparent)}
-.nv-vs-optical-study-bar{position:relative;width:min(78%,640px);min-height:92px;border-radius:24px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 0 18px rgba(255,43,198,.32),10px 0 20px rgba(255,195,75,.14),-10px 0 20px rgba(94,255,203,.14)}
-.nv-vs-optical-study-content{display:grid;gap:14px;padding:14px 16px 12px}
-.nv-vs-optical-study-prompt{font-size:.74rem;color:rgba(255,255,255,.56);letter-spacing:.01em}
-.nv-vs-optical-study-actions{display:flex;align-items:center;gap:7px}
-.nv-vs-optical-study-plus,.nv-vs-optical-study-submit{display:grid;place-items:center;width:25px;height:25px;min-width:25px;padding:0;border-radius:50%;background:rgba(255,255,255,.09);color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.12);box-shadow:none;font-size:15px;line-height:1}
-.nv-vs-optical-study-agent{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);font-size:.68rem;border:1px solid rgba(255,255,255,.1)}
-.nv-vs-optical-study-submit{margin-left:auto}
 .nv-vs-google-search{display:flex;gap:5px;min-width:0}
 .nv-vs-google-search input{flex:1 1 auto;min-width:0;min-height:36px;box-sizing:border-box;border-radius:8px;padding:7px;font:inherit}
 .nv-vs-google-search button,.nv-vs-google-font button{white-space:nowrap}
 .nv-vs-google-font{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 .nv-vs-google-font>span{display:grid;gap:2px;min-width:0}.nv-vs-google-font small{font-size:.72rem}
 .nv-visual-selector textarea{display:block;width:100%;box-sizing:border-box;margin-block:6px}
-@media(max-width:480px){.nv-vs-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nv-vs-desktop .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}.nv-vs-desktop .nv-vs-sample-sidebar{display:none}.nv-vs-desktop .nv-vs-sample-dock{display:block}.nv-vs-reference-selected{grid-template-columns:1fr}.nv-vs-reference-selected img{height:auto;max-height:240px;aspect-ratio:16/10}.nv-vs-optical-study-stage{min-height:300px}.nv-vs-optical-study-bar{width:84%;min-height:84px}}
+@media(max-width:480px){.nv-vs-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nv-vs-desktop .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}.nv-vs-desktop .nv-vs-sample-sidebar{display:none}.nv-vs-desktop .nv-vs-sample-dock{display:block}.nv-vs-reference-selected{grid-template-columns:1fr}.nv-vs-reference-selected img{height:auto;max-height:240px;aspect-ratio:16/10}}
 @media(max-width:320px){.nv-vs-config{grid-template-columns:1fr}}
 @media(forced-colors:active){.nv-vs-active,.nv-vs-preview-action{outline:1px solid ButtonText}}
