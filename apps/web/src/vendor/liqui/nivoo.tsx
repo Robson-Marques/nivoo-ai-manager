@@ -45,12 +45,13 @@ export function NivooGlassRoot({variant,dark,accent,textColor,mutedColor,backdro
 }
 /** Same backdrop supplied to the optical engine in the visual selector.
  * This paints a background only; the original LiquiGlass performs refraction. */
-export function NivooGlassBackdrop({dark,background,accent,secondary}:{dark:boolean;background?:string;accent?:string;secondary?:string}){
+export function NivooGlassBackdrop({dark,background,accent,secondary,image}:{dark:boolean;background?:string;accent?:string;secondary?:string;image?:string}){
   const base=background??(dark?'#070c19':'#f4f8fc');
   const glow=rgba(accent??(dark?'#4f8ac4':'#7da7d6'),dark?0.58:0.42);
   const glowSoft=rgba(secondary??accent??(dark?'#315875':'#b9cce5'),dark?0.34:0.30);
-  return <div aria-hidden="true" style={{position:'absolute',inset:0,zIndex:-1,pointerEvents:'none',background:
-    `radial-gradient(circle at 14% 8%,${glow} 0%,transparent 36%),radial-gradient(circle at 88% 76%,${glowSoft} 0%,transparent 42%),linear-gradient(145deg,${base} 0%,${glowSoft} 46%,${base} 100%)`}}/>;
+  const referenceImage=image?`url("${image}")`:'';
+  const backgroundLayers=`radial-gradient(circle at 14% 8%,${glow} 0%,transparent 36%),radial-gradient(circle at 88% 76%,${glowSoft} 0%,transparent 42%),linear-gradient(145deg,${base} 0%,${glowSoft} 46%,${base} 100%)${referenceImage?','+referenceImage:''}`;
+  return <div aria-hidden="true" style={{position:'absolute',inset:0,zIndex:-1,pointerEvents:'none',background:backgroundLayers,backgroundSize:referenceImage?'cover,cover,cover,cover':undefined,backgroundPosition:referenceImage?'center':undefined,backgroundBlendMode:referenceImage?'screen,screen,normal,soft-light':undefined}}/>;
 }
 /** Original optical surface; content and native control semantics are supplied by the consumer. */
 export function NivooGlassSurface(props:LiquiGlassProps){return <LiquiGlass {...props}/>;}

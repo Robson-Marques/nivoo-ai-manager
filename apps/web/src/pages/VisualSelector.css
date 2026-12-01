@@ -116,17 +116,12 @@
 .nv-vs-reference-selected{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(180px,1fr);gap:12px;align-items:stretch;padding:9px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,currentColor 10%,transparent),color-mix(in srgb,currentColor 4%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.14)}
 .nv-vs-reference-selected img{display:block;width:100%;height:180px;object-fit:cover;border-radius:9px;background:#dfe7ef}
 .nv-vs-reference-selected div{display:grid;align-content:center;gap:6px;min-width:0}.nv-vs-reference-selected strong{font-size:1rem;line-height:1.2}.nv-vs-reference-selected small{font-size:.78rem;line-height:1.35}.nv-vs-reference-selected a{font-size:.78rem}
-.nv-vs-reference-rail{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 7px;scroll-snap-type:x proximity}
-.nv-vs-reference-card{display:grid;grid-template-rows:82px auto;flex:0 0 148px;gap:5px;text-align:left;min-width:0;padding:0;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;cursor:pointer;scroll-snap-align:start}
-.nv-vs-reference-card:hover,.nv-vs-reference-card.is-selected{border-color:var(--vs-accent,#6ea8ff);box-shadow:0 0 0 2px color-mix(in srgb,var(--vs-accent,#6ea8ff) 28%,transparent)}
-.nv-vs-reference-card img{display:block;width:100%;height:82px;object-fit:cover;background:#dfe7ef}
-.nv-vs-reference-card span{display:grid;gap:2px;padding:6px}.nv-vs-reference-card strong{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv-vs-reference-card small{font-size:.68rem;line-height:1.25}
 .nv-vs-google-search{display:flex;gap:5px;min-width:0}
 .nv-vs-google-search input{flex:1 1 auto;min-width:0;min-height:36px;box-sizing:border-box;border-radius:8px;padding:7px;font:inherit}
 .nv-vs-google-search button,.nv-vs-google-font button{white-space:nowrap}
 .nv-vs-google-font{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 .nv-vs-google-font>span{display:grid;gap:2px;min-width:0}.nv-vs-google-font small{font-size:.72rem}
 .nv-visual-selector textarea{display:block;width:100%;box-sizing:border-box;margin-block:6px}
-@media(max-width:480px){.nv-vs-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nv-vs-desktop .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}.nv-vs-desktop .nv-vs-sample-sidebar{display:none}.nv-vs-desktop .nv-vs-sample-dock{display:block}.nv-vs-reference-selected{grid-template-columns:1fr}.nv-vs-reference-selected img{height:auto;max-height:240px;aspect-ratio:16/10}.nv-vs-reference-card{flex-basis:138px;grid-template-rows:76px auto}.nv-vs-reference-card img{height:76px}}
+@media(max-width:480px){.nv-vs-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nv-vs-desktop .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}.nv-vs-desktop .nv-vs-sample-sidebar{display:none}.nv-vs-desktop .nv-vs-sample-dock{display:block}.nv-vs-reference-selected{grid-template-columns:1fr}.nv-vs-reference-selected img{height:auto;max-height:240px;aspect-ratio:16/10}}
 @media(max-width:320px){.nv-vs-config{grid-template-columns:1fr}}
 @media(forced-colors:active){.nv-vs-active,.nv-vs-preview-action{outline:1px solid ButtonText}}

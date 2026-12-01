@@ -24,8 +24,8 @@ function ReferenceGallery({references,value,onChange}:{references:GlassReference
   const selected=references.find(reference=>reference.id===value);
   return <div className="nv-vs-reference-gallery" aria-label="Referências reais do Liquid Glass Design">
     <small>Referências reais do Prompt Library. A referência escolhida define a direção visual da prévia; a IA não escolhe outra aparência.</small>
+    <label><strong>Referência visual catalogada</strong><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione uma referência pelo nome…</option>{references.map(reference=><option key={reference.id} value={reference.id}>{reference.name} · {reference.author}</option>)}</select></label>
     {selected&&<div className="nv-vs-reference-selected"><img src={selected.imageUrl} alt={'Prévia da referência selecionada: '+selected.name}/><div><strong>{selected.name}</strong><small>{selected.author} · {selected.kind}</small><small>{selected.description}</small><a href={selected.sourceUrl} target="_blank" rel="noreferrer">Abrir referência original</a></div></div>}
-    <div className="nv-vs-reference-rail">{references.map(reference=><button type="button" key={reference.id} className={['nv-vs-reference-card',value===reference.id?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>onChange(reference.id)} aria-pressed={value===reference.id} title={reference.name}><img src={reference.imageUrl} alt={reference.name+' — referência Liquid Glass'} loading="lazy"/><span><strong>{reference.name}</strong><small>{reference.kind} · {reference.author}</small></span></button>)}</div>
   </div>;
 }
 const CLIENTS=[
@@ -120,7 +120,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(glass){
     // Only the original optical engine draws the lens. This background supplies
     // visible edges to refract and is not an imitation of an optical surface.
-    const backdrop=<NivooGlassBackdrop dark={dark} background={scene.base} accent={colors.accent} secondary={scene.secondary}/>;
+    const backdrop=<NivooGlassBackdrop dark={dark} background={scene.base} accent={colors.accent} secondary={scene.secondary} image={reference?.imageUrl}/>;
     return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</NivooGlassRoot>;
   }
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
@@ -204,7 +204,7 @@ export function VisualSelector({questions,onConfirm}:Props){
       <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${background.light.base},${background.light.secondary},${background.light.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
       <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>
-    <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style?.name??'Aguardando estilo visual'}{style?.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(composition?' · '+composition.name:''):''}</small></div>
+    <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style?.name??'Aguardando estilo visual'}{style?.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(reference?' · '+reference.name:'')+(composition?' · '+composition.name:''):''}</small></div>
       <div className="nv-vs-toolbar">
         <label className="nv-vs-screen-select">Tela de exemplo<select value={screen} onChange={e=>setScreen(e.target.value as PreviewScreen)}>{SCREENS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         <button type="button" className="secondary" aria-pressed={previewDark} disabled={choices.theme==='light'||choices.theme==='dark'} onClick={()=>setDark(v=>!v)}>{previewDark?'Escuro':'Claro'}</button>
