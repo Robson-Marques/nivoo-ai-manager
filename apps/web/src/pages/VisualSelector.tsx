@@ -75,12 +75,6 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const material=glass?(variant??catalog.glassVariants.find(v=>v.id==='frosted-glass')):undefined;
   const f=catalog.foundations.find(x=>x.styleId===style.id);
   const d=catalog.densities.find(x=>x.id===density);
-  const vars={
-    '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
-    '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
-    '--vs-gap':Math.max(4,d?.spacing.sm??8)+'px','--vs-control-h':(d?.controlMinHeight??40)+'px','--vs-heading':fontPreview(heading,fontStates).stack,'--vs-body':fontPreview(body,fontStates).stack,'--vs-mono':fontPreview(mono,fontStates).stack,
-    '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-vs-scene-secondary':scene.secondary,'--nv-vs-scene-glow':scene.glow,
-  } as CSSProperties;
   const variantId=material?.id??'frosted-glass';
   let optics:GlassOptics=variantId==='crystal-glass'
     ? {frost:.18,blur:2,refraction:146,bezel:24,specular:.96,dispersion:.04,finish:'classic'}
@@ -103,6 +97,13 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(reference?.id==='ai-powered-finance-mobile-app')optics={...optics,frost:.62,blur:10,refraction:108,bezel:20,specular:.72,finish:'classic'};
   if(reference?.id==='energy-analytics-app')optics={...optics,frost:.48,blur:7,refraction:124,bezel:22,specular:.84,finish:'classic'};
   if(reference?.id==='home-button-liquid-ui-web3')optics={...optics,frost:.22,blur:4,refraction:188,bezel:34,specular:1,dispersion:.72,finish:'prism'};
+  const vars={
+    '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
+    '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
+    '--vs-gap':Math.max(4,d?.spacing.sm??8)+'px','--vs-control-h':(d?.controlMinHeight??40)+'px','--vs-heading':fontPreview(heading,fontStates).stack,'--vs-body':fontPreview(body,fontStates).stack,'--vs-mono':fontPreview(mono,fontStates).stack,
+    '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-vs-scene-secondary':scene.secondary,'--nv-vs-scene-glow':scene.glow,
+    '--nv-glass-frost':String(optics.frost),'--nv-glass-blur':optics.blur+'px','--nv-glass-bezel':optics.bezel+'px','--nv-glass-specular':String(optics.specular??.72),'--nv-glass-dispersion':String(optics.dispersion??0),
+  } as CSSProperties;
   const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(reference?' nv-vs-reference-'+reference.kind+' nv-vs-reference-'+reference.id:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
   const navLinks=navItems.map(item=>{

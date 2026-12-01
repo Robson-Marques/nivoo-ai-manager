@@ -785,8 +785,6 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
               ))}
             </div>
           )}
-          <div className="entrada-lens-shell">
-          <div className="entrada-lens" aria-hidden="true"><div className="entrada-lens-medium" /></div>
           <div className="entrada-lens-content">
           <button type="button" className="clipe" title="Anexar imagem ou arquivo (também dá para colar ou arrastar)" aria-label="Anexar imagem ou arquivo" disabled={pensando || anexos.length >= 10} onClick={() => seletor.current?.click()}>
             <span aria-hidden="true">+</span>
@@ -815,7 +813,6 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
           <button disabled={ocupado || pensando || midiaSubindo || (!texto.trim() && !anexos.length && !temMidiaEnviada)}>
             {midiaSubindo ? 'Anexando…' : ocupado ? 'Enviando…' : 'Enviar'}
           </button>
-          </div>
           </div>
         </form>
         </>

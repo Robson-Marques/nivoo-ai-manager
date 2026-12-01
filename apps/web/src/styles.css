@@ -810,30 +810,9 @@ button:focus-visible, a:focus-visible {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.22);
 }
 .entrada { display: block; width: min(1120px, calc(100% - 32px)); max-width: 1120px; min-height: 0; padding: 0; margin: 0 auto 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.entrada-lens-shell {
-  position: relative;
-  width: 100%;
-  min-height: 84px;
-}
-.entrada-lens {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  box-sizing: border-box;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 27px;
-  background: linear-gradient(145deg, rgba(17,57,69,.72), rgba(9,33,39,.78));
-  border-color: rgba(180,243,248,.28);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -14px 34px rgba(0,34,45,.22), 0 20px 54px rgba(0,25,34,.30), 0 0 24px rgba(79,224,201,.11);
-}
 .entrada-lens-content {
   position: relative;
-  z-index: 2;
+  isolation: isolate;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-rows: minmax(42px, auto) auto;
@@ -843,48 +822,92 @@ button:focus-visible, a:focus-visible {
   min-height: 84px;
   box-sizing: border-box;
   padding: 12px 14px 10px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.entrada-lens-medium {
-  position: absolute;
-  inset: -18px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 27px;
   background:
-    radial-gradient(90% 120% at 16% 16%, rgba(70,191,255,.24), transparent 44%),
-    radial-gradient(90% 120% at 82% 24%, rgba(66,240,168,.18), transparent 46%),
-    radial-gradient(100% 130% at 64% 94%, rgba(44,150,191,.18), transparent 48%),
-    linear-gradient(145deg, #0a2530, #133f49 56%, #09242a);
-  pointer-events: none;
+    radial-gradient(90% 150% at 12% 0%, rgba(75,203,255,.20), transparent 52%),
+    radial-gradient(90% 150% at 88% 100%, rgba(90,238,178,.18), transparent 48%),
+    linear-gradient(145deg, rgba(34,74,82,.72), rgba(10,35,42,.88));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -22px 42px rgba(0,18,26,.22), 0 22px 60px rgba(0,18,28,.32);
 }
-.entrada-lens::before {
+.entrada-lens-content::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -1px;
   z-index: 0;
   pointer-events: none;
   border-radius: inherit;
-  border: 1px solid rgba(133,235,239,.24);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+  padding: 1px;
+  background: conic-gradient(from var(--nv-glass-angle), transparent 0deg, rgba(73,200,255,.18) 13deg, rgba(255,51,199,.98) 35deg, rgba(255,165,67,.96) 54deg, transparent 82deg, transparent 208deg, rgba(70,242,177,.86) 250deg, rgba(73,200,255,.2) 286deg, transparent 328deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: .9;
+  animation: nv-glass-rim 7s linear infinite;
 }
-.entrada-lens-content .clipe { grid-column: 1; grid-row: 2; }
+.entrada-lens-content::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(75% 80% at 50% -20%, rgba(255,255,255,.22), transparent 62%);
+  opacity: .72;
+  transition: opacity .18s ease, filter .18s ease;
+}
+.entrada-lens-content:focus-within::after { opacity: 1; filter: saturate(1.28) brightness(1.08); animation: nv-glass-focus-flash .8s ease-out; }
+.entrada-lens-content > * { position: relative; z-index: 1; }
 .entrada-lens-content > input[type='file'] { display: none; }
 .entrada-lens-content textarea { grid-column: 1 / -1; grid-row: 1; }
-.entrada-lens-content .microfone { grid-column: 3; grid-row: 2; display: grid; place-items: center; align-self: center; justify-self: center; }
-.entrada-lens-content > button:last-child { grid-column: 4; grid-row: 2; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; font-size: 0; line-height: 1; display: grid; place-items: center; align-self: center; justify-self: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.2); }
-.entrada-lens-content > button:last-child::after { content: '↑'; font-size: 18px; line-height: 1; }
+.entrada-lens-content .microfone { grid-column: 3; grid-row: 2; }
+.entrada-lens-content > button:last-child { grid-column: 4; grid-row: 2; }
 .entrada-lens-content .clipe,
 .entrada-lens-content .microfone,
-.entrada-lens-content > button:last-child { align-self: center; justify-self: center; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
-.entrada-lens-content .clipe { z-index: 1; line-height: 0; }
-.entrada-lens-content .clipe span { display: block; line-height: 1; transform: translateY(-1px); }
-.entrada-lens-content .microfone { z-index: 1; }
-.entrada-lens-content > button:last-child { z-index: 1; }
-.entrada-lens-content > button:last-child::after { display: block; line-height: 1; transform: translateY(-1px); }
+.entrada-lens-content > button:last-child {
+  align-self: center;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+  transform: translateZ(0);
+  transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.entrada-lens-content .clipe,
+.entrada-lens-content .microfone {
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.26);
+  color: rgba(241,253,255,.88);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -5px 10px rgba(0,20,30,.16), 0 5px 16px rgba(0,0,0,.22);
+}
+.entrada-lens-content > button:last-child {
+  font-size: 0;
+  background: rgba(255,255,255,.13);
+  border: 1px solid rgba(255,255,255,.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34), inset 0 -5px 10px rgba(0,20,30,.16), 0 5px 16px rgba(0,0,0,.24);
+}
+.entrada-lens-content > button:last-child::after { content: '↑'; display: block; font-size: 19px; line-height: 1; transform: none; }
+.entrada-lens-content .clipe span { display: block; line-height: 1; transform: none; }
+.entrada-lens-content .clipe:hover:not(:disabled),
+.entrada-lens-content .microfone:hover:not(:disabled),
+.entrada-lens-content > button:last-child:hover:not(:disabled) { border-color: rgba(255,255,255,.68); box-shadow: inset 0 1px 0 rgba(255,255,255,.44), 0 0 18px rgba(255,88,204,.22), 0 7px 18px rgba(0,0,0,.24); }
+.entrada-lens-content .clipe:active:not(:disabled),
+.entrada-lens-content .microfone:active:not(:disabled),
+.entrada-lens-content > button:last-child:active:not(:disabled) { transform: scale(.92); animation: nv-glass-press-flash .42s ease-out; }
+.entrada-lens-content textarea { position: relative; z-index: 1; }
+.entrada-lens-content .ditado-aviso { grid-column: 1 / -1; }
+/* Kept empty on purpose: the visible glass is now the composer itself. */
+.entrada-lens-shell, .entrada-lens, .entrada-lens-medium { display: contents; }
 @media (max-width: 600px) {
   .entrada { width: calc(100% - 18px); max-width: none; margin-bottom: max(7px, env(safe-area-inset-bottom)); }
-  .entrada-lens-shell { min-height: 82px; }
   .entrada-lens-content { min-height: 82px; padding: 11px 12px 9px; gap: 6px; }
   .entrada-lens-content textarea { min-height: 40px; font-size: 16px; }
 }
@@ -892,7 +915,6 @@ button:focus-visible, a:focus-visible {
   .entrada { width: calc(100% - 18px); max-width: none; }
 }
 @media (orientation: landscape) and (max-width: 900px) {
-  .entrada-lens-shell { min-height: 76px; }
   .entrada-lens-content { min-height: 76px; }
   .entrada-lens-content textarea { max-height: 20dvh; }
 }
@@ -904,4 +926,34 @@ button:focus-visible, a:focus-visible {
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   body { background: var(--bg); }
   .chat-side, .conversa-topo, .painel, .previa-remota, .modal, .cartao, .conta, .editor-modelo > *, .conexao, .msg.ia { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--panel); }
+}
+
+/* Shared interaction layer: the flash is a real state change, not a static shadow. */
+@property --nv-glass-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes nv-glass-rim { to { --nv-glass-angle: 360deg; } }
+@keyframes nv-glass-focus-flash {
+  0% { opacity: .58; filter: saturate(1); }
+  28% { opacity: 1; filter: saturate(1.65) brightness(1.16); }
+  100% { opacity: .72; filter: saturate(1.28) brightness(1.08); }
+}
+@keyframes nv-glass-press-flash {
+  0% { box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 0 0 0 rgba(255,65,200,0), 0 5px 16px rgba(0,0,0,.24); }
+  35% { box-shadow: inset 0 1px 0 rgba(255,255,255,.58), 0 0 0 7px rgba(255,65,200,.20), 0 0 24px rgba(67,209,255,.32); }
+  100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 0 0 0 rgba(255,65,200,0), 0 5px 16px rgba(0,0,0,.24); }
+}
+.nv-manager-root button:not(:disabled):not(.link) {
+  transition: transform .16s ease, filter .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.nv-manager-root button:not(:disabled):not(.link):active {
+  transform: translateY(1px) scale(.98);
+  border-color: rgba(255,255,255,.72);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.46), 0 0 0 5px rgba(255,65,200,.12), 0 0 20px rgba(67,209,255,.24), 0 6px 18px rgba(0,0,0,.22);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .entrada-lens-content::before { animation: none; }
+  .entrada-lens-content:focus-within::after { animation: none; }
 }
