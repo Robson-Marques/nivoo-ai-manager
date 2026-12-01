@@ -8,7 +8,7 @@ export function Logo({ tamanho = 28 }: { tamanho?: number }) {
 export function Marca({ tamanho = 28 }: { tamanho?: number }) {
   return (
     <span className="marca-sistema">
-      <Logo tamanho={tamanho} />
+      <span className="marca-logo-glass"><Logo tamanho={tamanho} /></span>
       <span>{NOME_SISTEMA}</span>
     </span>
   );

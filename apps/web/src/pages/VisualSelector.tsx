@@ -2,7 +2,6 @@ import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'rea
 import { api } from '../api';
 import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition,type GlassReference } from './visual-selection';
 import './VisualSelector.css';
-import { NivooGlassRoot,NivooGlassSurface,NivooGlassBackdrop } from '../vendor/liqui/nivoo';
 import './VisualFonts.css';
 import { LOCAL_FONTS,loadImportedVisualFont,loadVisualFont,type FontStates } from './visual-fonts';
 
@@ -53,12 +52,10 @@ type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specul
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
   if(!glass)return <div className="nv-vs-surface nv-vs-demo-plain"><div className={content}>{children}</div></div>;
-  const small=kind==='nav'||kind==='dock'||kind==='metric';
-  const o=optics??{frost:.34,blur:3,refraction:small?92:132,bezel:small?16:23};
-  return <NivooGlassSurface className="nv-vs-surface" radius={small?20:18} refraction={o.refraction} bezel={o.bezel} blur={o.blur} frost={o.frost} specular={o.specular??1} dispersion={o.dispersion??0} finish={o.finish} elevated contentClassName={content}>{children}</NivooGlassSurface>;
+  return <div className="nv-vs-surface nv-vs-glass-surface"><div className={content}>{children}</div></div>;
 }
 function GlassControl({children,className='',optics}:{children:ReactNode;className?:string;optics:GlassOptics}){
-  return <NivooGlassSurface className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} radius={12} refraction={optics.refraction} bezel={optics.bezel} blur={optics.blur} frost={optics.frost} specular={optics.specular??1} dispersion={optics.dispersion??0} finish={optics.finish} elevated contentClassName="nv-vs-glass-control-content">{children}</NivooGlassSurface>;
+  return <span className={['nv-vs-glass-control',className].filter(Boolean).join(' ')}><span className="nv-vs-glass-control-content">{children}</span></span>;
 }
 function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:GlassOptics;className?:string}){
   return <GlassControl optics={optics} className={['nv-vs-faux-input-shell',className].filter(Boolean).join(' ')}><span className="nv-vs-faux-input">{children}</span></GlassControl>;
@@ -70,7 +67,6 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const colors=dark?palette.dark:palette.light;
   const scene=dark?background.dark:background.light;
   const glass=style.id==='liquid-glass';
-  const opticalStudy=reference?.id==='liquid-glass-interaction-webgl2';
   const material=glass?(variant??catalog.glassVariants.find(v=>v.id==='frosted-glass')):undefined;
   const f=catalog.foundations.find(x=>x.styleId===style.id);
   const d=catalog.densities.find(x=>x.id===density);
@@ -103,7 +99,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(reference?.id==='ai-powered-finance-mobile-app')optics={...optics,frost:.62,blur:10,refraction:108,bezel:20,specular:.72,finish:'classic'};
   if(reference?.id==='energy-analytics-app')optics={...optics,frost:.48,blur:7,refraction:124,bezel:22,specular:.84,finish:'classic'};
   if(reference?.id==='home-button-liquid-ui-web3')optics={...optics,frost:.22,blur:4,refraction:188,bezel:34,specular:1,dispersion:.72,finish:'prism'};
-  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-optical':'')+(composition?' nv-vs-composition-'+composition.id:'')+(reference?' nv-vs-reference-'+reference.kind+' nv-vs-reference-'+reference.id:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
+  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(reference?' nv-vs-reference-'+reference.kind+' nv-vs-reference-'+reference.id:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
   const navLinks=navItems.map(item=>{
     const active=screen===item.id||(screen==='form'&&item.id==='clients');
@@ -113,7 +109,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const title=screen==='dashboard'?'Visão geral':screen==='clients'?'Clientes':'Novo cliente';
   const sampleData=<div className="nv-vs-demo-data-inner"><div className="nv-vs-data-toolbar">{glass?<><GlassFaux optics={optics}>⌕ Buscar cliente</GlassFaux><GlassFaux optics={optics}>Todos os status ▾</GlassFaux></>:<><span className="nv-vs-faux-input">⌕ Buscar cliente</span><span className="nv-vs-faux-input">Todos os status ▾</span></>}</div><div className="nv-vs-table-scroll"><table><thead><tr><th scope="col">Cliente</th><th scope="col">Status</th>{screen==='clients'&&<><th scope="col">Cadastro</th><th scope="col">Ações</th></>}</tr></thead><tbody>{CLIENTS.slice(0,screen==='dashboard'?3:4).map(client=><tr key={client.id}><td><strong>{client.name}</strong><small className="nv-vs-client-id">{client.id}</small>{screen==='clients'&&<small>{client.email}</small>}</td><td><SampleStatus status={client.status}/></td>{screen==='clients'&&<><td>{client.date}</td><td>Editar · ⋯</td></>}</tr>)}</tbody></table></div>{screen==='clients'&&<small>Mostrando 4 de 24 clientes · Página 1 de 6</small>}</div>;
   const children=<>
-    <SampleSurface glass={glass} kind="nav" optics={optics}><span className="nv-vs-brand">{glass?<GlassControl optics={optics} className="nv-vs-brand-mark"><i>N</i></GlassControl>:<i>N</i>}<strong>Workspace</strong></span><span className="nv-vs-online"><span className="nv-vs-dot"/> Online</span>{glass?<GlassControl optics={optics} className="nv-vs-avatar-shell"><span className="nv-vs-avatar">JD</span></GlassControl>:<span className="nv-vs-avatar">JD</span>}</SampleSurface>
+    <SampleSurface glass={glass} kind="nav" optics={optics}><span className="nv-vs-brand">{glass?<GlassControl optics={optics} className="nv-vs-brand-mark"><img src="/logo.png" alt="" className="nv-vs-brand-logo" /></GlassControl>:<i>N</i>}<strong>Workspace</strong></span><span className="nv-vs-online"><span className="nv-vs-dot"/> Online</span>{glass?<GlassControl optics={optics} className="nv-vs-avatar-shell"><span className="nv-vs-avatar">JD</span></GlassControl>:<span className="nv-vs-avatar">JD</span>}</SampleSurface>
     <div className="nv-vs-app-layout">
       <div className="nv-vs-sample-sidebar"><SampleSurface glass={glass} kind="side" optics={optics}>{navLinks}{glass?<GlassControl optics={optics} className="nv-vs-nav-control"><span className="nv-vs-nav-label">⚙ Ajustes</span></GlassControl>:<span>⚙ Ajustes</span>}</SampleSurface></div>
       <div className="nv-vs-app-main">
@@ -128,12 +124,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     </div>
     <div className="nv-vs-sample-dock"><SampleSurface glass={glass} kind="dock">{navLinks}</SampleSurface></div>
   </>;
-  if(glass){
-    // Only the original optical engine draws the lens. This background supplies
-    // visible edges to refract and is not an imitation of an optical surface.
-    const backdrop=<NivooGlassBackdrop dark={dark} background={scene.base} accent={colors.accent} secondary={scene.secondary}/>;
-    return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</NivooGlassRoot>;
-  }
+  if(glass)return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
 }
 
@@ -222,9 +213,9 @@ export function VisualSelector({questions,onConfirm}:Props){
         <button type="button" className="secondary" aria-label={`Mudar a prévia para o tema ${previewDark?'claro':'escuro'}`} title={`Mudar para ${previewDark?'claro':'escuro'}`} disabled={choices.theme==='light'||choices.theme==='dark'} onClick={()=>setDark(v=>!v)}>{previewDark?'Claro':'Escuro'}</button>
         <button type="button" className="secondary" aria-label={`Mudar a prévia para ${previewMobile?'computador':'celular'}`} title={`Mudar para ${previewMobile?'computador':'celular'}`} disabled={choices.usage==='desktop'||choices.usage==='mobile'} onClick={()=>setDevice(v=>v==='desktop'?'mobile':'desktop')}>{previewMobile?'Computador':'Celular'}</button>
       </div>
-      {style?<Preview fontStates={fontStates} style={style} variant={variant} composition={composition} reference={reference} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>:<div className="nv-vs-empty-preview"><strong>Selecione um estilo visual para iniciar a prévia.</strong><small>Escolha Liquid Glass para abrir as referências reais, incluindo o Optical Study WebGL2.</small></div>}
+      {style?<Preview fontStates={fontStates} style={style} variant={variant} composition={composition} reference={reference} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>:<div className="nv-vs-empty-preview"><strong>Selecione um estilo visual para iniciar a prévia.</strong><small>Escolha Liquid Glass para abrir as referências catalogadas.</small></div>}
       {selectedFont&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
-      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style?.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
+      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style?.id==='liquid-glass'?' Composição Finance Glass leve, sem motor óptico ou WebGL.':''}</small>
     </div>
     {erro&&<p role="alert" className="nv-vs-error">{erro}</p>}
     <button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>
