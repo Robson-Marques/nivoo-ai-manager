@@ -5,6 +5,7 @@ import { sendKnowledgeFile } from '../common/knowledge-upload';
 import { ProjectsService } from './projects.service';
 import { visualStyleCatalog } from './visual-style-catalog';
 import { visualTypographyCatalog } from './visual-typography-catalog';
+import { importGoogleFont, searchGoogleFonts } from './google-fonts';
 import { visualTokenCatalog } from './visual-token-catalog';
 import { visualBackgroundCatalog } from './visual-background-catalog';
 import { liquidGlassTemplate } from './liquid-glass-template';
@@ -54,6 +55,16 @@ export class ProjectsController {
   @Get('visual-typography')
   visualTypography() {
     return visualTypographyCatalog();
+  }
+
+  @Get('visual-typography/google-catalog')
+  async googleFontCatalog(@Query('q') query?:string) {
+    return searchGoogleFonts(query ?? '');
+  }
+
+  @Post('visual-typography/google-catalog/:id/import')
+  async importGoogleFont(@Param('id') id:string) {
+    return importGoogleFont(id);
   }
 
   @Get('visual-tokens')

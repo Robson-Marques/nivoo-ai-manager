@@ -1,3 +1,5 @@
+import { importedGoogleFonts } from './google-fonts';
+
 /** Metadados locais. Fontes OFL originais acompanham a prévia; não há chamada CDN.
  * Manrope refere-se especificamente à edição OFL do Google Fonts. */
 export type FontRole='heading'|'body'|'mono';
@@ -8,7 +10,7 @@ export interface VisualFont {
   roles:readonly FontRole[];
   stack:string;
   description:string;
-  license:'OFL-1.1'|null;
+  license:'OFL-1.1'|'Apache-2.0'|null;
   source:string|null;
   availability:'system'|'optional-local';
 }
@@ -208,14 +210,23 @@ export const FONT_PAIRINGS:readonly FontPairing[]=[
     ]
   }
 ];
+export function installedVisualFonts():VisualFont[]{
+  const extra=importedGoogleFonts().map(f=>({id:f.id,name:f.name,category:f.category,roles:f.category==='mono'?['mono'] as const:['heading','body'] as const,stack:f.stack,description:'Família do catálogo Google Fonts instalada localmente.',license:f.license,source:f.source,availability:'optional-local' as const}));
+  return [...VISUAL_FONTS,...extra.filter(x=>!VISUAL_FONTS.some(base=>base.id===x.id))];
+}
+export function installedFontPairings():FontPairing[]{
+  const fonts=installedVisualFonts();
+  const extras=fonts.filter(f=>f.id.startsWith('google-')).map(f=>({id:(f.id+'-ui').slice(0,63),name:f.name+' local',description:'Família escolhida do catálogo Google Fonts, instalada localmente.',fonts:{heading:f.roles.includes('heading')?f.id:'system-sans',body:f.roles.includes('body')?f.id:'system-sans',mono:f.roles.includes('mono')?f.id:'system-mono'},styleIds:['liquid-glass','minimalist','corporate','premium-dark'] as const}));
+  return [...FONT_PAIRINGS,...extras];
+}
 export function findVisualFont(id:string):VisualFont|undefined{
-  return VISUAL_FONTS.find(f=>f.id===id);
+  return installedVisualFonts().find(f=>f.id===id);
 }
 export function visualFontSupports(id:string,role:FontRole):boolean{
   return findVisualFont(id)?.roles.includes(role)??false;
 }
 export function visualTypographyCatalog(){
-  return {version:VISUAL_TYPOGRAPHY_CATALOG_VERSION,fonts:VISUAL_FONTS,pairings:FONT_PAIRINGS};
+  return {version:VISUAL_TYPOGRAPHY_CATALOG_VERSION,fonts:installedVisualFonts(),pairings:installedFontPairings()};
 }
 /** Somente famílias selecionadas, deduplicadas, sem alternativas ou URLs. */
 export function selectedTypographyContext(fonts:Partial<Record<FontRole,string>>|undefined):string[]{

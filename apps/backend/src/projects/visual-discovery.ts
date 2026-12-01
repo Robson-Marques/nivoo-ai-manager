@@ -1,5 +1,5 @@
 import { VISUAL_STYLES } from './visual-style-catalog';
-import { FONT_PAIRINGS,VISUAL_FONTS } from './visual-typography-catalog';
+import { installedFontPairings,findVisualFont } from './visual-typography-catalog';
 import { parseVisualProfileUpdate,type VisualProfileV1 } from './visual-profile';
 import { softwareInterfaceEnabled } from '../specialties/scope';
 import type { Prisma } from '@prisma/client';
@@ -32,8 +32,8 @@ const REDESIGN_TARGET='visual|tema|template|estilo|layout|design|aparencia|ident
 const REDESIGN_VERB=new RegExp('\\b(?:troc\\w*|mud\\w*|alter\\w*|atualiz\\w*|renov\\w*|moderniz\\w*|migr\\w*|aplic\\w*|adot\\w*|convert\\w*|transform\\w*|pass\\w*|sair|ir|deix\\w*|coloc\\w*|refazer|refaz\\w*)\\b[^.?!]{0,40}\\b(?:'+REDESIGN_TARGET+')\\b');
 const REDESIGN_PARA_LIQUID=/\b(?:para|pro|pra|ao|a)\s+(?:o\s+)?(?:liquid[- ]glass|vidro liquido)\b/;
 const DAR_CARA=/\bdar\b[^.?!]{0,20}\bcara\b/;
-const fontName=(id:string)=>VISUAL_FONTS.find(f=>f.id===id)?.name??id;
-const pairingDescription=(p:typeof FONT_PAIRINGS[number])=>p.description+' Títulos: '+fontName(p.fonts.heading)+' · texto: '+fontName(p.fonts.body)+' · código: '+fontName(p.fonts.mono)+'.';
+const fontName=(id:string)=>findVisualFont(id)?.name??id;
+const pairingDescription=(p:ReturnType<typeof installedFontPairings>[number])=>p.description+' Títulos: '+fontName(p.fonts.heading)+' · texto: '+fontName(p.fonts.body)+' · código: '+fontName(p.fonts.mono)+'.';
 export function visualRedesignIntent(text:string):boolean{
   const t=normalize(text);
   if(/^\s*(?:como|qual|quais|o que|por que|sera que)\b/.test(t))return false;
@@ -83,7 +83,7 @@ export function visualDiscoveryQuestions(text:string,projectId:string,revision:n
       {id:'mobile',rotulo:'Celular',descricao:'Prioridade para toque e telas pequenas.'},
       {id:'both',rotulo:'Ambos',descricao:'Interface responsiva para computador e celular.'},
     ],mobile?'mobile':'both')),
-    q('typography','Qual combinação tipográfica catalogada você prefere?',ordered(FONT_PAIRINGS.map(p=>({id:p.id,rotulo:p.name,descricao:pairingDescription(p)})),operational?'inter-ui':'native')),
+    q('typography','Qual combinação tipográfica catalogada você prefere?',ordered(installedFontPairings().map(p=>({id:p.id,rotulo:p.name,descricao:pairingDescription(p)})),operational?'inter-ui':'native')),
     q('theme','Qual tema você prefere?',ordered([
       {id:'light',rotulo:'Claro',descricao:'Superfícies claras.'},
       {id:'dark',rotulo:'Escuro',descricao:'Superfícies escuras.'},
@@ -113,7 +113,7 @@ export function profileFromVisualAnswers(text:string,raw:unknown,projectId:strin
   profile.styleId=style;
   profile.usage=usage;
   profile.theme=theme;
-  const pairing=FONT_PAIRINGS.find(p=>p.id===typography);
+  const pairing=installedFontPairings().find(p=>p.id===typography);
   if(!pairing)return null;
   profile.fonts={...pairing.fonts};
   try{return parseVisualProfileUpdate({expectedRevision:revision,profile}).profile;}catch{return null;}

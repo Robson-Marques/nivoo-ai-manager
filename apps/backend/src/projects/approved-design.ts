@@ -6,7 +6,7 @@ import { parseVisualProfile } from './visual-profile';
 import { findGlassVariant } from './visual-style-catalog';
 import { findVisualPalette, resolveVisualPalette, STYLE_FOUNDATIONS, VISUAL_DENSITIES } from './visual-token-catalog';
 import { findVisualBackground, resolveVisualBackground } from './visual-background-catalog';
-import { VISUAL_FONTS } from './visual-typography-catalog';
+import { findVisualFont } from './visual-typography-catalog';
 import { LIQUI_UPSTREAM_COMMIT, LIQUID_GLASS_TEMPLATE_VERSION, liquidGlassTemplateContext } from './liquid-glass-template';
 import { visualFontAssetsContext } from './visual-font-assets';
 
@@ -19,7 +19,7 @@ export function approvedDesign(value:unknown, revision:number) {
   const palette=findVisualPalette(p.paletteId), background=findVisualBackground(p.backgroundId), variant=findGlassVariant(p.glassVariantId);
   const density=VISUAL_DENSITIES.find(d=>d.id===p.density);
   const foundation=STYLE_FOUNDATIONS.find(f=>f.styleId===p.styleId);
-  const font=(id:string,role:'heading'|'body'|'mono')=>VISUAL_FONTS.find(f=>f.id===id&&f.roles.includes(role));
+  const font=(id:string,role:'heading'|'body'|'mono')=>{const f=findVisualFont(id);return f&&f.roles.includes(role)?f:undefined;};
   const heading=font(p.fonts.heading,'heading'),body=font(p.fonts.body,'body'),mono=font(p.fonts.mono,'mono');
   if(!palette||!background||!variant||!density||!foundation||!heading||!body||!mono||!Number.isSafeInteger(revision)||revision<0)return null;
   const colors=resolveVisualPalette(palette,p.accentColor);
