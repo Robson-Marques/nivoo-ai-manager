@@ -176,8 +176,6 @@
 
 /* The selected scene belongs to the live preview stage, not only to the
  * narrow mock device. */
-.nv-vs-live:has(.nv-vs-finance-glass){background:radial-gradient(circle at 78% 9%,color-mix(in srgb,var(--nv-live-scene-glow) 30%,transparent),transparent 34%),linear-gradient(145deg,var(--nv-live-scene),var(--nv-live-scene-secondary) 58%,color-mix(in srgb,var(--nv-live-scene) 72%,#000));}
-
 /* iOS Liquid Glass Effect: black optical field with a concentrated lemon
  * highlight. Avoid whitening the accent through generic glass mixes. */
 .nv-vs-finance-glass.nv-vs-preview[data-nivoo-glass-reference="ios-liquid-glass-effect"]{--nv-ios-yellow:#F4EF00;background:radial-gradient(circle at 82% 5%,rgba(244,239,0,.16),transparent 30%),linear-gradient(145deg,#050608 0%,#121315 58%,#020304 100%);box-shadow:0 24px 64px rgba(0,0,0,.44),0 0 28px rgba(244,239,0,.1)}
@@ -205,6 +203,10 @@
 .nv-vs-finance-glass.nv-vs-reference-home-button-liquid-ui-web3{--ref-radius:32px;--ref-surface-mix:22%;--ref-accent-mix:30%;--ref-border-mix:58%}
 .nv-vs-finance-glass.nv-vs-reference-brett-toggle,.nv-vs-finance-glass.nv-vs-reference-found-on-cosmos{--ref-radius:30px;--ref-surface-mix:30%;--ref-accent-mix:20%}
 .nv-vs-finance-glass.nv-vs-reference-tab-icon-bar-design,.nv-vs-finance-glass.nv-vs-reference-minimal-navigation-maximum-clarity{--ref-radius:26px;--ref-surface-mix:34%;--ref-accent-mix:18%}
+/* Keep scene treatment inside the app preview. The selector toolbar must stay
+ * on the neutral viewer surface and remain readable in every theme. */
+.nv-vs-live .nv-vs-toolbar{position:relative;z-index:2;padding:2px;border-radius:12px;background:color-mix(in srgb,currentColor 4%,transparent)}
+.nv-vs-live .nv-vs-finance-glass.nv-vs-preview{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -20px 34px rgba(0,0,0,.16)}
 
 /* Editor layout: keep the form and the live composition visible together. */
 .nv-vs-workspace{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:18px;align-items:start;min-width:0}
