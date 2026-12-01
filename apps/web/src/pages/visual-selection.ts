@@ -17,6 +17,8 @@ export type GlassReference={
   /** The reference is a complete, local visual preset. */
   paletteId:string;
   accentColor?:string;
+  layout?:'pink-menu'|'ios-finance'|'glass-button'|'tab-bar'|'energy-analytics'|'finance-mobile'|'home-bubble'|'minimal-navigation'|'toggle'|'nature-controls'|'smart-home';
+  structure?:string;
   backgroundId:string;
   glassVariantId:string;
   glassCompositionId:string;

@@ -6,6 +6,8 @@ const IDS=["button","checkbox","field","accordion","alert-dialog","context-menu"
 const GUIDE=`# Componentes Liquid Glass estáticos Nivoo
 O catálogo visual molda uma implementação local de baixo custo. A camada de componentes usa elementos semânticos do projeto e as superfícies exportadas por approved-design.tsx; não há registry óptico, dependência @liqui-design/glass, Canvas, WebGL, shader, filtro de backdrop ou animação contínua.
 
+Quando houver referência visual aprovada, approvedDesign.reference.layout e approvedDesign.reference.structure são o contrato de composição. Eles definem distribuição, quantidade de módulos, hierarquia e geometria. O produto troca apenas conteúdo e comportamento de domínio; não deve substituir a composição por um dashboard genérico nem reduzir a referência a uma borda colorida.
+
 Famílias catalogadas: ${IDS.join(', ')}.
 Para cada família, componha o elemento nativo correspondente (button, input, select, dialog, nav, form, table etc.) dentro de ApprovedDesignSurface e aplique os tokens --nv-color-*, --nv-radius-*, --nv-shadow-* e --nv-space-*. Preserve estados reais, foco, teclado, toque e acessibilidade. Não achate botões comuns: use a superfície estática do perfil; sólido só para destruição, estado crítico ou dado denso.
 `;
