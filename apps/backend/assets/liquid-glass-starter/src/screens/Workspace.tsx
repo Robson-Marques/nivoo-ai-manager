@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { GlassControl, GlassInput, Surface } from '../App';
 
 const CLIENTS = [
@@ -8,7 +8,7 @@ const CLIENTS = [
   { id: 'CLI-0021', name: 'Lucas Ribeiro', email: 'lucas@exemplo.com', status: 'Inativo', date: '20/11/2026' },
 ];
 
-function PageHead({ eyebrow, title, action }: { eyebrow: string; title: string; action?: React.ReactNode }) {
+function PageHead({ eyebrow, title, action }: { eyebrow: string; title: string; action?: ReactNode }) {
   return (
     <div className="lg-page-head">
       <div>

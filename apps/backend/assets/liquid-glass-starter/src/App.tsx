@@ -1,20 +1,21 @@
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { defaultGlassTheme, LiquiBackdrop, LiquiGlass, LiquiThemeProvider } from '@liqui-design/glass';
 import { Login } from './screens/Login';
 import { Dashboard, Clients, ClientForm } from './screens/Workspace';
 
-/** Static DOM surface shared by every real screen. The selector's approved
- * profile supplies the tokens; this wrapper never creates an optical runtime. */
+/** Official Liqui surface shared by every real screen. The selector's approved
+ * profile supplies the tokens; this wrapper only defines product layout. */
 export function Surface({ children, className, contentClassName, small }: { children: ReactNode; className?: string; contentClassName?: string; small?: boolean }) {
-  return <div className={['lg-surface', small ? 'lg-surface-small' : '', className].filter(Boolean).join(' ')}><div className={['lg-surface-content', contentClassName].filter(Boolean).join(' ')}>{children}</div></div>;
+  return <LiquiGlass material="auto" profile="squircle" finish="classic" frost={small ? .48 : .58} blur={2} refraction={small ? 92 : 120} bezel={small ? 14 : 22} specular={.84} radius={small ? 18 : 22} elevated contentClassName={['lg-surface-content', contentClassName].filter(Boolean).join(' ')} className={['lg-surface', small ? 'lg-surface-small' : '', className].filter(Boolean).join(' ')}>{children}</LiquiGlass>;
 }
 
 export function GlassControl({ children, className, small = false }: { children: ReactNode; className?: string; small?: boolean }) {
-  return <span className={['lg-control', small ? 'lg-control-small' : '', className].filter(Boolean).join(' ')}><span className="lg-control-inner">{children}</span></span>;
+  return <LiquiGlass material="auto" profile="squircle" finish="classic" frost={.38} blur={1} refraction={78} bezel={small ? 10 : 12} specular={.9} radius={small ? 10 : 12} contentClassName="lg-control-inner" className={['lg-control', small ? 'lg-control-small' : '', className].filter(Boolean).join(' ')}>{children}</LiquiGlass>;
 }
 
 export function GlassInput(props: InputHTMLAttributes<HTMLInputElement>) {
   const { className, ...inputProps } = props;
-  return <span className="lg-control lg-input-shell"><span className="lg-control-inner"><input {...inputProps} className={['lg-input', className].filter(Boolean).join(' ')} /></span></span>;
+  return <LiquiGlass material="auto" profile="squircle" finish="classic" frost={.46} blur={1} refraction={82} bezel={12} specular={.86} radius={12} contentClassName="lg-control-inner" className="lg-control lg-input-shell"><input {...inputProps} className={['lg-input', className].filter(Boolean).join(' ')} /></LiquiGlass>;
 }
 
 function NavItem({ active, children, onClick }: { active: boolean; children: ReactNode; onClick: () => void }) {
@@ -28,8 +29,8 @@ export function App() {
   const [dark, setDark] = useState(false);
   const [view, setView] = useState<View>('dashboard');
 
-  return <div className={['lg-root', dark ? 'is-dark' : ''].filter(Boolean).join(' ')}>
-    <div className="lg-backdrop" aria-hidden="true" />
+  return <LiquiThemeProvider theme={{ glass: { ...defaultGlassTheme, material: 'auto', profile: 'squircle', finish: 'classic', saturation: 1.35 } }}>
+    <LiquiBackdrop className={['lg-root', dark ? 'is-dark' : ''].filter(Boolean).join(' ')} backdrop={<div className="lg-backdrop" aria-hidden="true" />}>
     {!logged ? <Login onLogin={() => setLogged(true)} /> : <div className="lg-shell">
       <Surface small className="lg-nav" contentClassName="lg-nav-inner">
         <span className="lg-brand"><GlassControl className="lg-brand-mark" small><i>N</i></GlassControl><strong>Gestão de Clientes</strong></span>
@@ -51,5 +52,6 @@ export function App() {
         </div>
       </div>
     </div>}
-  </div>;
+    </LiquiBackdrop>
+  </LiquiThemeProvider>;
 }
