@@ -874,10 +874,14 @@ button:focus-visible, a:focus-visible {
 .entrada-lens-content .microfone { grid-column: 3; grid-row: 2; display: grid; place-items: center; align-self: center; justify-self: center; }
 .entrada-lens-content > button:last-child { grid-column: 4; grid-row: 2; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; font-size: 0; line-height: 1; display: grid; place-items: center; align-self: center; justify-self: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.2); }
 .entrada-lens-content > button:last-child::after { content: '↑'; font-size: 18px; line-height: 1; }
-.entrada-lens-content .clipe { z-index: 1; justify-self: center; line-height: 1; }
-.entrada-lens-content .clipe span { display: block; line-height: 1; }
+.entrada-lens-content .clipe,
+.entrada-lens-content .microfone,
+.entrada-lens-content > button:last-child { align-self: center; justify-self: center; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.entrada-lens-content .clipe { z-index: 1; line-height: 0; }
+.entrada-lens-content .clipe span { display: block; line-height: 1; transform: translateY(-1px); }
 .entrada-lens-content .microfone { z-index: 1; }
 .entrada-lens-content > button:last-child { z-index: 1; }
+.entrada-lens-content > button:last-child::after { display: block; line-height: 1; transform: translateY(-1px); }
 @media (max-width: 600px) {
   .entrada { width: calc(100% - 18px); max-width: none; margin-bottom: max(7px, env(safe-area-inset-bottom)); }
   .entrada-lens-shell { min-height: 82px; }
