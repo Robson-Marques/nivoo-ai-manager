@@ -102,11 +102,7 @@
 .nv-vs-optical.nv-vs-composition-aurora-navigation{box-shadow:0 18px 58px color-mix(in srgb,var(--vs-accent) 42%,transparent)}
 .nv-vs-optical.nv-vs-composition-crystal-bubble .nv-vs-brand-mark,.nv-vs-optical.nv-vs-composition-crystal-bubble .nv-vs-avatar-shell{border-radius:50%}
 .nv-vs-optical.nv-vs-composition-tinted-nature .nv-vs-demo-nav,.nv-vs-optical.nv-vs-composition-tinted-nature .nv-vs-demo-dock{background:color-mix(in srgb,var(--vs-accent) 18%,transparent)}
-.nv-vs-optical.nv-vs-reference-liquid-glass-interaction-webgl2.nv-vs-preview{background-image:linear-gradient(145deg,rgba(5,9,20,.62),rgba(12,17,39,.32)),var(--nv-reference-image);background-size:cover;background-position:center;box-shadow:0 24px 64px rgba(42,93,255,.28),0 0 0 1px rgba(207,235,255,.16)}
 .nv-vs-optical.nv-vs-reference-liquid-glass-interaction-webgl2 .nv-vs-demo-nav,.nv-vs-optical.nv-vs-reference-liquid-glass-interaction-webgl2 .nv-vs-demo-dock{background:linear-gradient(135deg,rgba(93,169,255,.22),rgba(161,73,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 28px rgba(97,137,255,.18)}
-.nv-vs-optical.nv-vs-reference-pink-menu.nv-vs-preview{background:radial-gradient(circle at 52% 90%,rgba(244,93,221,.34),transparent 42%),linear-gradient(145deg,#210b2f,#120b21)}
-.nv-vs-optical.nv-vs-reference-ai-powered-finance-mobile-app.nv-vs-preview{background:linear-gradient(145deg,#dbeafe,#a8c7ef);color:#12223d}
-.nv-vs-optical.nv-vs-reference-energy-analytics-app.nv-vs-preview{background:linear-gradient(145deg,#061814,#173e35);}
 .nv-vs-optical.nv-vs-reference-home-button-liquid-ui-web3 .nv-vs-brand-mark,.nv-vs-optical.nv-vs-reference-home-button-liquid-ui-web3 .nv-vs-avatar-shell{filter:drop-shadow(0 0 8px rgba(255,132,238,.64));}
 .nv-vs-error{font-weight:600}
 .nv-vs-google-catalog{display:grid;gap:6px;margin-top:6px;padding:8px;border:1px solid currentColor;border-radius:8px;max-height:260px;overflow:auto}

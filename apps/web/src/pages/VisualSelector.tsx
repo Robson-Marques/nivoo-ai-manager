@@ -76,7 +76,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
     '--vs-gap':Math.max(4,d?.spacing.sm??8)+'px','--vs-control-h':(d?.controlMinHeight??40)+'px','--vs-heading':fontPreview(heading,fontStates).stack,'--vs-body':fontPreview(body,fontStates).stack,'--vs-mono':fontPreview(mono,fontStates).stack,
-    '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-reference-image':reference?`url("${reference.imageUrl}")`:'none',
+    '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,
   } as CSSProperties;
   const variantId=material?.id??'frosted-glass';
   let optics:GlassOptics=variantId==='crystal-glass'
@@ -129,7 +129,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(glass){
     // Only the original optical engine draws the lens. This background supplies
     // visible edges to refract and is not an imitation of an optical surface.
-    const backdrop=<NivooGlassBackdrop dark={dark} background={opticalStudy?'#0b0b0f':scene.base} accent={opticalStudy?'#ff4bd8':colors.accent} secondary={opticalStudy?'#9fffd1':scene.secondary} image={opticalStudy?undefined:reference?.imageUrl}/>;
+    const backdrop=<NivooGlassBackdrop dark={dark} background={opticalStudy?'#0b0b0f':scene.base} accent={opticalStudy?'#ff4bd8':colors.accent} secondary={opticalStudy?'#9fffd1':scene.secondary}/>;
     return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{opticalStudy?<OpticalStudyDemo optics={optics}/>:children}</NivooGlassRoot>;
   }
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
