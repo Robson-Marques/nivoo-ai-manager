@@ -1,6 +1,6 @@
 import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { api } from '../api';
-import { buildVisualSelection,emptyChoices,resolveVisualPalette,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant } from './visual-selection';
+import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant } from './visual-selection';
 import './VisualSelector.css';
 import { NivooGlassRoot,NivooGlassSurface,NivooGlassBackdrop } from '../vendor/liqui/nivoo';
 import './VisualFonts.css';
@@ -31,16 +31,16 @@ const RECOMMENDED_BACKGROUNDS:Record<string,string>={
   'ocean-blue':'electric-azure',emerald:'aurora-turquoise',violet:'violet-luminous',graphite:'neutral-mineral',ruby:'ruby-nocturne',amber:'citrus-sunset',teal:'aurora-turquoise',magenta:'ruby-nocturne',indigo:'electric-azure',bordeaux:'ruby-nocturne'
 };
 const DARK_BACKGROUND_IDS=new Set(['ruby-nocturne','midnight-orbit','electric-azure']);
-type GlassOptics={frost:number;blur:number;refraction:number;bezel:number};
+type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular?:number;dispersion?:number;finish?:'classic'|'prism'};
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
   if(!glass)return <div className="nv-vs-surface nv-vs-demo-plain"><div className={content}>{children}</div></div>;
   const small=kind==='nav'||kind==='dock'||kind==='metric';
   const o=optics??{frost:.34,blur:3,refraction:small?92:132,bezel:small?16:23};
-  return <NivooGlassSurface className="nv-vs-surface" radius={small?20:18} refraction={o.refraction} bezel={o.bezel} blur={o.blur} frost={o.frost} specular={1} elevated contentClassName={content}>{children}</NivooGlassSurface>;
+  return <NivooGlassSurface className="nv-vs-surface" radius={small?20:18} refraction={o.refraction} bezel={o.bezel} blur={o.blur} frost={o.frost} specular={o.specular??1} dispersion={o.dispersion??0} finish={o.finish} elevated contentClassName={content}>{children}</NivooGlassSurface>;
 }
 function GlassControl({children,className='',optics}:{children:ReactNode;className?:string;optics:GlassOptics}){
-  return <NivooGlassSurface className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} radius={12} refraction={optics.refraction} bezel={optics.bezel} blur={optics.blur} frost={optics.frost} specular={1} elevated contentClassName="nv-vs-glass-control-content">{children}</NivooGlassSurface>;
+  return <NivooGlassSurface className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} radius={12} refraction={optics.refraction} bezel={optics.bezel} blur={optics.blur} frost={optics.frost} specular={optics.specular??1} dispersion={optics.dispersion??0} finish={optics.finish} elevated contentClassName="nv-vs-glass-control-content">{children}</NivooGlassSurface>;
 }
 function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:GlassOptics;className?:string}){
   return <GlassControl optics={optics} className={['nv-vs-faux-input-shell',className].filter(Boolean).join(' ')}><span className="nv-vs-faux-input">{children}</span></GlassControl>;
@@ -63,10 +63,12 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   } as CSSProperties;
   const variantId=material?.id??'frosted-glass';
   const optics:GlassOptics=variantId==='crystal-glass'
-    ? {frost:.38,blur:3,refraction:132,bezel:22}
-    : variantId==='prism-glass'
-      ? {frost:.28,blur:4,refraction:118,bezel:18}
-      : {frost:.48,blur:5,refraction:126,bezel:22};
+    ? {frost:.18,blur:2,refraction:146,bezel:24,specular:.96,dispersion:.04,finish:'classic'}
+    : variantId==='frosted-glass'
+      ? {frost:.72,blur:9,refraction:104,bezel:18,specular:.62,finish:'classic'}
+      : variantId==='dark-glass'
+        ? {frost:.54,blur:8,refraction:96,bezel:23,specular:.78,finish:'classic'}
+        : {frost:.22,blur:3,refraction:118,bezel:16,specular:.95,dispersion:.38,finish:'prism'};
   const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-optical':'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
   const navLinks=navItems.map(item=>{
@@ -143,7 +145,8 @@ export function VisualSelector({questions,onConfirm}:Props){
   const style=catalog.styles.find(s=>s.id===choices.style)??catalog.styles.find(s=>s.id==='corporate')??catalog.styles[0];
   const basePalette=catalog.palettes.find(p=>p.id===choices.palette)??catalog.palettes.find(p=>p.id==='ocean-blue')??catalog.palettes[0];
   const palette=resolveVisualPalette(basePalette,choices.accentColor||undefined);
-  const background=catalog.backgrounds.find(b=>b.id===choices.background)??catalog.backgrounds.find(b=>b.id==='neutral-mineral')??catalog.backgrounds[0];
+  const backgroundPreset=catalog.backgrounds.find(b=>b.id===choices.background)??catalog.backgrounds.find(b=>b.id==='neutral-mineral')??catalog.backgrounds[0];
+  const background=resolveVisualBackground(backgroundPreset,palette.light.accent);
   const variant=catalog.glassVariants.find(v=>v.id===choices.glassVariant);
   const pairing=catalog.pairings.find(p=>p.id===choices.typography);
   const heading=catalog.fonts.find(f=>f.id===pairing?.fonts.heading);

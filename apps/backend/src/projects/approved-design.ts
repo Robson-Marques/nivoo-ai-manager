@@ -5,7 +5,7 @@ import { writeSessionContextFile } from '../common/session-context-file';
 import { parseVisualProfile } from './visual-profile';
 import { findGlassVariant } from './visual-style-catalog';
 import { findVisualPalette, resolveVisualPalette, STYLE_FOUNDATIONS, VISUAL_DENSITIES } from './visual-token-catalog';
-import { findVisualBackground } from './visual-background-catalog';
+import { findVisualBackground, resolveVisualBackground } from './visual-background-catalog';
 import { VISUAL_FONTS } from './visual-typography-catalog';
 import { LIQUI_UPSTREAM_COMMIT, LIQUID_GLASS_TEMPLATE_VERSION, liquidGlassTemplateContext } from './liquid-glass-template';
 import { visualFontAssetsContext } from './visual-font-assets';
@@ -22,10 +22,12 @@ export function approvedDesign(value:unknown, revision:number) {
   const font=(id:string,role:'heading'|'body'|'mono')=>VISUAL_FONTS.find(f=>f.id===id&&f.roles.includes(role));
   const heading=font(p.fonts.heading,'heading'),body=font(p.fonts.body,'body'),mono=font(p.fonts.mono,'mono');
   if(!palette||!background||!variant||!density||!foundation||!heading||!body||!mono||!Number.isSafeInteger(revision)||revision<0)return null;
+  const colors=resolveVisualPalette(palette,p.accentColor);
+  const backgrounds=resolveVisualBackground(background,colors.light.accent);
   return {
     schemaVersion:1,revision,profile:p,
     engine:{name:'liqui-design',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
-    colors:resolveVisualPalette(palette,p.accentColor),backgrounds:{light:background.light,dark:background.dark},density,foundation,
+    colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},density,foundation,
     fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},
   };
 }

@@ -10,7 +10,8 @@ describe('Módulo de design aprovado',()=>{
     expect(d.profile.glassVariantId).toBe('crystal-glass');
     expect(d.colors.light.accent).toBe('#8B5CF6');
     expect(d.colors.dark.accent).toBe('#C084FC');
-    expect(d.backgrounds.light.glow).toBe('#7C3AED');
+    expect(d.backgrounds.light.glow).not.toBe('#7C3AED');
+    expect(d.backgrounds.light.glow).toMatch(/^#[0-9A-F]{6}$/);
     expect(d.fonts.heading).toContain('IBM Plex Serif');
     expect(d.fonts.body).toContain('IBM Plex Sans');
     expect(d.density.controlMinHeight).toBe(40);

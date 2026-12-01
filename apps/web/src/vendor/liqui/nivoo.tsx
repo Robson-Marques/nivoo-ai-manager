@@ -25,11 +25,17 @@ export function NivooGlassRoot({variant,dark,accent,textColor,mutedColor,backdro
   if(accent){
     vars['--lq-accent']=accent;
     // Accent is also the selected glass colour. Controls keep the solid
-    // accent, while the material receives a translucent version of it.
-    const crystal=variant==='crystal-glass';
-    vars['--lq-tint']=rgba(accent,dark?(crystal?0.38:0.30):(crystal?0.26:0.18));
-    vars['--lq-tint-deep']=rgba(accent,dark?(crystal?0.22:0.16):(crystal?0.12:0.07));
-    vars['--lq-highlight']=rgba(accent,dark?(crystal?0.34:0.26):(crystal?0.30:0.22));
+    // accent, while each material receives its own translucent response.
+    const tone=variant==='crystal-glass'
+      ? {light:.26,dark:.38,deepLight:.12,deepDark:.22,highlightLight:.30,highlightDark:.34}
+      : variant==='frosted-glass'
+        ? {light:.34,dark:.46,deepLight:.18,deepDark:.28,highlightLight:.22,highlightDark:.28}
+        : variant==='dark-glass'
+          ? {light:.28,dark:.56,deepLight:.15,deepDark:.34,highlightLight:.20,highlightDark:.32}
+          : {light:.24,dark:.40,deepLight:.10,deepDark:.24,highlightLight:.36,highlightDark:.42};
+    vars['--lq-tint']=rgba(accent,dark?tone.dark:tone.light);
+    vars['--lq-tint-deep']=rgba(accent,dark?tone.deepDark:tone.deepLight);
+    vars['--lq-highlight']=rgba(accent,dark?tone.highlightDark:tone.highlightLight);
   }
   if(textColor)vars['--lq-text']=textColor;
   if(mutedColor)vars['--lq-text-dim']=mutedColor;

@@ -22,6 +22,7 @@ function rgbHsl(hex:string):Hsl{const [r0,g0,b0]=hexRgb(hex).map(v=>v/255),max=M
 function hslHex([h,s,l]:Hsl):string{const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];return '#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase();}
 function clamp(value:number,min:number,max:number):number{return Math.min(max,Math.max(min,value));}
 function familyColor(seed:string,lightness:number,saturation:number):string{const [h,s]=rgbHsl(seed);return hslHex([h,clamp(Math.max(s,saturation),.18,.9),clamp(lightness,.04,.98)]);}
+function sceneColor(seed:string,offset:number,saturation:number,lightness:number):string{const [h,s]=rgbHsl(seed);return hslHex([(h+offset+360)%360,clamp(Math.max(s,saturation),.14,.96),clamp(lightness,.035,.97)]);}
 export function resolveVisualPalette(palette:Palette,accentColor?:string):Palette{
   if(!accentColor||!/^#[0-9A-F]{6}$/i.test(accentColor))return palette;
   const [h,s]=rgbHsl(accentColor),seedLight=rgbHsl(accentColor)[2];
@@ -29,6 +30,21 @@ export function resolveVisualPalette(palette:Palette,accentColor?:string):Palett
   const light={...palette.light,background:familyColor(accentColor,.975,.30),surface:familyColor(accentColor,.995,.24),surfaceRaised:familyColor(accentColor,.965,.34),text:familyColor(accentColor,.12,.28),muted:familyColor(accentColor,.38,.25),border:familyColor(accentColor,.80,.46),controlBorder:familyColor(accentColor,.58,.62),accent:lightAccent,onAccent:rgbHsl(lightAccent)[2]>.58?'#160711':'#FFFFFF',focus:lightAccent};
   const dark={...palette.dark,background:familyColor(accentColor,.055,.38),surface:familyColor(accentColor,.105,.34),surfaceRaised:familyColor(accentColor,.16,.42),text:familyColor(accentColor,.96,.22),muted:familyColor(accentColor,.72,.28),border:familyColor(accentColor,.30,.48),controlBorder:familyColor(accentColor,.62,.68),accent:darkAccent,onAccent:rgbHsl(darkAccent)[2]>.62?'#160711':'#FFFFFF',focus:darkAccent};
   return {...palette,light,dark,description:palette.description+' · família cromática ajustável'};
+}
+export function resolveVisualBackground(background:Background,accentColor?:string):Background{
+  if(!accentColor||!/^#[0-9A-F]{6}$/i.test(accentColor))return background;
+  const profile=background.id==='neutral-mineral'?'neutral':background.id==='aurora-turquoise'?'aurora':background.id==='violet-luminous'?'luminous':background.id==='midnight-orbit'||background.id==='electric-azure'?'night':'accent';
+  const scene=profile==='neutral'
+    ? {light:[0,.20,.96,0,.52,.88,0,.92,.62],dark:[0,.28,.07,0,.58,.22,0,.96,.64]}
+    : profile==='aurora'
+      ? {light:[0,.28,.94,18,.72,.78,0,.96,.58],dark:[0,.50,.06,18,.72,.24,0,.96,.66]}
+      : profile==='luminous'
+        ? {light:[24,.34,.95,24,.75,.78,12,.96,.66],dark:[24,.50,.10,24,.68,.30,12,.96,.72]}
+        : profile==='night'
+          ? {light:[0,.35,.93,8,.78,.80,0,.96,.60],dark:[0,.62,.045,8,.82,.19,0,.98,.67]}
+          : {light:[0,.32,.95,12,.72,.80,0,.96,.62],dark:[0,.46,.07,12,.72,.22,0,.96,.66]};
+  const [lb,ls,ll,lc,ls2,ll2,lg,ls3,ll3]=scene.light,[db,ds,dl,dc,ds2,dl2,dg,ds3,dl3]=scene.dark;
+  return {...background,light:{base:sceneColor(accentColor,lb,ls,ll),secondary:sceneColor(accentColor,lc,ls2,ll2),glow:sceneColor(accentColor,lg,ls3,ll3)},dark:{base:sceneColor(accentColor,db,ds,dl),secondary:sceneColor(accentColor,dc,ds2,dl2),glow:sceneColor(accentColor,dg,ds3,dl3)},description:background.description+' A cena adapta-se à cor-base escolhida.'};
 }
 export function validQuestions(raw:unknown,projectId:string):raw is VisualQuestion[]{
   if(!Array.isArray(raw)||raw.length!==4)return false;
