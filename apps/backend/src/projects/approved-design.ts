@@ -30,8 +30,8 @@ export function approvedDesign(value:unknown, revision:number) {
   const backgrounds=resolveVisualBackground(background,colors.light.accent);
   return {
     schemaVersion:1,revision,profile:p,
-    engine:{name:'liqui-design',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
-    colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},density,foundation,
+    engine:{name:'static-css-dom',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
+    colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},material:{id:variant.id,tintOpacity:variant.tintOpacity,highlight:variant.highlight},density,foundation,
     fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},composition,reference,
   };
 }
@@ -43,6 +43,7 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
     "import * as React from 'react';",
     "import { NivooGlassRoot,NivooGlassSurface,NivooGlassBackdrop } from './engine/nivoo';",
     "import './fonts/fonts.css';",
+    "import './engine/glass.css';",
     "import './approved-design.css';",
     'export const approvedDesign = '+JSON.stringify(design,null,2)+' as const;',
     'type RootProps = Omit<React.HTMLAttributes<HTMLDivElement>,"children"> & { children:React.ReactNode; backdrop?:React.ReactNode };',
@@ -52,6 +53,7 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
     '  React.useEffect(()=>{if(theme!=="system"||typeof window==="undefined")return;const media=window.matchMedia("(prefers-color-scheme: dark)");const update=()=>setSystemDark(media.matches);update();media.addEventListener("change",update);return()=>media.removeEventListener("change",update);},[theme]);',
     '  const dark=theme==="dark"||(theme==="system"&&systemDark);',
     '  const colors=approvedDesign.colors[dark?"dark":"light"];',
+    '  const scene=approvedDesign.backgrounds[dark?"dark":"light"];',
     '  const vars:Record<string,string>={};',
     '  for(const [k,v] of Object.entries(colors))vars["--nv-color-"+k]=v;',
     '  for(const [k,v] of Object.entries(approvedDesign.density.spacing))vars["--nv-space-"+k]=v+"px";',
@@ -62,9 +64,12 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
     '  vars["--nv-touch-height"]=approvedDesign.density.touchMinHeight+"px";',
     '  vars["--nv-table-row-height"]=approvedDesign.density.tableRowMinHeight+"px";',
     '  vars["--nv-border-width"]=approvedDesign.foundation.borderWidth+"px";',
-    '  vars["--nv-liqui-solid"]=colors.surface;vars["--nv-liqui-text"]=colors.text;',
-    '  const background=approvedDesign.backgrounds[dark?"dark":"light"];',
-    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop dark={dark} background={background.base} accent={colors.accent} secondary={background.secondary}/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-glass-composition={approvedDesign.profile.glassCompositionId} data-nivoo-glass-reference={approvedDesign.profile.glassReferenceId} data-nivoo-glass-kit={approvedDesign.composition.componentKit} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
+    '  vars["--nv-scene-base"]=scene.base;',
+    '  vars["--nv-scene-secondary"]=scene.secondary;',
+    '  vars["--nv-scene-glow"]=scene.glow;',
+    '  vars["--nv-glass-tint-opacity"]=Math.round(approvedDesign.material.tintOpacity*100)+"%";',
+    '  vars["--nv-glass-highlight"]=approvedDesign.material.highlight;',
+    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop className="nv-approved-backdrop"/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-glass-composition={approvedDesign.profile.glassCompositionId} data-nivoo-glass-reference={approvedDesign.profile.glassReferenceId} data-nivoo-glass-kit={approvedDesign.composition.componentKit} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
     '}',
     'export { NivooGlassSurface as ApprovedDesignSurface };',
     '',
@@ -90,9 +95,9 @@ export function approvedDesignContext(value:unknown,revision:number,worktree?:st
   writeSessionContextFile(worktree,target+'approved-profile.json',JSON.stringify(design,null,2)+'\n');
   return [
     '## Design aprovado — módulo React pronto para integração',
-    'O pacote local de revisão '+revision+' em contexto/'+target+' contém approved-design.tsx, approved-design.css, approved-profile.json, engine/ e fonts/. Copie estes itens E o registry/ integral para uma pasta do frontend real; importe ApprovedDesignRoot no shell e ApprovedDesignSurface nas superfícies ópticas. Use os componentes oficiais do registry/ nos controles reais, com Tailwind v4 e dependências transitivas conforme registry.json; os imports internos já estão ligados ao engine. Não substitua os controles por versões próprias. Preserve fontes/licenças.',
+    'O pacote local de revisão '+revision+' em contexto/'+target+' contém approved-design.tsx, approved-design.css, approved-profile.json, engine/ e fonts/. Copie estes itens para uma pasta do frontend real; importe ApprovedDesignRoot no shell e ApprovedDesignSurface nas superfícies reais. Use elementos semânticos do produto nos controles e os tokens do perfil. O engine/ é apenas um adaptador CSS/DOM estático e não deve receber WebGL, Canvas, shaders, filtros de backdrop ou loops de animação.',
     'Use as variáveis --nv-color-<papel>, --nv-space-<xs|sm|md|lg|xl>, --nv-radius-<control|panel|overlay>, --nv-font-<heading|body|mono>, --nv-control-height, --nv-touch-height e --nv-table-row-height nos controles, conteúdo e estados reais. A raiz acompanha o tema aprovado. Não copie as telas de demonstração nem substitua o domínio, a navegação ou a API. Não aplique fora do escopo. Se a pilha não for React, não a troque sem aprovação.',
-    'Ao implementar interface compatível com este perfil, integre o módulo no fluxo real; a mera presença dos arquivos não é entrega. Na conferência já prevista, observe no DOM a raiz data-nivoo-profile-revision='+revision+' e superfícies reais .liqui-glass, fontes carregadas, navegação e operação. O atributo sozinho não prova fidelidade nem funcionalidade.',
+    'Ao implementar interface compatível com este perfil, integre o módulo no fluxo real; a mera presença dos arquivos não é entrega. Na conferência já prevista, observe no DOM a raiz data-nivoo-profile-revision='+revision+' e superfícies reais .nv-glass-surface, fontes carregadas, navegação e operação. O atributo sozinho não prova fidelidade nem funcionalidade.',
     ...fontInfo,
   ];
 }

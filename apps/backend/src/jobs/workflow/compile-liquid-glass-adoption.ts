@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { caminhoDoProjeto } from '../../common/path-guard';
-import { LIQUI_UPSTREAM_COMMIT } from '../../projects/liquid-glass-template';
+import { LIQUID_GLASS_SOURCE,LIQUI_UPSTREAM_COMMIT } from '../../projects/liquid-glass-template';
 import { LIQUI_FAMILIES,adoptionIntent,adoptionOf,type Adoption } from './adoption-contract';
 import { capabilityReference } from './capability-criteria';
 import type { AreaScope } from '../../specialties/media/scope';
@@ -10,7 +10,7 @@ type RawCriterion={key:string;kind:string;description?:string;config:Dict};
 const object=(v:unknown):Dict=>v&&typeof v==='object'&&!Array.isArray(v)?v as Dict:{};
 const validPath=(v:unknown):v is string=>typeof v==='string'&&caminhoDoProjeto(v)===v&&!/^(?:out|midia|node_modules)(?:\/|$)/.test(v);
 const fail=(message:string):never=>{throw new BadRequestException('Adoção Liquid Glass: '+message);};
-const SOURCE='https://github.com/leefanv/liqui-design';
+const SOURCE=LIQUID_GLASS_SOURCE;
 const DEFAULT_MANIFEST='docs/adocao-liquid-glass.json';
 const DEFAULT_PACKAGE='design-system/liquid-glass';
 const normalize=(v:unknown)=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();

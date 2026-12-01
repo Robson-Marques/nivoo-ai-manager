@@ -8,6 +8,8 @@ describe('Módulo de design aprovado',()=>{
   it('resolve escolhas reais e conserva os tokens da paleta sem inventar defaults',()=>{
     const d=approvedDesign(profile,7)!;
     expect(d.profile.glassVariantId).toBe('crystal-glass');
+    expect(d.material.id).toBe('crystal-glass');
+    expect(d.material.tintOpacity).toBeGreaterThan(0);
     expect(d.colors.light.accent).toBe('#8B5CF6');
     expect(d.colors.dark.accent).toBe('#C084FC');
     expect(d.backgrounds.light.glow).not.toBe('#7C3AED');
@@ -20,6 +22,8 @@ describe('Módulo de design aprovado',()=>{
     const source=approvedDesignSource(d);
     expect(source).toContain("from './engine/nivoo'");
     expect(source).toContain("import './fonts/fonts.css';");
+    expect(source).toContain("import './engine/glass.css';");
+    expect(source).toContain('--nv-scene-base');
     expect(source).toContain('variant={approvedDesign.profile.glassVariantId}');
     expect(source).toContain('data-nivoo-profile-revision={approvedDesign.revision}');
   });
@@ -40,7 +44,8 @@ describe('Módulo de design aprovado',()=>{
     try{
       expect(approvedDesignContext(profile,7,tmp).join('\n')).toContain('ApprovedDesignRoot');
       const root=path.join(tmp,'contexto/templates-nivoo/liquid-glass');
-      for(const name of ['approved-design.tsx','approved-design.css','approved-profile.json','engine/nivoo.tsx','engine/LICENSE','fonts/fonts.css','fonts/ibm-plex-serif-400.ttf','fonts/ibm-plex-sans.ttf','fonts/ibm-plex-serif-OFL.txt'])expect(fs.existsSync(path.join(root,name))).toBe(true);
+      for(const name of ['approved-design.tsx','approved-design.css','approved-profile.json','engine/nivoo.tsx','engine/glass.css','fonts/fonts.css','fonts/ibm-plex-serif-400.ttf','fonts/ibm-plex-sans.ttf','fonts/ibm-plex-serif-OFL.txt'])expect(fs.existsSync(path.join(root,name))).toBe(true);
+      expect(fs.existsSync(path.join(root,'engine/LICENSE'))).toBe(false);
       expect(JSON.parse(fs.readFileSync(path.join(root,'approved-profile.json'),'utf8')).revision).toBe(7);
       expect(fs.existsSync(path.join(root,'fonts/inter.ttf'))).toBe(false);
       expect(fs.readdirSync(tmp)).toEqual(['contexto']);

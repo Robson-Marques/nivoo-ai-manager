@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { caminhoDoProjeto } from '../../common/path-guard';
-import { LIQUI_UPSTREAM_COMMIT } from '../../projects/liquid-glass-template';
+import { LIQUID_GLASS_SOURCE,LIQUI_UPSTREAM_COMMIT } from '../../projects/liquid-glass-template';
 import { selectedVisualStyleId } from '../../projects/visual-profile';
 import { softwareInterfaceEnabled } from '../../specialties/scope';
 import type { AreaScope } from '../../specialties/media/scope';
@@ -22,7 +22,7 @@ export function adoptionOf(config:unknown):Adoption|null{
   const a=record(record(config)?.adoption);
   if(!a||!id(a.artifact)||!text(a.source)||!text(a.revision)||!['pilot','rollout','complete'].includes(String(a.mode))||!rel(a.manifest)||!ids(a.families)||!a.families.length||!ids(a.pending)||a.families.some(f=>(a.pending as string[]).includes(f)))return null;
   if(a.mode==='complete'?a.pending.length!==0:a.pending.length===0)return null;
-  if(a.artifact==='liquid-glass'&&(!rel(a.packagePath)||a.source!=='https://github.com/leefanv/liqui-design'||a.revision!==LIQUI_UPSTREAM_COMMIT))return null;
+  if(a.artifact==='liquid-glass'&&(!rel(a.packagePath)||a.source!==LIQUID_GLASS_SOURCE||a.revision!==LIQUI_UPSTREAM_COMMIT))return null;
   return a as unknown as Adoption;
 }
 /** FILE_EXISTS is only a transport for a native, semantic inventory check.

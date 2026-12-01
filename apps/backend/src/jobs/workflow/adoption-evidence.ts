@@ -1,31 +1,25 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { resolveInside,caminhoDoProjeto } from '../../common/path-guard';
-import { liquidGlassIntegratedFiles } from '../../projects/liquid-glass-components';
 import { liquidGlassTemplate } from '../../projects/liquid-glass-template';
 import type { Adoption } from './adoption-contract';
 import { approvedDesign,approvedDesignSource } from '../../projects/approved-design';
 
 type Row={id?:unknown;callsites?:unknown;notApplicable?:unknown;components?:unknown};
 const file=(root:string,p:string)=>{const f=resolveInside(root,p);if(!fs.statSync(f).isFile())throw Error('Não é arquivo: '+p);return fs.readFileSync(f,'utf8');};
-/** Nomes oficiais aceitos no campo "components" do inventário: a raiz do motor,
- * a raiz do design aprovado e os controles originais do registry presentes no
- * pacote. Conjunto fechado — a IA escolhe entre eles, não inventa nomes. */
-function officialComponentNames(original:Array<{name:string;content:string}>):string[]{
-  return ['engine/nivoo.tsx','approved-design.tsx',...original.filter(f=>/^registry\/ui\/.*\.tsx$/.test(f.name)).map(f=>f.name)];
+/** O inventário aponta para o adaptador de identidade que o callsite importa.
+ * O engine estático é uma dependência interna, não uma escolha da IA. */
+function officialComponentNames():string[]{
+  return ['approved-design.tsx'];
 }
 export function officialAdoptionComponents():string[]{
-  return officialComponentNames([
-    ...liquidGlassTemplate().files.filter(f=>f.name.startsWith('engine/')),
-    ...liquidGlassIntegratedFiles(),
-  ]);
+  return officialComponentNames();
 }
 /** Especificação canônica do inventário, gravada no worktree para a IA ler em
  * vez de supor o formato. Conjunto fechado de nomes e regras reais da conferência. */
 export function adoptionInventorySpec(a:Adoption):string{
   const ativas=a.families.filter(f=>!a.pending.includes(f));
   const pkg=a.packagePath??'design-system/liquid-glass';
-  const regIds=officialAdoptionComponents().filter(n=>n.startsWith('registry/ui/')).map(n=>n.replace(/^registry\/ui\//,'').replace(/\.tsx$/,''));
   return [
     '# Formato do inventário de adoção Liquid Glass',
     '',
@@ -39,7 +33,7 @@ export function adoptionInventorySpec(a:Adoption):string{
     '  "source": "'+a.source+'",',
     '  "revision": "'+a.revision+'",',
     '  "families": [',
-    '    { "id": "shell", "callsites": ["<arquivo-consumidor>"], "components": ["engine/nivoo.tsx"] }',
+    '    { "id": "shell", "callsites": ["<arquivo-consumidor>"], "components": ["approved-design.tsx"] }',
     '  ]',
     '}',
     '```',
@@ -48,13 +42,11 @@ export function adoptionInventorySpec(a:Adoption):string{
     '- Uma entrada por família contratada (campo `id`): '+ativas.join(', ')+'.',
     '- `callsites`: arquivos do CONSUMIDOR (fora de `'+pkg+'/`) que de fato importam o componente; caminhos relativos do projeto, nunca `out/`, `midia/` ou `node_modules/`.',
     '- `components`: apenas nomes do conjunto fechado abaixo. Cada componente precisa ser importado por um dos `callsites` da mesma família.',
-    '- `shell` e `controls` exigem `callsites` reais (não aceitam `notApplicable`). `controls` e `forms` exigem ao menos um `registry/ui/<id>.tsx`.',
+    '- `shell` e `controls` exigem `callsites` reais (não aceitam `notApplicable`). Controles e formulários usam elementos semânticos reais e o adaptador aprovado.',
     '- Família sem uso pertinente: `"callsites": []` e `"notApplicable": "<justificativa, mínimo 15 caracteres>"`.',
     '',
     '## Nomes oficiais aceitos em `components` (conjunto fechado)',
-    '- `engine/nivoo.tsx`',
     '- `approved-design.tsx`',
-    ...regIds.map(id=>'- `registry/ui/'+id+'.tsx`'),
     '',
     '## Evidência de adoção na aceitação integrada',
     'O critério de aceitação (COMMAND, ex.: `npm run test:acceptance`) precisa IMPRIMIR no **stdout**, depois que as asserções reais de cada família passarem, uma linha por família contratada, EXATAMENTE neste formato:',
@@ -74,12 +66,8 @@ export function verifyAdoptionInventory(root:string,a:Adoption,visual?:{profile:
   if(raw.artifact!==a.artifact||raw.source!==a.source||raw.revision!==a.revision||!Array.isArray(raw.families))throw Error('Inventário '+a.manifest+' não corresponde à identidade aprovada. Use exatamente artifact="'+a.artifact+'", source="'+a.source+'", revision="'+a.revision+'" e um array "families".');
   const rows=raw.families as Row[];
   if(rows.length!==a.families.length||new Set(rows.map(r=>r.id)).size!==rows.length||rows.some(r=>typeof r.id!=='string'||!a.families.includes(r.id)))throw Error('Inventário deve cobrir exatamente as famílias contratadas, uma entrada por família (campo "id"): '+a.families.join(', ')+'.');
-  const original=a.artifact==='liquid-glass'?[
-    ...liquidGlassTemplate().files.filter(f=>f.name.startsWith('engine/')),
-    ...liquidGlassIntegratedFiles()
-  ]:[];
-  const officialNames=officialComponentNames(original);
-  const registryIds=original.filter(f=>/^registry\/ui\/.*\.tsx$/.test(f.name)).map(f=>f.name.replace(/^registry\/ui\//,'').replace(/\.tsx$/,''));
+  const original=a.artifact==='liquid-glass'?liquidGlassTemplate().files.filter(f=>f.name.startsWith('engine/')):[];
+  const officialNames=officialComponentNames();
   for(const f of original){
     if(file(root,a.packagePath+'/'+f.name)!==f.content)throw Error('Fonte original divergiu: '+f.name+'. Preserve o pacote e adapte o consumidor.');
   }
@@ -102,8 +90,7 @@ export function verifyAdoptionInventory(root:string,a:Adoption,visual?:{profile:
     if(a.artifact==='liquid-glass'){
       const components=Array.isArray(row.components)?row.components:[];
       const invalid=components.filter(c=>typeof c!=='string'||!officialNames.includes(c));
-      if(!components.length||invalid.length)throw Error('Família '+row.id+': declare em "components" ao menos um componente oficial que um callsite importe'+(invalid.length?'; inválido(s): '+invalid.map(String).join(', '):'')+'. Nomes válidos: "engine/nivoo.tsx", "approved-design.tsx" ou "registry/ui/<id>.tsx" (ids: '+registryIds.join(', ')+'). Use só esses nomes; não invente.');
-      if(['controls','forms'].includes(String(row.id))&&!components.some(c=>typeof c==='string'&&c.startsWith('registry/ui/')))throw Error('Família '+row.id+': use controles originais do registry ("registry/ui/<id>.tsx"), não só a superfície de vidro.');
+      if(!components.length||invalid.length)throw Error('Família '+row.id+': declare em "components" ao menos "approved-design.tsx" e importe-o por um callsite real'+(invalid.length?'; inválido(s): '+invalid.map(String).join(', '):'')+'.');
       // Check actual import paths in consumer sources; not a substitute for
       // executing the flows or checking visual fidelity.
       for(const c of components as string[]){

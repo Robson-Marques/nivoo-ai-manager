@@ -1,131 +1,72 @@
-/* Layout and content styling for the Liquid Glass starter.
- * The GLASS itself (translucency, refraction, rim light) is drawn by
- * NivooGlassSurface from the optical engine — never reproduce it with CSS here.
- * This file only arranges content and styles native controls to read on glass,
- * using the theme variables the engine sets (--lq-text, --lq-text-dim, --lq-accent). */
+/* Static Liquid Glass tokens and DOM layers. No optical runtime, Canvas,
+ * WebGL, shader, backdrop filter or animation loop is used here. */
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
-body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--lq-text, #111);
-  -webkit-font-smoothing: antialiased;
-}
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #eef3fb; color: #152033; -webkit-font-smoothing: antialiased; }
 
-.lg-root {
-  min-height: 100vh;
-  position: relative;
-  isolation: isolate;
-  overflow-x: clip;
-  background: var(--lq-background, #eef3fb);
-}
-.lg-root::before,
-.lg-root::after {
-  content: "";
-  position: fixed;
-  z-index: -1;
-  pointer-events: none;
-  width: 42rem;
-  height: 42rem;
-  border-radius: 50%;
-  filter: blur(42px);
-  opacity: .55;
-}
-.lg-root::before {
-  top: -18rem;
-  left: -12rem;
-  background: radial-gradient(circle, color-mix(in srgb, var(--lq-accent, #1d4ed8) 34%, transparent), transparent 68%);
-}
-.lg-root::after {
-  right: -16rem;
-  bottom: -18rem;
-  background: radial-gradient(circle, color-mix(in srgb, #a855f7 28%, transparent), transparent 68%);
-}
+.lg-root { --lg-bg: #eef3fb; --lg-text: #152033; --lg-muted: #667085; --lg-accent: #2f80ed; --lg-success: #1e9d61; min-height: 100vh; position: relative; isolation: isolate; overflow-x: clip; background: var(--lg-bg); color: var(--lg-text); }
+.lg-root.is-dark { --lg-bg: #101722; --lg-text: #eff6ff; --lg-muted: #a7b3c5; --lg-accent: #73a8ff; --lg-success: #6ee7a8; }
+.lg-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--lg-accent) 22%, transparent), transparent 36%), radial-gradient(circle at 92% 100%, color-mix(in srgb, var(--lg-success) 16%, transparent), transparent 34%); }
 
-/* ---- content primitives on glass ---- */
-.lg-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-.lg-muted { color: var(--lq-text-dim, #556); }
-.lg-eyebrow { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lq-text-dim, #556); }
-
-.lg-field { display: flex; flex-direction: column; gap: 6px; }
-.lg-field > label { font-size: 13px; font-weight: 600; }
-.lg-input {
-  height: 42px; padding: 0 14px; font-size: 15px;
-  color: var(--lq-text, #111);
-  background: transparent;
-  border: 0; border-radius: inherit; outline: none; width: 100%;
-}
-.lg-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--lq-accent, #1d4ed8) 30%, transparent); }
-
-/* The engine owns the glass. Native controls only carry semantics and focus. */
-.lg-control { display: inline-flex; min-width: 0; vertical-align: middle; }
-.lg-control-inner { display: flex; align-items: center; min-width: 0; width: 100%; box-sizing: border-box; }
+.lg-surface, .lg-control { border: 1px solid color-mix(in srgb, var(--lg-text) 14%, transparent); background: linear-gradient(145deg, color-mix(in srgb, #fff 62%, transparent), color-mix(in srgb, var(--lg-accent) 11%, transparent)); box-shadow: 0 16px 36px rgba(19, 35, 58, .14), inset 0 1px 0 rgba(255,255,255,.55); }
+.is-dark .lg-surface, .is-dark .lg-control { background: linear-gradient(145deg, color-mix(in srgb, #fff 10%, transparent), color-mix(in srgb, var(--lg-accent) 16%, transparent)); border-color: color-mix(in srgb, #fff 24%, transparent); box-shadow: 0 18px 42px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.16); }
+.lg-surface { border-radius: 22px; }
+.lg-surface-small { border-radius: 18px; }
+.lg-surface-content { min-width: 0; }
+.lg-control { display: inline-flex; min-width: 0; vertical-align: middle; border-radius: 12px; }
+.lg-control-small { border-radius: 10px; }
+.lg-control-inner { display: flex; align-items: center; min-width: 0; width: 100%; }
 .lg-control-fit { width: auto; }
 .lg-input-shell { width: 100%; }
-.lg-brand-mark { width: 34px; height: 34px; border-radius: 10px; flex: none; }
-.lg-brand-mark .lg-control-inner { justify-content: center; padding: 0; }
-.lg-brand-mark i { display: grid; place-items: center; width: 100%; height: 100%; color: var(--lq-text, #111); font-weight: 800; font-style: normal; }
-.lg-btn {
-  height: 42px; padding: 0 18px; font-size: 15px; font-weight: 650; cursor: pointer;
-  color: var(--lq-text, #111);
-  background: transparent; border: 0; border-radius: inherit; width: 100%;
-}
-.lg-btn.secondary {
-  color: var(--lq-text, #111);
-  background: transparent;
-}
-.lg-btn:hover { filter: brightness(1.08) saturate(1.12); transform: translateY(-1px); }
-.lg-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--lq-accent, #1d4ed8) 45%, transparent); outline-offset: 2px; }
+
+.lg-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.lg-muted { color: var(--lg-muted); }
+.lg-eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--lg-muted); }
+.lg-field { display: flex; flex-direction: column; gap: 6px; }
+.lg-field > label { font-size: 13px; font-weight: 600; }
+.lg-input { height: 42px; width: 100%; padding: 0 14px; border: 0; border-radius: inherit; outline: none; background: transparent; color: var(--lg-text); font-size: 15px; }
+.lg-input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--lg-accent) 32%, transparent); }
+.lg-btn { height: 42px; width: 100%; padding: 0 18px; border: 0; border-radius: inherit; background: transparent; color: var(--lg-text); font-size: 15px; font-weight: 650; cursor: pointer; }
+.lg-btn:hover { background: color-mix(in srgb, var(--lg-accent) 12%, transparent); }
+.lg-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--lg-accent) 45%, transparent); outline-offset: 2px; }
 .lg-btn:active { transform: translateY(1px); }
 
-/* ---- login ---- */
 .lg-login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
 .lg-login-card { width: min(380px, 100%); }
-.lg-login-inner { padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.lg-login-inner { display: flex; flex-direction: column; gap: 16px; padding: 28px; }
 .lg-brand { display: flex; align-items: center; gap: 10px; }
 .lg-brand i { font-style: normal; }
+.lg-brand-mark { width: 34px; height: 34px; border-radius: 10px; flex: none; }
+.lg-brand-mark .lg-control-inner, .lg-avatar-shell .lg-control-inner { justify-content: center; padding: 0; }
+.lg-brand-mark i { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 800; }
 
-/* ---- app shell ---- */
 .lg-shell { min-height: 100vh; display: flex; flex-direction: column; gap: 14px; padding: 14px; }
 .lg-nav { position: sticky; top: 14px; z-index: 30; }
 .lg-nav-inner { display: flex; align-items: center; gap: 14px; padding: 12px 18px; }
-.lg-nav-inner .lg-spacer { flex: 1; }
+.lg-nav-inner .lg-spacer, .lg-page-head .lg-spacer { flex: 1; }
 .lg-avatar-shell { width: 34px; height: 34px; border-radius: 50%; flex: none; }
-.lg-avatar-shell .lg-control-inner { justify-content: center; padding: 0; }
-.lg-avatar { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: transparent; font-weight: 700; font-size: 13px; }
+.lg-avatar { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; font-size: 13px; font-weight: 700; }
 .lg-body { display: grid; grid-template-columns: 220px 1fr; gap: 14px; flex: 1; align-items: start; }
 .lg-side { position: sticky; top: 86px; z-index: 20; }
 .lg-side-inner { display: flex; flex-direction: column; gap: 4px; padding: 14px; }
-.lg-side-inner a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; color: var(--lq-text, #111); text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer; }
-.lg-nav-control { width: 100%; border-radius: 12px; }
+.lg-side-inner a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; color: var(--lg-text); text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+.lg-nav-control { width: 100%; }
 .lg-nav-control .lg-control-inner { padding: 0; }
-.lg-nav-control.active { filter: saturate(1.12); }
+.lg-nav-control.active { border-color: color-mix(in srgb, var(--lg-accent) 58%, transparent); background: color-mix(in srgb, var(--lg-accent) 22%, transparent); }
 .lg-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .lg-page-head { display: flex; align-items: center; gap: 12px; }
-.lg-page-head .lg-spacer { flex: 1; }
 
-/* metrics */
 .lg-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.lg-metric-inner { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.lg-metric-inner { display: flex; flex-direction: column; gap: 4px; padding: 16px; }
 .lg-metric-inner strong { font-size: 26px; }
-
-/* table */
-.lg-panel-inner { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.lg-panel-inner { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
 .lg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.lg-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--lq-text-dim, #556); padding: 8px 10px; }
-.lg-table td { padding: 10px; border-top: 1px solid color-mix(in srgb, var(--lq-text, #111) 12%, transparent); }
-.lg-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--lq-accent, #1d4ed8) 18%, transparent); }
-
-/* form */
+.lg-table th { padding: 8px 10px; color: var(--lg-muted); font-size: 12px; letter-spacing: .04em; text-align: left; text-transform: uppercase; }
+.lg-table td { padding: 10px; border-top: 1px solid color-mix(in srgb, var(--lg-text) 12%, transparent); }
+.lg-badge { padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--lg-accent) 18%, transparent); font-size: 12px; font-weight: 700; }
 .lg-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.lg-form-actions { display: flex; gap: 12px; justify-content: flex-end; }
+.lg-form-actions { display: flex; justify-content: flex-end; gap: 12px; }
 .lg-form-actions .lg-control-fit { width: auto; }
 
-@media (max-width: 760px) {
-  .lg-body { grid-template-columns: 1fr; }
-  .lg-metrics { grid-template-columns: repeat(2, 1fr); }
-  .lg-form-grid { grid-template-columns: 1fr; }
-  .lg-side { position: static; }
-  .lg-nav { top: 8px; }
-  .lg-shell { padding: 8px; }
-}
+@media (max-width: 760px) { .lg-body { grid-template-columns: 1fr; } .lg-metrics { grid-template-columns: repeat(2, 1fr); } .lg-form-grid { grid-template-columns: 1fr; } .lg-side { position: static; } .lg-nav { top: 8px; } .lg-shell { padding: 8px; } }

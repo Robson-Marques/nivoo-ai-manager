@@ -10,10 +10,11 @@ describe('Esqueleto Liquid Glass', () => {
     for (const n of ['README.md', 'package.json', 'index.html', 'src/App.tsx', 'src/screens/Login.tsx', 'src/screens/Workspace.tsx'])
       expect(names).toContain(n);
     const app = files.find((f) => f.name === 'src/App.tsx')!.content;
-    expect(app).toContain('design-system/liquid-glass/engine/nivoo');
-    expect(app).toContain('NivooGlassRoot');
-    expect(app).toContain('NivooGlassBackdrop');
-    expect(app).toContain('NivooGlassSurface');
+    expect(app).not.toContain('design-system/liquid-glass/engine/nivoo');
+    expect(app).toContain('Static DOM surface');
+    expect(app).toContain('export function Surface');
+    expect(app).toContain('export function GlassControl');
+    expect(app).toContain('export function GlassInput');
     expect(app).toContain('className="lg-nav"');
     // Login usa a MESMA superfície de vidro, não um card chapado.
     const login = files.find((f) => f.name === 'src/screens/Login.tsx')!.content;
@@ -22,9 +23,9 @@ describe('Esqueleto Liquid Glass', () => {
     // README fixa a regra de todas as telas, inclusive login.
     const readme = files.find((f) => f.name === 'README.md')!.content;
     expect(readme).toMatch(/login/i);
-    expect(readme).toContain('NivooGlassSurface');
-    expect(readme).toContain('navegação principal');
-    expect(readme).toContain('matriz de materiais');
+    expect(readme).toContain('Surface');
+    expect(readme).toContain('navegação persistente');
+    expect(readme).toContain('Ações comuns continuam em vidro');
   });
 
   it('materializa no worktree e instrui o uso, mas é inerte sem worktree', () => {

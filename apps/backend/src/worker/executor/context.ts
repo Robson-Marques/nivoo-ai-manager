@@ -139,7 +139,7 @@ export async function buildExecutionContext(prisma:PrismaService,workspace:Works
         '## Inventário de adoção Liquid Glass — formato fechado',
         'O formato EXATO do arquivo '+glassAdoption.manifest+' (conferido pela verificação "mapa-de-adocao"), com o schema e a lista fechada de nomes oficiais aceitos, está em contexto/adocao-liquid-glass/FORMATO.md. Leia esse arquivo e siga-o à risca.',
         'Esqueleto: { "artifact":"liquid-glass", "source":"'+glassAdoption.source+'", "revision":"'+glassAdoption.revision+'", "families":[ {"id":"<familia>","callsites":["<arquivo-consumidor>"],"components":["<componente-oficial>"]} ] }.',
-        '"components" aceita só nomes do conjunto fechado do arquivo (engine/nivoo.tsx, approved-design.tsx, registry/ui/<id>.tsx) e cada um precisa ser importado por um callsite real da família. Não invente campos nem nomes; declare só o que existe no código. O Nivoo confere os imports reais.',
+        '"components" aceita só o nome approved-design.tsx e ele precisa ser importado por um callsite real da família. O engine CSS/DOM é dependência interna do adaptador; não declare registry óptico nem invente campos ou nomes. O Nivoo confere os imports reais.',
       ]);
     }
     const adoptsGlass=criteria.some(c=>adoptionOf(c.config)?.artifact==='liquid-glass');

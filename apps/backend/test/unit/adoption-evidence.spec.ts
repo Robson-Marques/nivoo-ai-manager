@@ -2,12 +2,12 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { verifyAdoptionInventory,officialAdoptionComponents,adoptionInventorySpec,verifyAdoptionCoverage } from '../../src/jobs/workflow/adoption-evidence';
-import { liquidGlassTemplate,LIQUI_UPSTREAM_COMMIT } from '../../src/projects/liquid-glass-template';
+import { liquidGlassTemplate,LIQUID_GLASS_SOURCE,LIQUI_UPSTREAM_COMMIT } from '../../src/projects/liquid-glass-template';
 import { liquidGlassIntegratedFiles } from '../../src/projects/liquid-glass-components';
 import type { Adoption } from '../../src/jobs/workflow/adoption-contract';
 
 const PKG='design-system/liquid-glass';
-const SOURCE='https://github.com/leefanv/liqui-design';
+const SOURCE=LIQUID_GLASS_SOURCE;
 function write(root:string,rel:string,content:string){
   const full=path.join(root,rel);
   fs.mkdirSync(path.dirname(full),{recursive:true});
@@ -28,17 +28,15 @@ describe('Inventário de adoção Liquid Glass — escopo fechado',()=>{
 
   it('expõe um conjunto FECHADO de nomes oficiais',()=>{
     const names=officialAdoptionComponents();
-    expect(names).toContain('engine/nivoo.tsx');
     expect(names).toContain('approved-design.tsx');
-    expect(names).toContain('registry/ui/dialog.tsx');
-    expect(names.every(n=>n==='engine/nivoo.tsx'||n==='approved-design.tsx'||/^registry\/ui\/.*\.tsx$/.test(n))).toBe(true);
+    expect(names).toEqual(['approved-design.tsx']);
   });
 
   it('a especificação canônica traz o schema, a lista de nomes e o marcador de evidência da aceitação',()=>{
     const spec=adoptionInventorySpec(adoption(['shell','data']));
     expect(spec).toContain('docs/adocao-liquid-glass.json');
-    expect(spec).toContain('engine/nivoo.tsx');
-    expect(spec).toContain('registry/ui/button.tsx');
+    expect(spec).toContain('approved-design.tsx');
+    expect(spec).not.toContain('registry/ui/button.tsx');
     expect(spec).toContain('"id": "shell"');
     // Documenta o formato exato da evidência por família na aceitação integrada.
     expect(spec).toContain('NIVOO_ADOPTION_EVIDENCE');
@@ -55,9 +53,9 @@ describe('Inventário de adoção Liquid Glass — escopo fechado',()=>{
 
   it('aprova um inventário correto que segue o formato',()=>{
     const originalFiles=materializePackage(root);
-    write(root,'app/Shell.tsx','import { NivooGlassRoot } from "../design-system/liquid-glass/engine/nivoo";\nexport const App=()=>null;\n');
+    write(root,'app/Shell.tsx','import { ApprovedDesignRoot } from "../design-system/liquid-glass/approved-design";\nexport const App=()=>null;\n');
     manifest(root,[
-      {id:'shell',callsites:['app/Shell.tsx'],components:['engine/nivoo.tsx']},
+      {id:'shell',callsites:['app/Shell.tsx'],components:['approved-design.tsx']},
       {id:'data',callsites:[],notApplicable:'Sem grade de dados densos neste piloto inicial.'},
     ]);
     const r=verifyAdoptionInventory(root,adoption(['shell','data']));
@@ -66,16 +64,15 @@ describe('Inventário de adoção Liquid Glass — escopo fechado',()=>{
 
   it('reprova componente inválido com erro ACIONÁVEL (lista o que vale)',()=>{
     materializePackage(root);
-    write(root,'app/Shell.tsx','import { NivooGlassRoot } from "../design-system/liquid-glass/engine/nivoo";\n');
+    write(root,'app/Shell.tsx','import { ApprovedDesignRoot } from "../design-system/liquid-glass/approved-design";\n');
     manifest(root,[{id:'shell',callsites:['app/Shell.tsx'],components:['Shell.tsx']}]);
-    expect(()=>verifyAdoptionInventory(root,adoption(['shell']))).toThrow(/engine\/nivoo\.tsx/);
-    expect(()=>verifyAdoptionInventory(root,adoption(['shell']))).toThrow(/dialog/);
+    expect(()=>verifyAdoptionInventory(root,adoption(['shell']))).toThrow(/approved-design\.tsx/);
   });
 
   it('reprova componente oficial que nenhum callsite importa (anti-suposição)',()=>{
     materializePackage(root);
     write(root,'app/Shell.tsx','import { algo } from "./outro";\n');
-    manifest(root,[{id:'shell',callsites:['app/Shell.tsx'],components:['engine/nivoo.tsx']}]);
+    manifest(root,[{id:'shell',callsites:['app/Shell.tsx'],components:['approved-design.tsx']}]);
     expect(()=>verifyAdoptionInventory(root,adoption(['shell']))).toThrow(/não é importado/);
   });
 });
