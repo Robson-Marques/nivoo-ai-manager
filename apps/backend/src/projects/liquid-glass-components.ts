@@ -6,7 +6,7 @@ const IDS=["button","checkbox","field","accordion","alert-dialog","context-menu"
 const GUIDE=`# Componentes Liquid Glass — base oficial Liqui Design
 O catálogo visual molda a composição funcional, e a camada de componentes usa os primitives oficiais do pacote \`@liqui-design/glass\` com elementos semânticos do projeto. Não crie um renderer artesanal em paralelo ao kernel.
 
-Quando houver referência visual aprovada, approvedDesign.reference.layout e approvedDesign.reference.structure são o contrato de composição. Eles definem distribuição, quantidade de módulos, hierarquia e geometria. O produto troca apenas conteúdo e comportamento de domínio; não deve substituir a composição por um dashboard genérico nem reduzir a referência a uma borda colorida.
+O produto troca apenas conteúdo e comportamento de domínio; não deve substituir a composição por um dashboard genérico nem reduzir o Liquid Glass a uma borda colorida. A distribuição e a hierarquia vêm do shell funcional e dos tokens escolhidos no perfil aprovado.
 
 Famílias catalogadas: ${IDS.join(', ')}.
 Para cada família, use o componente correspondente do registro oficial Liqui quando ele existir (Button, Input, Select, Tabs, Tab Bar, Toolbar, Dialog etc.) e componha o elemento nativo dentro de ApprovedDesignSurface quando a família for específica do produto. Aplique os tokens do perfil e preserve estados reais, foco, teclado, toque e acessibilidade. Não achate botões comuns: use a superfície oficial do perfil; sólido só para destruição, estado crítico ou dado denso.

@@ -3,7 +3,6 @@ import { visualFontSupports,selectedTypographyContext,type FontRole } from './vi
 import { findVisualPalette,selectedTokenContext } from './visual-token-catalog';
 import { findVisualBackground } from './visual-background-catalog';
 import { findGlassComposition } from './visual-glass-composition-catalog';
-import { findLiquidGlassReference } from './visual-liquid-references';
 
 /** Stable contract for visual preferences. Style membership is validated on
  * new writes, as are font roles and palette IDs; layout follows later.
@@ -89,11 +88,11 @@ export function parseVisualProfileUpdate(body:unknown):{expectedRevision:number;
   const profile=parseVisualProfile(v.profile);
   // Delegated profiles remain readable for old projects, but no new write may
   // put the visual identity back under an AI decision.
-  if(profile?.mode==='delegated')throw Error('A identidade visual precisa ser escolhida por referências do catálogo; delegação à IA foi removida.');
+  if(profile?.mode==='delegated')throw Error('A identidade visual precisa ser escolhida pelas opções explícitas do painel; delegação à IA foi removida.');
   if(profile?.styleId&&!findVisualStyle(profile.styleId))throw Error('Estilo visual não encontrado no catálogo.');
   if(profile?.glassVariantId&&(profile.styleId!=='liquid-glass'||!findGlassVariant(profile.glassVariantId)))throw Error('Variação de vidro inválida para o estilo selecionado.');
   if(profile?.glassCompositionId&&(profile.styleId!=='liquid-glass'||!findGlassComposition(profile.glassCompositionId)))throw Error('Composição Liquid Glass inválida para o estilo selecionado.');
-  if(profile?.glassReferenceId&&(profile.styleId!=='liquid-glass'||!findLiquidGlassReference(profile.glassReferenceId)))throw Error('Referência Liquid Glass inválida para o estilo selecionado.');
+  if(profile?.glassReferenceId)throw Error('Referência visual não é mais suportada. Escolha material, composição, paleta e fundo diretamente no painel.');
   if(profile?.paletteId&&!findVisualPalette(profile.paletteId))throw Error('Paleta visual não encontrada no catálogo.');
   if(profile?.backgroundId&&!findVisualBackground(profile.backgroundId))throw Error('Fundo visual não encontrado no catálogo.');
   const roles:readonly FontRole[]=['heading','body','mono'];
@@ -118,21 +117,20 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
   const variant=p.styleId==='liquid-glass'&&p.glassVariantId?findGlassVariant(p.glassVariantId):undefined;
   return [
     '## Perfil visual do projeto — revisão '+revision,
-    p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha referências explícitas do catálogo.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
+    p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha as opções explícitas do painel.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
     ...([
-      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Composição Liquid Glass',p.glassCompositionId],['Referência Liquid Glass',p.glassReferenceId],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
+      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Composição Liquid Glass',p.glassCompositionId],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
       ['Fonte de títulos',p.fonts?.heading],['Fonte de texto',p.fonts?.body],['Fonte monoespaçada',p.fonts?.mono],
       ['Tema',p.theme],['Densidade',p.density],['Uso',p.usage],
     ].filter(([,v])=>v!==undefined).map(([k,v])=>'- '+k+': '+v)),
     ...(style?['- Direção do estilo '+style.name+': '+style.guidance]:p.styleId?['- Estilo não disponível no catálogo atual; preserve a identidade existente e solicite confirmação antes de substituí-lo.']:[]),
     ...(variant?['- Material '+variant.name+': '+variant.guidance+' Use a variante '+variant.id+' no adaptador CSS/DOM estático; preserve o tema e a paleta escolhidos.']:p.glassVariantId?['- Variação de vidro indisponível ou incompatível; não aplique sem confirmação.']:[]),
     ...(p.glassCompositionId&&findGlassComposition(p.glassCompositionId)?['- Composição Liquid Glass '+findGlassComposition(p.glassCompositionId)!.name+': '+findGlassComposition(p.glassCompositionId)!.guidance+' Kit de componentes catalogado: '+findGlassComposition(p.glassCompositionId)!.componentKit+'.']:p.glassCompositionId?['- Composição Liquid Glass indisponível; não aplique sem confirmação.']:[]),
-    ...(p.glassReferenceId&&findLiquidGlassReference(p.glassReferenceId)?['- Referência visual exata: '+findLiquidGlassReference(p.glassReferenceId)!.name+' ('+findLiquidGlassReference(p.glassReferenceId)!.kind+'), autor '+findLiquidGlassReference(p.glassReferenceId)!.author+'. Direção catalogada: '+findLiquidGlassReference(p.glassReferenceId)!.description+' Imagem local empacotada: '+findLiquidGlassReference(p.glassReferenceId)!.imageUrl+'. Contrato estrutural local: layout '+findLiquidGlassReference(p.glassReferenceId)!.layout+'; '+findLiquidGlassReference(p.glassReferenceId)!.structure+'. Preset visual local obrigatório: material '+findLiquidGlassReference(p.glassReferenceId)!.glassVariantId+', composição '+findLiquidGlassReference(p.glassReferenceId)!.glassCompositionId+', paleta '+findLiquidGlassReference(p.glassReferenceId)!.paletteId+', fundo '+findLiquidGlassReference(p.glassReferenceId)!.backgroundId+', tema '+findLiquidGlassReference(p.glassReferenceId)!.theme+', densidade '+findLiquidGlassReference(p.glassReferenceId)!.density+' e uso '+findLiquidGlassReference(p.glassReferenceId)!.usage+'. A origem editorial é apenas crédito, não uma dependência de execução: '+findLiquidGlassReference(p.glassReferenceId)!.sourceUrl+'. Em qualquer novo sistema, aplique primeiro esse contrato de composição e depois substitua apenas o conteúdo pelo domínio real; não transforme a referência em um dashboard genérico nem em um cartão chapado.']:p.glassReferenceId?['- Referência Liquid Glass indisponível; não aplique sem confirmação.']:[]),
-    'Contrato obrigatório de integração: preserve o shell funcional comum do produto — painel, cabeçalho, navegação e páginas reais como Visão geral, Clientes, Relatórios e Ajustes. Use layout e structure da referência para mapear material, hierarquia, espaçamento e tratamento dos componentes dentro desse shell. Nunca substitua o shell por uma imagem, mockup, colagem ou painel isolado; o domínio troca dados e comportamento, não a estrutura funcional.',
+    'Contrato obrigatório de integração: preserve o shell funcional comum do produto — painel, cabeçalho, navegação e páginas reais como Visão geral, Clientes, Relatórios e Ajustes. Use o material, a composição, a paleta, o fundo, a densidade e os tokens do perfil para mapear hierarquia, espaçamento e tratamento dos componentes dentro desse shell. Nunca substitua o shell por uma imagem, mockup, colagem ou painel isolado; o domínio troca dados e comportamento, não a estrutura funcional.',
     ...(p.styleId==='liquid-glass'?['- Identidade estrutural em todas as telas de interface no escopo, inclusive login/entrada: shell, navegação, painéis, tabelas, formulários, ações, menus, modais e estados seguem os mesmos tokens e material. Use componentes semânticos reais e tokens CSS/DOM locais em todas as superfícies; não invente uma composição paralela nem entregue um cartão chapado isolado. Esta escolha não autoriza motor óptico: WebGL, WebGPU, Canvas, shaders, filtros SVG, backdrop-filter e loops de animação são proibidos no Liquid Glass. Superfície opaca só em grade de dados densa e confirmação destrutiva, sem abandonar o tema — nunca uma tela inteira chapada.']:[]),
     ...selectedTypographyContext(p.fonts),
     ...selectedTokenContext(p.paletteId,p.theme,p.density,p.styleId),
     'Preferências são IDs, não comandos de instalação. Aplique somente a mudanças de interface; preserve contratos, acessibilidade e segurança. Não altere a identidade existente fora do escopo nem grave novas escolhas sem confirmação explícita.',
-    'Política de referência visual: não invente nem delegue à IA tipografia, hierarquia de texto, copy de interface, ícones, ilustrações, imagens, fundos ou componentes visuais. Use apenas o template, o motor, os componentes, tokens, fontes e textos determinísticos disponibilizados pelo catálogo/contexto. Se um elemento ainda não tiver referência catalogada, não o crie por inferência: registre-o como lacuna para inclusão no catálogo antes da produção.',
+    'Política visual: não delegue à IA tipografia, hierarquia de texto, copy de interface, ícones, ilustrações, imagens, fundos ou componentes visuais. Use apenas o template, o motor, os componentes, tokens, fontes e textos determinísticos disponibilizados pelo catálogo/contexto. Se um elemento ainda não tiver contrato no sistema, registre-o como lacuna antes da produção.',
   ];
 }

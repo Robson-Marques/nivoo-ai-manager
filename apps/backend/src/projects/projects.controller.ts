@@ -9,7 +9,6 @@ import { importGoogleFont, importedGoogleFontFile, previewGoogleFontFile, remove
 import { visualTokenCatalog } from './visual-token-catalog';
 import { visualBackgroundCatalog } from './visual-background-catalog';
 import { visualGlassCompositionCatalog } from './visual-glass-composition-catalog';
-import { visualLiquidGlassReferences } from './visual-liquid-references';
 import { liquidGlassTemplate } from './liquid-glass-template';
 import { liquidGlassComponents } from './liquid-glass-components';
 import { PreviaService } from '../previa/previa.service';
@@ -108,11 +107,6 @@ export class ProjectsController {
   @Get('visual-glass-compositions')
   visualGlassCompositions() {
     return visualGlassCompositionCatalog();
-  }
-
-  @Get('visual-liquid-references')
-  visualLiquidReferences() {
-    return visualLiquidGlassReferences();
   }
 
   /** Local CSS bundle, delivered as JSON text, never executed by the API. */

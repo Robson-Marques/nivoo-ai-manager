@@ -5,7 +5,6 @@ import { writeSessionContextFile } from '../common/session-context-file';
 import { parseVisualProfile } from './visual-profile';
 import { findGlassVariant } from './visual-style-catalog';
 import { findGlassComposition } from './visual-glass-composition-catalog';
-import { findLiquidGlassReference } from './visual-liquid-references';
 import { findVisualPalette, resolveVisualPalette, STYLE_FOUNDATIONS, VISUAL_DENSITIES } from './visual-token-catalog';
 import { findVisualBackground, resolveVisualBackground } from './visual-background-catalog';
 import { findVisualFont } from './visual-typography-catalog';
@@ -20,19 +19,19 @@ export function approvedDesign(value:unknown, revision:number) {
   if(!p || p.styleId!=='liquid-glass'||!p.glassVariantId||!p.paletteId||!p.backgroundId||!p.theme||!p.density||!p.fonts?.heading||!p.fonts.body||!p.fonts.mono)return null;
   // Profiles created before the composition catalog remain valid; new guided
   // selections always carry an explicit composition ID.
-  const palette=findVisualPalette(p.paletteId), background=findVisualBackground(p.backgroundId), variant=findGlassVariant(p.glassVariantId), composition=findGlassComposition(p.glassCompositionId??'frosted-white'), reference=findLiquidGlassReference(p.glassReferenceId??'tab-icon-bar-design');
+  const palette=findVisualPalette(p.paletteId), background=findVisualBackground(p.backgroundId), variant=findGlassVariant(p.glassVariantId), composition=findGlassComposition(p.glassCompositionId??'frosted-white');
   const density=VISUAL_DENSITIES.find(d=>d.id===p.density);
   const foundation=STYLE_FOUNDATIONS.find(f=>f.styleId===p.styleId);
   const font=(id:string,role:'heading'|'body'|'mono')=>{const f=findVisualFont(id);return f&&f.roles.includes(role)?f:undefined;};
   const heading=font(p.fonts.heading,'heading'),body=font(p.fonts.body,'body'),mono=font(p.fonts.mono,'mono');
-  if(!palette||!background||!variant||!composition||!reference||!density||!foundation||!heading||!body||!mono||!Number.isSafeInteger(revision)||revision<0)return null;
+  if(!palette||!background||!variant||!composition||!density||!foundation||!heading||!body||!mono||!Number.isSafeInteger(revision)||revision<0)return null;
   const colors=resolveVisualPalette(palette,p.accentColor);
   const backgrounds=resolveVisualBackground(background,colors.light.accent);
   return {
     schemaVersion:1,revision,profile:p,
     engine:{name:'static-css-dom',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
     colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},material:{id:variant.id,tintOpacity:variant.tintOpacity,highlight:variant.highlight},density,foundation,
-    fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},composition,reference,
+    fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},composition,
   };
 }
 
@@ -69,7 +68,7 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
     '  vars["--nv-scene-glow"]=scene.glow;',
     '  vars["--nv-glass-tint-opacity"]=Math.round(approvedDesign.material.tintOpacity*100)+"%";',
     '  vars["--nv-glass-highlight"]=approvedDesign.material.highlight;',
-    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop className="nv-approved-backdrop"/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-glass-composition={approvedDesign.profile.glassCompositionId} data-nivoo-glass-reference={approvedDesign.profile.glassReferenceId} data-nivoo-glass-reference-layout={approvedDesign.reference.layout} data-nivoo-glass-reference-structure={approvedDesign.reference.structure} data-nivoo-glass-kit={approvedDesign.composition.componentKit} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,"--nv-reference-layout":approvedDesign.reference.layout,"--nv-reference-structure":approvedDesign.reference.structure,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
+    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop className="nv-approved-backdrop"/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-glass-composition={approvedDesign.profile.glassCompositionId} data-nivoo-glass-kit={approvedDesign.composition.componentKit} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
     '}',
     'export { NivooGlassSurface as ApprovedDesignSurface };',
     '',
@@ -96,8 +95,8 @@ export function approvedDesignContext(value:unknown,revision:number,worktree?:st
   return [
     '## Design aprovado — módulo React pronto para integração',
     'O pacote local de revisão '+revision+' em contexto/'+target+' contém approved-design.tsx, approved-design.css, approved-profile.json, engine/ e fonts/. Copie estes itens para uma pasta do frontend real; importe ApprovedDesignRoot no shell e ApprovedDesignSurface nas superfícies reais. Use elementos semânticos do produto nos controles e os tokens do perfil. O engine/ é apenas um adaptador CSS/DOM estático e não deve receber WebGL, Canvas, shaders, filtros de backdrop ou loops de animação.',
-    'Use as variáveis --nv-color-<papel>, --nv-space-<xs|sm|md|lg|xl>, --nv-radius-<control|panel|overlay>, --nv-font-<heading|body|mono>, --nv-control-height, --nv-touch-height e --nv-table-row-height nos controles, conteúdo e estados reais. A referência aprovada também entrega approvedDesign.reference.layout e approvedDesign.reference.structure: eles são o contrato de distribuição visual para o shell, módulos e componentes do novo sistema. Substitua dados e textos pelo domínio real sem trocar a geometria, a hierarquia ou o material por um dashboard genérico. A raiz acompanha o tema aprovado. Não copie as telas de demonstração nem substitua o domínio, a navegação ou a API. Não aplique fora do escopo. Se a pilha não for React, não a troque sem aprovação.',
-    'Integração visual obrigatória: o software final mantém um único shell funcional compartilhado por todas as referências, com cabeçalho, navegação e páginas reais. A referência modifica o tratamento visual das superfícies e componentes desse shell; ela não gera uma imagem independente, um mockup substituto ou um painel separado da aplicação.',
+    'Use as variáveis --nv-color-<papel>, --nv-space-<xs|sm|md|lg|xl>, --nv-radius-<control|panel|overlay>, --nv-font-<heading|body|mono>, --nv-control-height, --nv-touch-height e --nv-table-row-height nos controles, conteúdo e estados reais. Substitua dados e textos pelo domínio real sem trocar a geometria, a hierarquia ou o material por um dashboard genérico. A raiz acompanha o tema aprovado. Não copie telas de demonstração nem substitua o domínio, a navegação ou a API. Não aplique fora do escopo. Se a pilha não for React, não a troque sem aprovação.',
+    'Integração visual obrigatória: o software final mantém um único shell funcional compartilhado, com cabeçalho, navegação e páginas reais. A forma do shell vem dos componentes e tokens escolhidos neste painel; não gere imagem independente, mockup substituto ou painel separado da aplicação.',
     'Ao implementar interface compatível com este perfil, integre o módulo no fluxo real; a mera presença dos arquivos não é entrega. Na conferência já prevista, observe no DOM a raiz data-nivoo-profile-revision='+revision+' e superfícies reais .nv-glass-surface, fontes carregadas, navegação e operação. O atributo sozinho não prova fidelidade nem funcionalidade.',
     ...fontInfo,
   ];
