@@ -786,14 +786,16 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
               ))}
             </div>
           )}
+          <div className="entrada-lens-shell">
           <Glass
             className="entrada-lens"
             radius={27}
             behind="#0d0d12"
             brightnessInFilter
             refract={<div aria-hidden className="entrada-lens-medium" />}
+            style={{ position: 'absolute', inset: 0 }}
             optics={{ mapSize: 256, clipToShape: true, softEdge: true, depth: 1, curvature: .5, dispersion: .6, strength: .17, bend: .7, bendWidth: .12, frost: 3, brightness: .22, specular: 1.3, sheenAngle: 50, glow: .32, glowSpread: 1, glowFalloff: 1, sheen: 1.3, sheenWidth: 3 }}
-          >
+          />
           <div className="entrada-lens-content">
           <button type="button" className="clipe" title="Anexar imagem ou arquivo (também dá para colar ou arrastar)" aria-label="Anexar imagem ou arquivo" disabled={pensando || anexos.length >= 10} onClick={() => seletor.current?.click()}>
             <span aria-hidden="true">+</span>
@@ -824,7 +826,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             {midiaSubindo ? 'Anexando…' : ocupado ? 'Enviando…' : 'Enviar'}
           </button>
           </div>
-          </Glass>
+          </div>
         </form>
         </>
         )}
