@@ -786,17 +786,19 @@ button:focus-visible, a:focus-visible {
 .entrada {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(42px, auto) auto;
   align-items: end;
   gap: 8px;
-  width: min(760px, calc(100% - 24px));
-  max-width: 760px;
+  width: min(780px, calc(100% - 32px));
+  max-width: 780px;
+  min-height: 84px;
   margin: 0 auto 14px;
-  padding: 10px 12px;
+  padding: 12px 14px 10px;
   border: 1px solid rgba(255,255,255,.2);
-  border-radius: 25px;
-  background: linear-gradient(135deg, rgba(20,20,26,.82), rgba(37,25,43,.72));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 0 0 1px rgba(255,72,205,.12), 0 18px 42px rgba(0,0,0,.32), 0 0 24px rgba(255,62,203,.2);
+  border-radius: 27px;
+  background: linear-gradient(145deg, rgba(17,17,22,.88), rgba(29,21,36,.78));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -12px 30px rgba(0,0,0,.16), 0 0 0 1px rgba(255,72,205,.14), 0 20px 48px rgba(0,0,0,.36), 0 0 32px rgba(255,62,203,.24);
   backdrop-filter: blur(26px) saturate(155%);
   -webkit-backdrop-filter: blur(26px) saturate(155%);
 }
@@ -816,10 +818,11 @@ button:focus-visible, a:focus-visible {
 }
 .entrada .error, .entrada .anexos-pendentes { grid-column: 1 / -1; }
 .entrada textarea {
-  grid-column: 2;
-  min-height: 44px;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-height: 42px;
   max-height: 24dvh;
-  padding: 8px 2px;
+  padding: 4px 8px 2px;
   border: 0;
   border-radius: 12px;
   background: transparent;
@@ -830,9 +833,9 @@ button:focus-visible, a:focus-visible {
 .entrada textarea::placeholder { color: rgba(255,255,255,.48); }
 .entrada .clipe, .entrada .microfone {
   align-self: end;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
   padding: 0;
   border-radius: 50%;
   display: grid;
@@ -841,14 +844,28 @@ button:focus-visible, a:focus-visible {
   border: 1px solid rgba(255,255,255,.18);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.22);
 }
-.entrada .clipe { grid-column: 1; }
-.entrada .microfone { grid-column: 3; }
+.entrada .clipe { grid-column: 1; grid-row: 2; }
+.entrada-agente {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  padding: 5px 11px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.64);
+  font-size: .72rem;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+}
+.entrada .microfone { grid-column: 4; grid-row: 2; }
 .entrada > button:last-child {
-  grid-column: 4;
+  grid-column: 5;
+  grid-row: 2;
   align-self: end;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
   padding: 0;
   border-radius: 50%;
   font-size: 0;
@@ -859,7 +876,7 @@ button:focus-visible, a:focus-visible {
 .entrada > button:last-child::after { content: '↑'; font-size: 18px; line-height: 1; }
 .entrada .clipe:hover, .entrada .microfone:hover, .entrada > button:last-child:hover { transform: translateY(-1px); }
 @media (max-width: 600px) {
-  .entrada { width: calc(100% - 16px); margin-bottom: max(7px, env(safe-area-inset-bottom)); padding: 8px 10px; gap: 6px; }
+  .entrada { width: calc(100% - 18px); min-height: 82px; margin-bottom: max(7px, env(safe-area-inset-bottom)); padding: 11px 12px 9px; gap: 6px; }
   .entrada textarea { min-height: 40px; font-size: 16px; }
 }
 @media (max-width: 900px) {
