@@ -7,6 +7,16 @@ import './VisualFonts.css';
 import { LOCAL_FONTS,loadImportedVisualFont,loadVisualFont,type FontStates } from './visual-fonts';
 
 type Props={questions:VisualQuestion[];onConfirm:(profile:VisualProfile)=>Promise<void>};
+const VISUAL_CHOICES_SESSION_KEY='nivoo.visual-selector.choices.v2';
+function readSessionChoices():Choices{
+  if(typeof window==='undefined')return {...emptyChoices};
+  try{
+    const raw=window.sessionStorage.getItem(VISUAL_CHOICES_SESSION_KEY);
+    if(!raw)return {...emptyChoices};
+    const parsed=JSON.parse(raw) as Partial<Choices>;
+    return {...emptyChoices,...parsed};
+  }catch{return {...emptyChoices};}
+}
 
 function fontPreview(font:Font|undefined,states:FontStates):{stack:string;label:string}{
   if(!font)return {stack:'system-ui, sans-serif',label:'Fonte do sistema'};
@@ -144,7 +154,7 @@ export function VisualSelector({questions,onConfirm}:Props){
   const [googleFonts,setGoogleFonts]=useState<{id:string;name:string;license:string;source:string;installed:boolean}[]>([]);
   const [googleLoading,setGoogleLoading]=useState(false);
   const [googleImporting,setGoogleImporting]=useState('');
-  const [choices,setChoices]=useState<Choices>({...emptyChoices});
+  const [choices,setChoices]=useState<Choices>(readSessionChoices);
   const [dark,setDark]=useState(false);
   const [device,setDevice]=useState<'desktop'|'mobile'>(()=>typeof window!=='undefined'&&window.matchMedia('(max-width:600px)').matches?'mobile':'desktop');
   const [screen,setScreen]=useState<PreviewScreen>('dashboard');
@@ -153,6 +163,7 @@ export function VisualSelector({questions,onConfirm}:Props){
   const [retry,setRetry]=useState(0);
   const [saving,setSaving]=useState(false);
   const sending=useRef(false);
+  useEffect(()=>{try{window.sessionStorage.setItem(VISUAL_CHOICES_SESSION_KEY,JSON.stringify(choices));}catch{}},[choices]);
   useEffect(()=>{
     let live=true;
     setLoading(true);setErro('');
