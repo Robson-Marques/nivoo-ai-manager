@@ -17,11 +17,15 @@ async function bootstrap() {
   if (fs.existsSync(webDist)) {
     const express = app.getHttpAdapter().getInstance();
     const serveStatic = require('express').static;
-    express.use(serveStatic(webDist,{setHeaders:(res:any,file:string)=>{
-      if(path.extname(file)==='.html')res.setHeader('Cache-Control','no-cache, must-revalidate');
+    // O painel é atualizado junto com a API. Não deixe um HTML/JS antigo
+    // esconder uma correção recém-publicada no navegador ou em proxy reverso.
+    express.use(serveStatic(webDist,{setHeaders:(res:any)=>{
+      res.setHeader('Cache-Control','no-store, max-age=0, must-revalidate');
+      res.setHeader('Pragma','no-cache');
     }}));
     express.get(/^\/(?!api\/).*/, (_req: any, res: any) => {
-      res.setHeader('Cache-Control','no-cache, must-revalidate');
+      res.setHeader('Cache-Control','no-store, max-age=0, must-revalidate');
+      res.setHeader('Pragma','no-cache');
       res.sendFile(path.join(webDist, 'index.html'));
     });
   } else {
