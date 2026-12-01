@@ -908,7 +908,9 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respo
   return (
     <div className={m.kind === 'entrega' ? 'msg ia entrega' : 'msg ia'}>
       {m.kind === 'entrega' && <div className="selo-entrega">Entrega do trabalho</div>}
-      {!(m.kind === 'plano' && m.jobId) && !(m.kind === 'entrega' && m.jobId) && <TextoDaIa texto={m.content} />}
+      {m.kind==='perfil-visual'
+        ? <p className="texto texto-catalogo-visual">Escolha as referências do catálogo e confira a composição na prévia antes de continuar.</p>
+        : !(m.kind === 'plano' && m.jobId) && !(m.kind === 'entrega' && m.jobId) && <TextoDaIa texto={m.content} />}
       {m.kind==='perfil-visual' ? (
         onVisualConfirm&&validQuestions(m.perguntas,projetoId) ? <VisualSelector questions={m.perguntas} onConfirm={onVisualConfirm}/> : <span className="muted small">Seleção visual encerrada ou indisponível nesta mensagem. Solicite uma nova reformulação por template.</span>
       ) : m.kind !== 'entrega' && Array.isArray(m.perguntas) && m.perguntas.length > 0 && (
