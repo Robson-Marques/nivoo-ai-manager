@@ -73,7 +73,7 @@ function Preview({style,palette,dark,mobile,density,heading,body,mono,catalog,va
   if(glass){
     // Only the original optical engine draws the lens. This background supplies
     // visible edges to refract and is not an imitation of an optical surface.
-    const backdrop=<NivooGlassBackdrop dark={dark}/>;
+    const backdrop=<NivooGlassBackdrop dark={dark} background={colors.background} accent={colors.accent}/>;
     return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</NivooGlassRoot>;
   }
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
