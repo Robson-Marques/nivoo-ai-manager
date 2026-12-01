@@ -54,7 +54,7 @@ export function TelaDeEntrada() {
             {erro && <div className="error">{erro}</div>}
             <button disabled={ocupado || !usuario.trim() || !senha}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
             <p className="muted small">
-              Esqueceu? No servidor, como root, veja <code>NIVOO_LOGIN_USUARIO</code> e <code>NIVOO_LOGIN_SENHA</code> em <code>/etc/nivoo/nivoo.env</code>.
+              Não lembra seus dados de acesso? Fale com o administrador do sistema.
             </p>
           </>
         ) : (
