@@ -1,9 +1,8 @@
 /** References selected from the Liquid Glass Design Prompt Library. */
-export type LiquidReferenceKind='mobile-ui'|'navigation'|'button'|'toggle'|'analytics'|'image-overlay'|'controls'|'optical-study';
+export type LiquidReferenceKind='mobile-ui'|'navigation'|'button'|'toggle'|'analytics'|'image-overlay'|'controls';
 export interface LiquidGlassReference{id:string;name:string;author:string;kind:LiquidReferenceKind;sourceUrl:string;imageUrl:string;description:string}
 const source=(slug:string)=>'https://liquidglassdesign.com/gallery/'+slug;
 export const LIQUID_GLASS_REFERENCES:readonly LiquidGlassReference[]=[
- {id:'liquid-glass-interaction-webgl2',name:'Liquid Glass Interaction — Real-Time WebGL2 Optical Study',author:'uixNinja',kind:'optical-study',sourceUrl:'https://liquidglassdesign.com/gallery/liquid-glass-interaction-real-time-webgl2-optical-study',imageUrl:'/visual-references/liquid-glass-interaction-webgl2.png',description:'Interface escura com vidro fosco, bordas luminosas, highlights em gradiente e profundidade interativa.'},
  {id:'pink-menu',name:'pink-menu',author:'Amr Abdelaziz',kind:'mobile-ui',sourceUrl:source('pink-menu'),imageUrl:'/visual-references/pink-menu.jpg',description:'Mobile UI com painéis foscos, brilho suave e gradiente rosa/roxo vibrante.'},
  {id:'get-button',name:'get-button',author:'Enrico',kind:'button',sourceUrl:source('get-button'),imageUrl:'/visual-references/get-button.jpg',description:'Botão glossy minimalista com bordas suaves e iluminação controlada.'},
  {id:'ios-liquid-glass-effect',name:'IOS Liquid glass effect',author:'Roohi Koohi ✦',kind:'mobile-ui',sourceUrl:source('ios-liquid-glass-effect'),imageUrl:'/visual-references/ios-liquid-glass-effect.png',description:'Interface mobile com vidro fosco, highlights glossy e contraste amarelo/preto.'},

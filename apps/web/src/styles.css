@@ -605,7 +605,7 @@ button.ativo { border-color: var(--accent); color: var(--accent); }
 .previa-remota-erro { padding:8px; }
 .previa-pagina { display:flex; flex-direction:column; height:100dvh; min-height:0; }
 
-/* ---------- AI Manager / Liquid Glass optical study ----------
+/* ---------- AI Manager / Liquid Glass static theme ----------
    The manager shell follows the selected reference: deep chromatic night,
    stacked translucent planes, soft luminous rims and restrained highlights.
    It is a shell treatment only; content, controls and navigation remain

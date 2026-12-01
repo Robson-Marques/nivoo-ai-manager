@@ -99,7 +99,6 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(reference?.kind==='navigation')optics={...optics,frost:.38,blur:6,bezel:28,specular:.96};
   if(reference?.kind==='analytics')optics={...optics,frost:.54,blur:8,bezel:20,specular:.76};
   if(reference?.kind==='image-overlay')optics={...optics,refraction:178,bezel:32,dispersion:.5,finish:'prism'};
-  if(reference?.id==='liquid-glass-interaction-webgl2')optics={...optics,frost:.42,blur:6,refraction:156,bezel:24,specular:1,dispersion:.22,finish:'prism'};
   if(reference?.id==='pink-menu')optics={...optics,frost:.36,blur:7,refraction:132,bezel:24,specular:.9,dispersion:.16,finish:'prism'};
   if(reference?.id==='ai-powered-finance-mobile-app')optics={...optics,frost:.62,blur:10,refraction:108,bezel:20,specular:.72,finish:'classic'};
   if(reference?.id==='energy-analytics-app')optics={...optics,frost:.48,blur:7,refraction:124,bezel:22,specular:.84,finish:'classic'};
@@ -229,7 +228,7 @@ export function VisualSelector({questions,onConfirm}:Props){
       </div>
       {style?<Preview fontStates={fontStates} style={style} variant={variant} composition={composition} reference={reference} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>:<div className="nv-vs-empty-preview"><strong>Selecione um estilo visual para iniciar a prévia.</strong><small>Escolha Liquid Glass para abrir as referências catalogadas.</small></div>}
       {selectedFont&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
-      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style?.id==='liquid-glass'?' Composição Finance Glass leve, sem motor óptico ou WebGL.':''}</small>
+      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style?.id==='liquid-glass'?' Acabamento Liquid Glass estático, leve e baseado em CSS/DOM.':''}</small>
     </div>
     </div>
     {erro&&<p role="alert" className="nv-vs-error">{erro}</p>}
