@@ -127,10 +127,10 @@ export function VisualSelector({questions,onConfirm}:Props){
   const previewDark=choices.theme==='dark'||(choices.theme!=='light'&&dark);
   const previewMobile=choices.usage==='mobile'||(choices.usage!=='desktop'&&device==='mobile');
   return <section className="nv-visual-selector" aria-label="Identidade visual do software">
-    <div className="nv-vs-header"><h3>Identidade visual por template</h3><p>Escolha somente referências do catálogo e compare a composição na prévia antes de produzir o software. Nenhuma fonte, texto, copy, ícone, imagem, fundo ou componente visual é escolhido ou gerado por IA nesta etapa.</p></div>
+    <div className="nv-vs-header"><h3>Identidade visual por template</h3><p>Escolha somente referências do catálogo e compare a composição na prévia antes de produzir o software. Fontes, textos de demonstração, ícones, imagens, fundos e componentes seguem referências catalogadas.</p></div>
     <fieldset className="nv-vs-config" disabled={saving} aria-label="Preferências visuais">
       {questions.map(q=><div key={q.id} className="nv-vs-question">
-        <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia de referência (catálogo)',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}>{q.id==='typography'&&<small>Fontes, papéis e combinação tipográfica vêm do catálogo local/licenciado. A IA não escolhe, cria ou substitui a tipografia.</small>}</ChoiceField>
+        <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia catalogada',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}>{q.id==='typography'&&<small>Famílias, papéis e combinação tipográfica são referências locais/licenciadas do catálogo.</small>}</ChoiceField>
         {q.id==='style'&&choices.style==='liquid-glass'&&<ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/>}
       </div>)}
       <ChoiceField label="Paleta de cores (fundo, superfície e destaque)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
@@ -144,7 +144,7 @@ export function VisualSelector({questions,onConfirm}:Props){
       </div>
       <Preview fontStates={fontStates} style={style} variant={variant} palette={palette} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>
       {pairing&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
-      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo; nada é gerado por IA nesta etapa.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
+      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
     </div>
     {erro&&<p role="alert" className="nv-vs-error">{erro}</p>}
     <button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>

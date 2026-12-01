@@ -1,5 +1,5 @@
 import { VISUAL_STYLES } from './visual-style-catalog';
-import { FONT_PAIRINGS } from './visual-typography-catalog';
+import { FONT_PAIRINGS,VISUAL_FONTS } from './visual-typography-catalog';
 import { parseVisualProfileUpdate,type VisualProfileV1 } from './visual-profile';
 import { softwareInterfaceEnabled } from '../specialties/scope';
 import type { Prisma } from '@prisma/client';
@@ -7,7 +7,7 @@ import type { Prisma } from '@prisma/client';
 export const VISUAL_DISCOVERY_KIND='perfil-visual';
 export const VISUAL_BRIEFING_KIND='perfil-visual-briefing';
 export const VISUAL_CONFIRMED_KIND='perfil-visual-confirmado';
-export const VISUAL_DISCOVERY_TEXT='Antes do plano, escolha um template visual do catálogo e confira a composição na prévia. Esta etapa usa somente referências, componentes, tipografia, textos fictícios e paletas catalogadas; nenhuma identidade visual, fonte, copy, ícone, imagem ou componente visual é escolhido ou gerado por IA.';
+export const VISUAL_DISCOVERY_TEXT='Antes do plano, escolha um template visual do catálogo e confira a composição na prévia. Esta etapa usa somente referências, componentes, tipografia, textos fictícios e paletas catalogadas; nada é criado automaticamente fora dessas referências.';
 type Option={id:string;rotulo:string;descricao:string};
 type Question={id:string;pergunta:string;opcoes:Option[];multipla:false;visualDiscovery:{version:1;projectId:string;revision:number}};
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -32,6 +32,8 @@ const REDESIGN_TARGET='visual|tema|template|estilo|layout|design|aparencia|ident
 const REDESIGN_VERB=new RegExp('\\b(?:troc\\w*|mud\\w*|alter\\w*|atualiz\\w*|renov\\w*|moderniz\\w*|migr\\w*|aplic\\w*|adot\\w*|convert\\w*|transform\\w*|pass\\w*|sair|ir|deix\\w*|coloc\\w*|refazer|refaz\\w*)\\b[^.?!]{0,40}\\b(?:'+REDESIGN_TARGET+')\\b');
 const REDESIGN_PARA_LIQUID=/\b(?:para|pro|pra|ao|a)\s+(?:o\s+)?(?:liquid[- ]glass|vidro liquido)\b/;
 const DAR_CARA=/\bdar\b[^.?!]{0,20}\bcara\b/;
+const fontName=(id:string)=>VISUAL_FONTS.find(f=>f.id===id)?.name??id;
+const pairingDescription=(p:typeof FONT_PAIRINGS[number])=>p.description+' Títulos: '+fontName(p.fonts.heading)+' · texto: '+fontName(p.fonts.body)+' · código: '+fontName(p.fonts.mono)+'.';
 export function visualRedesignIntent(text:string):boolean{
   const t=normalize(text);
   if(/^\s*(?:como|qual|quais|o que|por que|sera que)\b/.test(t))return false;
@@ -81,7 +83,7 @@ export function visualDiscoveryQuestions(text:string,projectId:string,revision:n
       {id:'mobile',rotulo:'Celular',descricao:'Prioridade para toque e telas pequenas.'},
       {id:'both',rotulo:'Ambos',descricao:'Interface responsiva para computador e celular.'},
     ],mobile?'mobile':'both')),
-    q('typography','Qual combinação de fontes você prefere?',ordered(FONT_PAIRINGS.map(p=>({id:p.id,rotulo:p.name,descricao:p.description})),operational?'inter-ui':'native')),
+    q('typography','Qual combinação tipográfica catalogada você prefere?',ordered(FONT_PAIRINGS.map(p=>({id:p.id,rotulo:p.name,descricao:pairingDescription(p)})),operational?'inter-ui':'native')),
     q('theme','Qual tema você prefere?',ordered([
       {id:'light',rotulo:'Claro',descricao:'Superfícies claras.'},
       {id:'dark',rotulo:'Escuro',descricao:'Superfícies escuras.'},
@@ -122,7 +124,7 @@ export function profileFromVisualAnswers(text:string,raw:unknown,projectId:strin
 export function validateVisualSelection(value:unknown,projectId:string,revision:number,raw:unknown):VisualProfileV1{
   if(!Array.isArray(raw)||raw.length!==4||raw.some(q=>q?.visualDiscovery?.version!==1||q.visualDiscovery.projectId!==projectId||q.visualDiscovery.revision!==revision))throw Error('Perguntas visuais desatualizadas.');
   const result=parseVisualProfileUpdate({expectedRevision:revision,profile:value});
-  if(!result.profile||result.profile.mode!=='guided')throw Error('Escolha referências do catálogo; a delegação à IA não está disponível nesta etapa.');
+  if(!result.profile||result.profile.mode!=='guided')throw Error('Escolha referências explícitas do catálogo.');
   return result.profile;
 }
 export function visualDecisionText(p:VisualProfileV1):string{
