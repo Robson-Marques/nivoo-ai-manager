@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Surface } from '../App';
+import { GlassControl, GlassInput, Surface } from '../App';
 
 /** Login IS part of the interface: it uses the same glass surface as every
  * other screen, never a plain card. */
@@ -10,7 +10,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
     <div className="lg-login">
       <Surface className="lg-login-card" contentClassName="lg-login-inner">
         <span className="lg-brand">
-          <i>N</i>
+          <GlassControl className="lg-brand-mark" small><i>N</i></GlassControl>
           <strong>Gestão de Clientes</strong>
         </span>
         <div>
@@ -28,13 +28,13 @@ export function Login({ onLogin }: { onLogin: () => void }) {
         >
           <div className="lg-field">
             <label htmlFor="user">Usuário</label>
-            <input id="user" className="lg-input" value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" />
+          <GlassInput id="user" value={user} onChange={(e) => setUser(e.target.value)} autoComplete="username" />
           </div>
           <div className="lg-field">
             <label htmlFor="pass">Senha</label>
-            <input id="pass" type="password" className="lg-input" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" />
+          <GlassInput id="pass" type="password" value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="current-password" />
           </div>
-          <button type="submit" className="lg-btn">Entrar</button>
+          <GlassControl><button type="submit" className="lg-btn">Entrar</button></GlassControl>
         </form>
       </Surface>
     </div>

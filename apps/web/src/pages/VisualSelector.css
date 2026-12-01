@@ -23,8 +23,15 @@
 .nv-vs-surface-content{padding:var(--vs-gap);min-width:0;box-sizing:border-box}
 .nv-vs-demo-nav,.nv-vs-demo-dock{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 12px}
 .nv-vs-brand{display:flex;align-items:center;gap:5px;min-width:0}
-.nv-vs-brand i,.nv-vs-avatar{display:grid;place-items:center;flex:none;width:24px;height:24px;font-size:11px;font-weight:700;font-style:normal;border-radius:8px;background:var(--vs-accent);color:var(--vs-on-accent)}
+.nv-vs-brand>i,.nv-vs-avatar{display:grid;place-items:center;flex:none;width:24px;height:24px;font-size:11px;font-weight:700;font-style:normal;border-radius:8px;background:var(--vs-accent);color:var(--vs-on-accent)}
 .nv-vs-avatar{border-radius:50%;background:var(--vs-surface);color:var(--vs-text);border:1px solid var(--vs-border)}
+.nv-vs-glass-control{display:inline-flex;flex:none;min-width:0;vertical-align:middle}
+.nv-vs-glass-control-content{display:flex;align-items:center;min-width:0;width:100%;box-sizing:border-box}
+.nv-vs-brand-mark,.nv-vs-avatar-shell{width:24px;height:24px;border-radius:8px}
+.nv-vs-brand-mark .nv-vs-glass-control-content,.nv-vs-avatar-shell .nv-vs-glass-control-content{justify-content:center;padding:0}
+.nv-vs-brand-mark i{display:grid;place-items:center;width:100%;height:100%;font-size:11px;font-weight:800;font-style:normal;color:var(--vs-text)}
+.nv-vs-avatar-shell{border-radius:50%;width:26px;height:26px}
+.nv-vs-avatar-shell .nv-vs-avatar{width:100%;height:100%;border:0;background:transparent;color:var(--vs-text)}
 .nv-vs-online{display:flex;align-items:center;gap:4px;font-size:.75em}
 .nv-vs-dot{width:7px;height:7px;border-radius:50%;background:var(--vs-success);flex:none}
 .nv-vs-app-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--vs-gap);min-width:0}
@@ -32,11 +39,16 @@
 .nv-vs-demo-side{display:grid;gap:5px;overflow-wrap:anywhere}
 .nv-vs-demo-side>span,.nv-vs-demo-dock>span{padding:5px;min-width:0}
 .nv-vs-active{background:var(--vs-accent);color:var(--vs-on-accent);border-radius:var(--vs-control-radius)}
+.nv-vs-nav-control{width:100%;border-radius:var(--vs-control-radius)}
+.nv-vs-nav-control .nv-vs-glass-control-content{padding:0}
+.nv-vs-nav-label{display:flex;align-items:center;gap:5px;width:100%;padding:5px;min-width:0;overflow-wrap:anywhere}
 .nv-vs-preview-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:3px}
 .nv-vs-preview-title>div{display:grid;gap:2px}
 .nv-vs-preview-title>div small{font-size:.68em;letter-spacing:.05em}
 .nv-vs-preview-title>div strong{font-size:1.65em;line-height:1.15}
-.nv-vs-preview-action{display:inline-flex;align-items:center;justify-content:center;background:var(--vs-accent);color:var(--vs-on-accent);border-radius:var(--vs-control-radius);padding:5px 10px;font-size:.86em;font-weight:600;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.nv-vs-preview-action{display:inline-flex;align-items:center;justify-content:center;color:var(--vs-text);border-radius:inherit;padding:6px 12px;font-size:.86em;font-weight:700;white-space:nowrap;transition:transform .16s ease,filter .16s ease}
+.nv-vs-action-shell{border-radius:999px}
+.nv-vs-action-shell .nv-vs-glass-control-content{padding:0}
 .nv-vs-preview-action:active{transform:translateY(1px)}
 .nv-vs-demo-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--vs-gap)}
 .nv-vs-demo-metric,.nv-vs-demo-chart,.nv-vs-demo-data,.nv-vs-demo-form{display:grid;gap:5px}
@@ -49,7 +61,9 @@
 .nv-vs-chart-days{display:flex;justify-content:space-around;font-size:.74em}
 .nv-vs-demo-data-inner{display:grid;gap:6px;padding:7px;background:var(--vs-surface);color:var(--vs-text);border-radius:var(--vs-control-radius);min-width:0}
 .nv-vs-data-toolbar{display:flex;flex-wrap:wrap;gap:5px}
-.nv-vs-faux-input{display:flex;align-items:center;min-height:max(26px,calc(var(--vs-control-h) * .7));padding:4px 7px;border:1px solid var(--vs-border);border-radius:var(--vs-control-radius);background:var(--vs-raised);color:var(--vs-text);font-size:.84em;box-sizing:border-box;overflow-wrap:anywhere;min-width:0}
+.nv-vs-faux-input{display:flex;align-items:center;min-height:max(26px,calc(var(--vs-control-h) * .7));padding:5px 8px;color:var(--vs-text);font-size:.84em;box-sizing:border-box;overflow-wrap:anywhere;min-width:0;white-space:nowrap}
+.nv-vs-faux-input-shell{border-radius:var(--vs-control-radius);flex:1 1 105px}
+.nv-vs-faux-input-shell .nv-vs-glass-control-content{padding:0}
 .nv-vs-data-toolbar .nv-vs-faux-input:first-child{flex:1 1 105px}
 .nv-vs-table-scroll{overflow-x:auto;min-width:0}
 .nv-vs-table-scroll table{width:100%;border-collapse:collapse;font-size:.88em;text-align:left;color:var(--vs-text)}
@@ -73,35 +87,14 @@
 .nv-vs-preview[data-style=corporate] .nv-vs-demo-plain:has(.nv-vs-demo-nav){border-radius:4px;border-bottom:3px solid var(--vs-accent)}
 .nv-vs-preview[data-style=premium-dark] .nv-vs-demo-plain:has(.nv-vs-demo-nav){border-top:2px solid var(--vs-accent)}
 /* Layout only. Optical refraction, tint and rim are the original Liqui kernel. */
-.nv-vs-optical.nv-vs-preview{isolation:isolate;position:relative;border-radius:22px;background:var(--vs-bg);color:var(--vs-text)}
-/* Ação e navegação pertencem ao mesmo material. O acento é apenas o tint do
- * vidro; não transforme ações Liquid Glass em retângulos sólidos. */
-.nv-vs-optical .nv-vs-preview-action,.nv-vs-optical .nv-vs-active{
-  background:linear-gradient(135deg,color-mix(in srgb,var(--vs-accent) 32%,transparent),color-mix(in srgb,var(--vs-surface) 38%,transparent));
-  color:var(--vs-text);
-  border:1px solid color-mix(in srgb,var(--vs-accent) 54%,white 46%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(0,0,0,.08),0 5px 14px color-mix(in srgb,var(--vs-accent) 18%,transparent);
-  backdrop-filter:blur(9px) saturate(145%);
-  -webkit-backdrop-filter:blur(9px) saturate(145%);
-}
-.nv-vs-optical .nv-vs-brand i,.nv-vs-optical .nv-vs-avatar{
-  background:linear-gradient(135deg,color-mix(in srgb,var(--vs-accent) 34%,transparent),color-mix(in srgb,var(--vs-surface) 42%,transparent));
-  color:var(--vs-text);
-  border:1px solid color-mix(in srgb,var(--vs-accent) 48%,white 52%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 12px color-mix(in srgb,var(--vs-accent) 22%,transparent);
-  backdrop-filter:blur(8px) saturate(150%);-webkit-backdrop-filter:blur(8px) saturate(150%);
-}
-.nv-vs-optical .nv-vs-preview-action:hover,.nv-vs-optical .nv-vs-active:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.86),0 7px 18px color-mix(in srgb,var(--vs-accent) 25%,transparent)}
-@supports not (background:color-mix(in srgb,red 20%,transparent)){
-  .nv-vs-optical .nv-vs-preview-action,.nv-vs-optical .nv-vs-active{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.68)}
-}
-/* No modo Liquid Glass, os painéis de dados e campos NÃO podem pintar um fundo
- * branco sólido por cima do vidro (o "chapado branco"): usam um fosco translúcido
- * para o vidro aparecer, mantendo o texto legível sobre dado denso. */
-.nv-vs-optical .nv-vs-demo-data-inner{background:color-mix(in srgb,var(--vs-surface) 40%,transparent);backdrop-filter:blur(2px)}
-.nv-vs-optical .nv-vs-faux-input{background:color-mix(in srgb,var(--vs-raised) 46%,transparent)}
-.nv-vs-optical .nv-vs-sample-form>div>.nv-vs-faux-input{background:color-mix(in srgb,var(--vs-raised) 46%,transparent)}
-.nv-vs-optical .nv-vs-preview-action{border-radius:999px}
+.nv-vs-optical.nv-vs-preview{isolation:isolate;position:relative;border-radius:22px;background:var(--vs-bg);color:var(--vs-text);box-shadow:0 20px 55px color-mix(in srgb,var(--vs-accent) 16%,transparent)}
+/* Os elementos interativos da amostra também são superfícies do motor. O
+ * preview não usa uma imitação CSS do vidro para esconder controles chapados. */
+.nv-vs-optical .nv-vs-preview-action:hover,.nv-vs-optical .nv-vs-nav-control:hover,.nv-vs-optical .nv-vs-action-shell:hover{filter:brightness(1.08) saturate(1.12)}
+.nv-vs-optical .nv-vs-demo-data-inner{background:transparent}
+.nv-vs-optical .nv-vs-faux-input{background:transparent;border:0}
+.nv-vs-optical .nv-vs-sample-form>div>.nv-vs-faux-input{background:transparent}
+.nv-vs-optical .nv-vs-bars i{background:linear-gradient(180deg,color-mix(in srgb,var(--vs-accent) 76%,white),var(--vs-accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 12px color-mix(in srgb,var(--vs-accent) 24%,transparent)}
 .nv-vs-error{font-weight:600}
 .nv-visual-selector textarea{display:block;width:100%;box-sizing:border-box;margin-block:6px}
 @media(max-width:480px){.nv-vs-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nv-vs-desktop .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}.nv-vs-desktop .nv-vs-sample-sidebar{display:none}.nv-vs-desktop .nv-vs-sample-dock{display:block}}

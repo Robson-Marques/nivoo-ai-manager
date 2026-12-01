@@ -27,11 +27,19 @@ const CLIENTS=[
   {id:'CLI-0021',name:'Lucas Ribeiro',email:'lucas@example.test',status:'Inativo',date:'20/11/2026'},
 ] as const;
 const SCREENS:readonly {id:PreviewScreen;label:string}[]=[{id:'dashboard',label:'Visão geral'},{id:'clients',label:'Clientes'},{id:'form',label:'Formulário'}];
-function SampleSurface({glass,kind,children}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode}){
+type GlassOptics={frost:number;blur:number;refraction:number;bezel:number};
+function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
   if(!glass)return <div className="nv-vs-surface nv-vs-demo-plain"><div className={content}>{children}</div></div>;
   const small=kind==='nav'||kind==='dock'||kind==='metric';
-  return <NivooGlassSurface className="nv-vs-surface" radius={small?20:18} refraction={small?75:110} bezel={small?15:21} blur={2} contentClassName={content}>{children}</NivooGlassSurface>;
+  const o=optics??{frost:.34,blur:3,refraction:small?92:132,bezel:small?16:23};
+  return <NivooGlassSurface className="nv-vs-surface" radius={small?20:18} refraction={o.refraction} bezel={o.bezel} blur={o.blur} frost={o.frost} specular={1} elevated contentClassName={content}>{children}</NivooGlassSurface>;
+}
+function GlassControl({children,className='',optics}:{children:ReactNode;className?:string;optics:GlassOptics}){
+  return <NivooGlassSurface className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} radius={12} refraction={optics.refraction} bezel={optics.bezel} blur={optics.blur} frost={optics.frost} specular={1} elevated contentClassName="nv-vs-glass-control-content">{children}</NivooGlassSurface>;
+}
+function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:GlassOptics;className?:string}){
+  return <GlassControl optics={optics} className={['nv-vs-faux-input-shell',className].filter(Boolean).join(' ')}><span className="nv-vs-faux-input">{children}</span></GlassControl>;
 }
 function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;
@@ -50,23 +58,32 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,
   } as CSSProperties;
   const variantId=material?.id??'frosted-glass';
+  const optics:GlassOptics=variantId==='crystal-glass'
+    ? {frost:.38,blur:3,refraction:132,bezel:22}
+    : variantId==='prism-glass'
+      ? {frost:.28,blur:4,refraction:118,bezel:18}
+      : {frost:.48,blur:5,refraction:126,bezel:22};
   const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-optical':'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
-  const navLinks=navItems.map(item=><span key={item.id} className={(screen===item.id||(screen==='form'&&item.id==='clients'))?'nv-vs-active':undefined}><span aria-hidden="true">{item.glyph}</span> {item.label}</span>);
+  const navLinks=navItems.map(item=>{
+    const active=screen===item.id||(screen==='form'&&item.id==='clients');
+    const content=<><span aria-hidden="true">{item.glyph}</span> {item.label}</>;
+    return active&&glass?<GlassControl key={item.id} optics={optics} className="nv-vs-nav-control"><span className="nv-vs-nav-label">{content}</span></GlassControl>:<span key={item.id} className={active?'nv-vs-active':undefined}>{content}</span>;
+  });
   const title=screen==='dashboard'?'Visão geral':screen==='clients'?'Clientes':'Novo cliente';
-  const sampleData=<div className="nv-vs-demo-data-inner"><div className="nv-vs-data-toolbar"><span className="nv-vs-faux-input">⌕ Buscar cliente</span><span className="nv-vs-faux-input">Todos os status ▾</span></div><div className="nv-vs-table-scroll"><table><thead><tr><th scope="col">Cliente</th><th scope="col">Status</th>{screen==='clients'&&<><th scope="col">Cadastro</th><th scope="col">Ações</th></>}</tr></thead><tbody>{CLIENTS.slice(0,screen==='dashboard'?3:4).map(client=><tr key={client.id}><td><strong>{client.name}</strong><small className="nv-vs-client-id">{client.id}</small>{screen==='clients'&&<small>{client.email}</small>}</td><td><SampleStatus status={client.status}/></td>{screen==='clients'&&<><td>{client.date}</td><td>Editar · ⋯</td></>}</tr>)}</tbody></table></div>{screen==='clients'&&<small>Mostrando 4 de 24 clientes · Página 1 de 6</small>}</div>;
+  const sampleData=<div className="nv-vs-demo-data-inner"><div className="nv-vs-data-toolbar">{glass?<><GlassFaux optics={optics}>⌕ Buscar cliente</GlassFaux><GlassFaux optics={optics}>Todos os status ▾</GlassFaux></>:<><span className="nv-vs-faux-input">⌕ Buscar cliente</span><span className="nv-vs-faux-input">Todos os status ▾</span></>}</div><div className="nv-vs-table-scroll"><table><thead><tr><th scope="col">Cliente</th><th scope="col">Status</th>{screen==='clients'&&<><th scope="col">Cadastro</th><th scope="col">Ações</th></>}</tr></thead><tbody>{CLIENTS.slice(0,screen==='dashboard'?3:4).map(client=><tr key={client.id}><td><strong>{client.name}</strong><small className="nv-vs-client-id">{client.id}</small>{screen==='clients'&&<small>{client.email}</small>}</td><td><SampleStatus status={client.status}/></td>{screen==='clients'&&<><td>{client.date}</td><td>Editar · ⋯</td></>}</tr>)}</tbody></table></div>{screen==='clients'&&<small>Mostrando 4 de 24 clientes · Página 1 de 6</small>}</div>;
   const children=<>
-    <SampleSurface glass={glass} kind="nav"><span className="nv-vs-brand"><i>N</i><strong>Workspace</strong></span><span className="nv-vs-online"><span className="nv-vs-dot"/> Online</span><span className="nv-vs-avatar">JD</span></SampleSurface>
+    <SampleSurface glass={glass} kind="nav" optics={optics}><span className="nv-vs-brand">{glass?<GlassControl optics={optics} className="nv-vs-brand-mark"><i>N</i></GlassControl>:<i>N</i>}<strong>Workspace</strong></span><span className="nv-vs-online"><span className="nv-vs-dot"/> Online</span>{glass?<GlassControl optics={optics} className="nv-vs-avatar-shell"><span className="nv-vs-avatar">JD</span></GlassControl>:<span className="nv-vs-avatar">JD</span>}</SampleSurface>
     <div className="nv-vs-app-layout">
-      <div className="nv-vs-sample-sidebar"><SampleSurface glass={glass} kind="side">{navLinks}<span>⚙ Ajustes</span></SampleSurface></div>
+      <div className="nv-vs-sample-sidebar"><SampleSurface glass={glass} kind="side" optics={optics}>{navLinks}{glass?<GlassControl optics={optics} className="nv-vs-nav-control"><span className="nv-vs-nav-label">⚙ Ajustes</span></GlassControl>:<span>⚙ Ajustes</span>}</SampleSurface></div>
       <div className="nv-vs-app-main">
-        <div className="nv-vs-preview-title"><div><small>GESTÃO DE CLIENTES</small><strong>{title}</strong></div><span className="nv-vs-preview-action">{screen==='form'?'Salvar':'+ Novo'}</span></div>
+        <div className="nv-vs-preview-title"><div><small>GESTÃO DE CLIENTES</small><strong>{title}</strong></div>{glass?<GlassControl optics={optics} className="nv-vs-action-shell"><span className="nv-vs-preview-action">{screen==='form'?'Salvar':'+ Novo'}</span></GlassControl>:<span className="nv-vs-preview-action">{screen==='form'?'Salvar':'+ Novo'}</span>}</div>
         {screen==='dashboard'&&<>
-          <div className="nv-vs-preview-stats nv-vs-demo-stats">{[{title:'Clientes',value:'24',detail:'+4 neste mês'},{title:'Ativos',value:'18',detail:'75% da base'},{title:'Pendentes',value:'4',detail:'Aguardando ação'},{title:'Inativos',value:'2',detail:'8% da base'}].map(stat=><SampleSurface key={stat.title} glass={glass} kind="metric"><span>{stat.title}</span><strong>{stat.value}</strong><small>{stat.detail}</small></SampleSurface>)}</div>
-          <SampleSurface glass={glass} kind="chart"><div className="nv-vs-chart-head"><strong>Novos clientes</strong><small>Últimos 7 dias</small></div><div className="nv-vs-bars" aria-hidden="true">{[30,56,42,78,61,90,72].map((n,i)=><i key={i} style={{height:n+'%'}}/>)}</div><div className="nv-vs-chart-days" aria-hidden="true">{['Q','Q','S','S','D','S','T'].map((day,i)=><span key={i}>{day}</span>)}</div></SampleSurface>
+          <div className="nv-vs-preview-stats nv-vs-demo-stats">{[{title:'Clientes',value:'24',detail:'+4 neste mês'},{title:'Ativos',value:'18',detail:'75% da base'},{title:'Pendentes',value:'4',detail:'Aguardando ação'},{title:'Inativos',value:'2',detail:'8% da base'}].map(stat=><SampleSurface key={stat.title} glass={glass} kind="metric" optics={optics}><span>{stat.title}</span><strong>{stat.value}</strong><small>{stat.detail}</small></SampleSurface>)}</div>
+          <SampleSurface glass={glass} kind="chart" optics={optics}><div className="nv-vs-chart-head"><strong>Novos clientes</strong><small>Últimos 7 dias</small></div><div className="nv-vs-bars" aria-hidden="true">{[30,56,42,78,61,90,72].map((n,i)=><i key={i} style={{height:n+'%'}}/>)}</div><div className="nv-vs-chart-days" aria-hidden="true">{['Q','Q','S','S','D','S','T'].map((day,i)=><span key={i}>{day}</span>)}</div></SampleSurface>
         </>}
-        {screen!=='form'&&<SampleSurface glass={glass} kind="data"><strong>{screen==='dashboard'?'Clientes recentes':'Lista de clientes'}</strong>{sampleData}</SampleSurface>}
-        {screen==='form'&&<SampleSurface glass={glass} kind="form"><strong>Informações cadastrais</strong><div className="nv-vs-demo-data-inner nv-vs-sample-form"><div><small>Nome completo</small><span className="nv-vs-faux-input">Mariana Costa</span></div><div><small>E-mail</small><span className="nv-vs-faux-input">mariana@example.test</span></div><div><small>Telefone</small><span className="nv-vs-faux-input">(00) 90000-0000</span></div><div><small>Status</small><span className="nv-vs-faux-input">Ativo ▾</span></div><div><small>Observações</small><span className="nv-vs-faux-input">Preferência de contato: e-mail</span></div><div className="nv-vs-form-actions"><span className="nv-vs-faux-input">Cancelar</span><span className="nv-vs-preview-action">Salvar cliente</span></div></div></SampleSurface>}
+        {screen!=='form'&&<SampleSurface glass={glass} kind="data" optics={optics}><strong>{screen==='dashboard'?'Clientes recentes':'Lista de clientes'}</strong>{sampleData}</SampleSurface>}
+        {screen==='form'&&<SampleSurface glass={glass} kind="form" optics={optics}><strong>Informações cadastrais</strong><div className="nv-vs-demo-data-inner nv-vs-sample-form"><div><small>Nome completo</small>{glass?<GlassFaux optics={optics}>Mariana Costa</GlassFaux>:<span className="nv-vs-faux-input">Mariana Costa</span>}</div><div><small>E-mail</small>{glass?<GlassFaux optics={optics}>mariana@example.test</GlassFaux>:<span className="nv-vs-faux-input">mariana@example.test</span>}</div><div><small>Telefone</small>{glass?<GlassFaux optics={optics}>(00) 90000-0000</GlassFaux>:<span className="nv-vs-faux-input">(00) 90000-0000</span>}</div><div><small>Status</small>{glass?<GlassFaux optics={optics}>Ativo ▾</GlassFaux>:<span className="nv-vs-faux-input">Ativo ▾</span>}</div><div><small>Observações</small>{glass?<GlassFaux optics={optics}>Preferência de contato: e-mail</GlassFaux>:<span className="nv-vs-faux-input">Preferência de contato: e-mail</span>}</div><div className="nv-vs-form-actions">{glass?<><GlassFaux optics={optics}>Cancelar</GlassFaux><GlassControl optics={optics} className="nv-vs-action-shell"><span className="nv-vs-preview-action">Salvar cliente</span></GlassControl></>:<><span className="nv-vs-faux-input">Cancelar</span><span className="nv-vs-preview-action">Salvar cliente</span></>}</div></div></SampleSurface>}
       </div>
     </div>
     <div className="nv-vs-sample-dock"><SampleSurface glass={glass} kind="dock">{navLinks}</SampleSurface></div>

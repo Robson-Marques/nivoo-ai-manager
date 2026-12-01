@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Surface } from '../App';
+import { GlassControl, GlassInput, Surface } from '../App';
 
 const CLIENTS = [
   { id: 'CLI-0024', name: 'Mariana Costa', email: 'mariana@exemplo.com', status: 'Ativo', date: '24/11/2026' },
@@ -61,7 +61,7 @@ export function Dashboard({ onNew }: { onNew: () => void }) {
       <PageHead
         eyebrow="Painel"
         title="Visão geral"
-        action={<button className="lg-btn" style={{ width: 'auto' }} onClick={onNew}>+ Novo cliente</button>}
+        action={<GlassControl className="lg-control-fit"><button className="lg-btn" onClick={onNew}>+ Novo cliente</button></GlassControl>}
       />
       <div className="lg-metrics">
         {metrics.map((m) => (
@@ -86,7 +86,7 @@ export function Clients({ onNew }: { onNew: () => void }) {
       <PageHead
         eyebrow="Gestão de clientes"
         title="Clientes"
-        action={<button className="lg-btn" style={{ width: 'auto' }} onClick={onNew}>+ Novo cliente</button>}
+        action={<GlassControl className="lg-control-fit"><button className="lg-btn" onClick={onNew}>+ Novo cliente</button></GlassControl>}
       />
       <Surface contentClassName="lg-panel-inner">
         <strong>Lista de clientes</strong>
@@ -114,24 +114,24 @@ export function ClientForm({ onDone }: { onDone: () => void }) {
           <div className="lg-form-grid">
             <div className="lg-field">
               <label htmlFor="nome">Nome completo</label>
-              <input id="nome" className="lg-input" value={nome} onChange={(e) => setNome(e.target.value)} />
+              <GlassInput id="nome" value={nome} onChange={(e) => setNome(e.target.value)} />
             </div>
             <div className="lg-field">
               <label htmlFor="email">E-mail</label>
-              <input id="email" type="email" className="lg-input" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <GlassInput id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="lg-field">
               <label htmlFor="tel">Telefone</label>
-              <input id="tel" className="lg-input" />
+              <GlassInput id="tel" />
             </div>
             <div className="lg-field">
               <label htmlFor="status">Status</label>
-              <input id="status" className="lg-input" defaultValue="Ativo" />
+              <GlassInput id="status" defaultValue="Ativo" />
             </div>
           </div>
           <div className="lg-form-actions">
-            <button type="button" className="lg-btn secondary" onClick={onDone}>Cancelar</button>
-            <button type="submit" className="lg-btn">Salvar cliente</button>
+            <GlassControl className="lg-control-fit"><button type="button" className="lg-btn secondary" onClick={onDone}>Cancelar</button></GlassControl>
+            <GlassControl className="lg-control-fit"><button type="submit" className="lg-btn">Salvar cliente</button></GlassControl>
           </div>
         </form>
       </Surface>
