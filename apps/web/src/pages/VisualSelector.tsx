@@ -1,4 +1,7 @@
 import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'react';
+import { LiquiBackdrop,LiquiGlass,LiquiThemeProvider,type LiquiTheme } from '@liqui-design/glass';
+import '@liqui-design/glass/tokens.css';
+import '@liqui-design/glass/styles.css';
 import { api } from '../api';
 import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition,type GlassReference } from './visual-selection';
 import './VisualSelector.css';
@@ -70,19 +73,42 @@ const RECOMMENDED_BACKGROUNDS:Record<string,string>={
 };
 const DARK_BACKGROUND_IDS=new Set(['ruby-nocturne','midnight-orbit','electric-azure']);
 type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular?:number;dispersion?:number;finish?:'classic'|'prism'};
+function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock'){
+  const radius={nav:18,side:18,metric:16,chart:18,data:18,form:18,dock:22}[kind];
+  return {material:'auto' as const,profile:'squircle' as const,finish:optics.finish??'classic' as const,frost:optics.frost,blur:optics.blur,refraction:optics.refraction,bezel:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:1.35,radius,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
+}
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
   if(!glass)return <div className="nv-vs-surface nv-vs-demo-plain"><div className={content}>{children}</div></div>;
-  return <div className="nv-vs-surface nv-vs-glass-surface"><div className={content}>{children}</div></div>;
+  return <LiquiGlass {...liquiSurfaceProps(optics!,kind)} className="nv-vs-surface nv-vs-glass-surface" contentClassName={content}>{children}</LiquiGlass>;
 }
 function GlassControl({children,className='',optics}:{children:ReactNode;className?:string;optics:GlassOptics}){
-  return <span className={['nv-vs-glass-control',className].filter(Boolean).join(' ')}><span className="nv-vs-glass-control-content">{children}</span></span>;
+  return <LiquiGlass {...liquiSurfaceProps(optics,'metric')} radius={12} bezel={Math.min(optics.bezel,14)} refraction={Math.min(optics.refraction,82)} className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} contentClassName="nv-vs-glass-control-content">{children}</LiquiGlass>;
 }
 function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:GlassOptics;className?:string}){
   return <GlassControl optics={optics} className={['nv-vs-faux-input-shell',className].filter(Boolean).join(' ')}><span className="nv-vs-faux-input">{children}</span></GlassControl>;
 }
 function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;
+}
+function buildLiquiTheme(light:Palette['light'],dark:Palette['dark'],optics:GlassOptics):LiquiTheme{
+  const tokens=(colors:Palette['light']|Palette['dark'])=>({
+    text:colors.text,
+    'text-dim':colors.muted,
+    tint:`color-mix(in srgb, ${colors.surface} 76%, transparent)`,
+    'tint-deep':`color-mix(in srgb, ${colors.surfaceRaised} 42%, transparent)`,
+    'rim-hi':`color-mix(in srgb, ${colors.border} 74%, white)`,
+    'rim-lo':`color-mix(in srgb, ${colors.border} 58%, black)`,
+    shadow:`0 24px 60px color-mix(in srgb, ${colors.background} 58%, transparent), 0 4px 14px color-mix(in srgb, ${colors.accent} 18%, transparent)`,
+    highlight:`color-mix(in srgb, ${colors.border} 66%, white)`,
+    control:`color-mix(in srgb, ${colors.surfaceRaised} 72%, transparent)`,
+    'control-rim':`color-mix(in srgb, ${colors.border} 54%, transparent)`,
+    accent:colors.accent,
+    danger:'#ff383c',
+    'danger-text':'#e0262b',
+    scrim:`color-mix(in srgb, ${colors.background} 48%, transparent)`,
+  });
+  return {glass:{material:'auto',profile:'squircle',finish:optics.finish??'classic',frost:optics.frost,specular:optics.specular??.72,dispersion:optics.dispersion??0,saturation:1.35,radiusScale:1,refractionScale:1,bezelScale:1,blurScale:1},light:tokens(light),dark:tokens(dark)};
 }
 function Preview({style,palette,background,dark,mobile,density,heading,body,mono,catalog,variant,composition,reference,fontStates,screen}:{style:Style;variant?:GlassVariant;composition?:GlassComposition;reference?:GlassReference;fontStates:FontStates;palette:Palette;background:Catalog['backgrounds'][number];dark:boolean;mobile:boolean;density?:string;heading?:Font;body?:Font;mono?:Font;catalog:Catalog;screen:PreviewScreen}){
   const colors=dark?palette.dark:palette.light;
@@ -148,9 +174,16 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
         {screen==='form'&&<SampleSurface glass={glass} kind="form" optics={optics}><strong>Informações cadastrais</strong><div className="nv-vs-demo-data-inner nv-vs-sample-form"><div><small>Nome completo</small>{glass?<GlassFaux optics={optics}>Mariana Costa</GlassFaux>:<span className="nv-vs-faux-input">Mariana Costa</span>}</div><div><small>E-mail</small>{glass?<GlassFaux optics={optics}>mariana@example.test</GlassFaux>:<span className="nv-vs-faux-input">mariana@example.test</span>}</div><div><small>Telefone</small>{glass?<GlassFaux optics={optics}>(00) 90000-0000</GlassFaux>:<span className="nv-vs-faux-input">(00) 90000-0000</span>}</div><div><small>Status</small>{glass?<GlassFaux optics={optics}>Ativo ▾</GlassFaux>:<span className="nv-vs-faux-input">Ativo ▾</span>}</div><div><small>Observações</small>{glass?<GlassFaux optics={optics}>Preferência de contato: e-mail</GlassFaux>:<span className="nv-vs-faux-input">Preferência de contato: e-mail</span>}</div><div className="nv-vs-form-actions">{glass?<><GlassFaux optics={optics}>Cancelar</GlassFaux><GlassControl optics={optics} className="nv-vs-action-shell"><span className="nv-vs-preview-action">Salvar cliente</span></GlassControl></>:<><span className="nv-vs-faux-input">Cancelar</span><span className="nv-vs-preview-action">Salvar cliente</span></>}</div></div></SampleSurface>}
       </div>
     </div>
-    <div className="nv-vs-sample-dock"><SampleSurface glass={glass} kind="dock">{navLinks}</SampleSurface></div>
+    <div className="nv-vs-sample-dock"><SampleSurface glass={glass} kind="dock" optics={optics}>{navLinks}</SampleSurface></div>
   </>;
-  if(glass)return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-reference-layout={reference?.layout} data-nivoo-glass-kind={reference?.kind} data-nivoo-glass-kit={kit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
+  if(glass){
+    const liquiTheme=buildLiquiTheme(palette.light,palette.dark,optics);
+    return <LiquiThemeProvider theme={liquiTheme}>
+      <LiquiBackdrop className={className} data-theme={dark?'dark':'light'} data-style={style.id} data-mode={dark?'dark':'light'} data-liqui-kernel="official" data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-reference-layout={reference?.layout} data-nivoo-glass-kind={reference?.kind} data-nivoo-glass-kit={kit} style={vars} backdrop={<div className="nv-vs-liqui-backdrop" aria-hidden="true"/>} aria-label="Demonstração visual com dados fictícios">
+        <div className="nv-vs-liqui-content">{children}</div>
+      </LiquiBackdrop>
+    </LiquiThemeProvider>;
+  }
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
 }
 
