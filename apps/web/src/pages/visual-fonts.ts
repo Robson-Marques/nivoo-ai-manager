@@ -22,3 +22,17 @@ export function loadImportedVisualFont(font:{id:string;family:string}):Promise<F
   })();
   localLoads.set(font.id,pending);return pending;
 }
+const previewLoads=new Map<string,Promise<FontState>>();
+export function previewGoogleVisualFont(font:{id:string;family:string}):Promise<FontState>{
+  const key='preview:'+font.id;
+  const existing=previewLoads.get(key);if(existing)return existing;
+  const pending=(async():Promise<FontState>=>{
+    if(!document.fonts||typeof FontFace==='undefined')return 'failed';
+    try{
+      const blob=await apiBlob('/projects/visual-typography/google-catalog/'+encodeURIComponent(font.id)+'/preview');
+      const url=URL.createObjectURL(blob);const face=new FontFace(font.family,'url('+url+')',{weight:'100 900',style:'normal'});
+      await face.load();document.fonts.add(face);URL.revokeObjectURL(url);return 'ready';
+    }catch{return 'failed';}
+  })();
+  previewLoads.set(key,pending);return pending;
+}

@@ -5,7 +5,7 @@ import { sendKnowledgeFile } from '../common/knowledge-upload';
 import { ProjectsService } from './projects.service';
 import { visualStyleCatalog } from './visual-style-catalog';
 import { visualTypographyCatalog } from './visual-typography-catalog';
-import { importGoogleFont, importedGoogleFontFile, searchGoogleFonts } from './google-fonts';
+import { importGoogleFont, importedGoogleFontFile, previewGoogleFontFile, removeImportedGoogleFont, searchGoogleFonts } from './google-fonts';
 import { visualTokenCatalog } from './visual-token-catalog';
 import { visualBackgroundCatalog } from './visual-background-catalog';
 import { visualGlassCompositionCatalog } from './visual-glass-composition-catalog';
@@ -67,6 +67,25 @@ export class ProjectsController {
   @Post('visual-typography/google-catalog/:id/import')
   async importGoogleFont(@Param('id') id:string) {
     return importGoogleFont(id);
+  }
+
+  @Get('visual-typography/google-catalog/:id/preview')
+  async previewGoogleFont(@Param('id') id:string, @Res() res:Response) {
+    try {
+      const file=await previewGoogleFontFile(id);
+      return res.status(200).set({'Content-Type':'font/ttf','Cache-Control':'private, max-age=300'}).send(file.bytes);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error?error.message:'Não foi possível pré-visualizar a família.');
+    }
+  }
+
+  @Delete('visual-typography/google-catalog/:id')
+  removeGoogleFont(@Param('id') id:string) {
+    try {
+      return removeImportedGoogleFont(id);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error?error.message:'Não foi possível excluir a família.');
+    }
   }
 
   @Get('visual-typography/google-catalog/:id/file')
