@@ -101,24 +101,31 @@
 .nv-vs-optical.nv-vs-composition-aurora-navigation{box-shadow:0 18px 58px color-mix(in srgb,var(--vs-accent) 42%,transparent)}
 .nv-vs-optical.nv-vs-composition-crystal-bubble .nv-vs-brand-mark,.nv-vs-optical.nv-vs-composition-crystal-bubble .nv-vs-avatar-shell{border-radius:50%}
 .nv-vs-optical.nv-vs-composition-tinted-nature .nv-vs-demo-nav,.nv-vs-optical.nv-vs-composition-tinted-nature .nv-vs-demo-dock{background:color-mix(in srgb,var(--vs-accent) 18%,transparent)}
+.nv-vs-optical.nv-vs-reference-liquid-glass-interaction-webgl2.nv-vs-preview{background-image:linear-gradient(145deg,rgba(5,9,20,.62),rgba(12,17,39,.32)),var(--nv-reference-image);background-size:cover;background-position:center;box-shadow:0 24px 64px rgba(42,93,255,.28),0 0 0 1px rgba(207,235,255,.16)}
+.nv-vs-optical.nv-vs-reference-liquid-glass-interaction-webgl2 .nv-vs-demo-nav,.nv-vs-optical.nv-vs-reference-liquid-glass-interaction-webgl2 .nv-vs-demo-dock{background:linear-gradient(135deg,rgba(93,169,255,.22),rgba(161,73,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 28px rgba(97,137,255,.18)}
+.nv-vs-optical.nv-vs-reference-pink-menu.nv-vs-preview{background:radial-gradient(circle at 52% 90%,rgba(244,93,221,.34),transparent 42%),linear-gradient(145deg,#210b2f,#120b21)}
+.nv-vs-optical.nv-vs-reference-ai-powered-finance-mobile-app.nv-vs-preview{background:linear-gradient(145deg,#dbeafe,#a8c7ef);color:#12223d}
+.nv-vs-optical.nv-vs-reference-energy-analytics-app.nv-vs-preview{background:linear-gradient(145deg,#061814,#173e35);}
+.nv-vs-optical.nv-vs-reference-home-button-liquid-ui-web3 .nv-vs-brand-mark,.nv-vs-optical.nv-vs-reference-home-button-liquid-ui-web3 .nv-vs-avatar-shell{filter:drop-shadow(0 0 8px rgba(255,132,238,.64));}
 .nv-vs-error{font-weight:600}
 .nv-vs-google-catalog{display:grid;gap:6px;margin-top:6px;padding:8px;border:1px solid currentColor;border-radius:8px;max-height:260px;overflow:auto}
 .nv-vs-google-field{grid-column:1/-1}
 .nv-vs-reference-gallery{grid-column:1/-1;display:grid;gap:7px;min-width:0}
 .nv-vs-reference-gallery>a,.nv-vs-reference-gallery a{color:inherit}
-.nv-vs-reference-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;max-height:390px;overflow:auto;padding:2px}
-.nv-vs-reference-card{display:grid;gap:5px;text-align:left;min-width:0;padding:0;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;cursor:pointer}
+.nv-vs-reference-selected{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(180px,1fr);gap:12px;align-items:stretch;padding:9px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,currentColor 10%,transparent),color-mix(in srgb,currentColor 4%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.14)}
+.nv-vs-reference-selected img{display:block;width:100%;height:180px;object-fit:cover;border-radius:9px;background:#dfe7ef}
+.nv-vs-reference-selected div{display:grid;align-content:center;gap:6px;min-width:0}.nv-vs-reference-selected strong{font-size:1rem;line-height:1.2}.nv-vs-reference-selected small{font-size:.78rem;line-height:1.35}.nv-vs-reference-selected a{font-size:.78rem}
+.nv-vs-reference-rail{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 7px;scroll-snap-type:x proximity}
+.nv-vs-reference-card{display:grid;grid-template-rows:82px auto;flex:0 0 148px;gap:5px;text-align:left;min-width:0;padding:0;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:12px;overflow:hidden;background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;cursor:pointer;scroll-snap-align:start}
 .nv-vs-reference-card:hover,.nv-vs-reference-card.is-selected{border-color:var(--vs-accent,#6ea8ff);box-shadow:0 0 0 2px color-mix(in srgb,var(--vs-accent,#6ea8ff) 28%,transparent)}
-.nv-vs-reference-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#dfe7ef}
+.nv-vs-reference-card img{display:block;width:100%;height:82px;object-fit:cover;background:#dfe7ef}
 .nv-vs-reference-card span{display:grid;gap:2px;padding:6px}.nv-vs-reference-card strong{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nv-vs-reference-card small{font-size:.68rem;line-height:1.25}
-.nv-vs-selected-reference{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:9px;align-items:center;padding:8px;border:1px solid color-mix(in srgb,currentColor 24%,transparent);border-radius:12px;background:color-mix(in srgb,currentColor 5%,transparent)}
-.nv-vs-selected-reference img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.nv-vs-selected-reference div{display:grid;gap:4px}.nv-vs-selected-reference small{font-size:.76rem}
 .nv-vs-google-search{display:flex;gap:5px;min-width:0}
 .nv-vs-google-search input{flex:1 1 auto;min-width:0;min-height:36px;box-sizing:border-box;border-radius:8px;padding:7px;font:inherit}
 .nv-vs-google-search button,.nv-vs-google-font button{white-space:nowrap}
 .nv-vs-google-font{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent)}
 .nv-vs-google-font>span{display:grid;gap:2px;min-width:0}.nv-vs-google-font small{font-size:.72rem}
 .nv-visual-selector textarea{display:block;width:100%;box-sizing:border-box;margin-block:6px}
-@media(max-width:480px){.nv-vs-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nv-vs-desktop .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}.nv-vs-desktop .nv-vs-sample-sidebar{display:none}.nv-vs-desktop .nv-vs-sample-dock{display:block}}
+@media(max-width:480px){.nv-vs-config{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.nv-vs-desktop .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}.nv-vs-desktop .nv-vs-sample-sidebar{display:none}.nv-vs-desktop .nv-vs-sample-dock{display:block}.nv-vs-reference-selected{grid-template-columns:1fr}.nv-vs-reference-selected img{height:auto;max-height:240px;aspect-ratio:16/10}.nv-vs-reference-card{flex-basis:138px;grid-template-rows:76px auto}.nv-vs-reference-card img{height:76px}}
 @media(max-width:320px){.nv-vs-config{grid-template-columns:1fr}}
 @media(forced-colors:active){.nv-vs-active,.nv-vs-preview-action{outline:1px solid ButtonText}}

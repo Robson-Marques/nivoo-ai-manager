@@ -21,7 +21,12 @@ function ChoiceField({label,value,options,onChange,children}:{label:string;value
   return <div className="nv-vs-field"><label><strong>{label}</strong><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione…</option>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>{selected?.description&&<small>{selected.description}</small>}{children}</div>;
 }
 function ReferenceGallery({references,value,onChange}:{references:GlassReference[];value:string;onChange:(id:string)=>void}){
-  return <div className="nv-vs-reference-gallery" aria-label="Referências reais do Liquid Glass Design"><small>Referências reais do Prompt Library. Escolha uma imagem; a IA não escolhe outra aparência.</small><div className="nv-vs-reference-grid">{references.map(reference=><button type="button" key={reference.id} className={['nv-vs-reference-card',value===reference.id?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>onChange(reference.id)} aria-pressed={value===reference.id}><img src={reference.imageUrl} alt={reference.name+' — referência Liquid Glass'} loading="lazy"/><span><strong>{reference.name}</strong><small>{reference.kind} · {reference.author}</small></span></button>)}</div>{value&&<small>Fonte: <a href={references.find(r=>r.id===value)?.sourceUrl} target="_blank" rel="noreferrer">Liquid Glass Design Prompt Library</a></small>}</div>;
+  const selected=references.find(reference=>reference.id===value);
+  return <div className="nv-vs-reference-gallery" aria-label="Referências reais do Liquid Glass Design">
+    <small>Referências reais do Prompt Library. A referência escolhida define a direção visual da prévia; a IA não escolhe outra aparência.</small>
+    {selected&&<div className="nv-vs-reference-selected"><img src={selected.imageUrl} alt={'Prévia da referência selecionada: '+selected.name}/><div><strong>{selected.name}</strong><small>{selected.author} · {selected.kind}</small><small>{selected.description}</small><a href={selected.sourceUrl} target="_blank" rel="noreferrer">Abrir referência original</a></div></div>}
+    <div className="nv-vs-reference-rail">{references.map(reference=><button type="button" key={reference.id} className={['nv-vs-reference-card',value===reference.id?'is-selected':''].filter(Boolean).join(' ')} onClick={()=>onChange(reference.id)} aria-pressed={value===reference.id} title={reference.name}><img src={reference.imageUrl} alt={reference.name+' — referência Liquid Glass'} loading="lazy"/><span><strong>{reference.name}</strong><small>{reference.kind} · {reference.author}</small></span></button>)}</div>
+  </div>;
 }
 const CLIENTS=[
   {id:'CLI-0024',name:'Mariana Costa',email:'mariana@example.test',status:'Ativo',date:'24/11/2026'},
@@ -62,7 +67,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
     '--vs-gap':Math.max(4,d?.spacing.sm??8)+'px','--vs-control-h':(d?.controlMinHeight??40)+'px','--vs-heading':fontPreview(heading,fontStates).stack,'--vs-body':fontPreview(body,fontStates).stack,'--vs-mono':fontPreview(mono,fontStates).stack,
-    '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,
+    '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-reference-image':reference?`url("${reference.imageUrl}")`:'none',
   } as CSSProperties;
   const variantId=material?.id??'frosted-glass';
   let optics:GlassOptics=variantId==='crystal-glass'
@@ -82,7 +87,12 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(reference?.kind==='navigation')optics={...optics,frost:.38,blur:6,bezel:28,specular:.96};
   if(reference?.kind==='analytics')optics={...optics,frost:.54,blur:8,bezel:20,specular:.76};
   if(reference?.kind==='image-overlay')optics={...optics,refraction:178,bezel:32,dispersion:.5,finish:'prism'};
-  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-optical':'')+(composition?' nv-vs-composition-'+composition.id:'')+(reference?' nv-vs-reference-'+reference.kind:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
+  if(reference?.id==='liquid-glass-interaction-webgl2')optics={...optics,frost:.42,blur:6,refraction:156,bezel:24,specular:1,dispersion:.22,finish:'prism'};
+  if(reference?.id==='pink-menu')optics={...optics,frost:.36,blur:7,refraction:132,bezel:24,specular:.9,dispersion:.16,finish:'prism'};
+  if(reference?.id==='ai-powered-finance-mobile-app')optics={...optics,frost:.62,blur:10,refraction:108,bezel:20,specular:.72,finish:'classic'};
+  if(reference?.id==='energy-analytics-app')optics={...optics,frost:.48,blur:7,refraction:124,bezel:22,specular:.84,finish:'classic'};
+  if(reference?.id==='home-button-liquid-ui-web3')optics={...optics,frost:.22,blur:4,refraction:188,bezel:34,specular:1,dispersion:.72,finish:'prism'};
+  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-optical':'')+(composition?' nv-vs-composition-'+composition.id:'')+(reference?' nv-vs-reference-'+reference.kind+' nv-vs-reference-'+reference.id:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
   const navLinks=navItems.map(item=>{
     const active=screen===item.id||(screen==='form'&&item.id==='clients');
@@ -200,7 +210,6 @@ export function VisualSelector({questions,onConfirm}:Props){
         <button type="button" className="secondary" aria-pressed={previewDark} disabled={choices.theme==='light'||choices.theme==='dark'} onClick={()=>setDark(v=>!v)}>{previewDark?'Escuro':'Claro'}</button>
         <button type="button" className="secondary" aria-pressed={previewMobile} disabled={choices.usage==='desktop'||choices.usage==='mobile'} onClick={()=>setDevice(v=>v==='desktop'?'mobile':'desktop')}>{previewMobile?'Celular':'Computador'}</button>
       </div>
-      {reference&&<div className="nv-vs-selected-reference"><img src={reference.imageUrl} alt={'Referência selecionada: '+reference.name}/><div><strong>{reference.name}</strong><small>{reference.author} · {reference.kind} · <a href={reference.sourceUrl} target="_blank" rel="noreferrer">abrir origem</a></small></div></div>}
       <Preview fontStates={fontStates} style={style} variant={variant} composition={composition} reference={reference} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>
       {selectedFont&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
       <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
