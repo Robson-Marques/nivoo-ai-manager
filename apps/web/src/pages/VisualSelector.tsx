@@ -25,14 +25,18 @@ function fontPreview(font:Font|undefined,states:FontStates):{stack:string;label:
 }
 type PreviewScreen='dashboard'|'clients'|'form';
 type SelectOption={id:string;label:string;description?:string};
+function InfoTip({text}:{text?:string}){
+  if(!text)return null;
+  return <span className="nv-vs-info" tabIndex={0} role="img" aria-label={text} data-tip={text}>i</span>;
+}
 function ChoiceField({label,value,options,onChange,children}:{label:string;value:string;options:SelectOption[];onChange:(id:string)=>void;children?:ReactNode}){
   const selected=options.find(o=>o.id===value);
-  return <div className="nv-vs-field"><label><strong>{label}</strong><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione…</option>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>{selected?.description&&<small>{selected.description}</small>}{children}</div>;
+  return <div className="nv-vs-field"><label><span className="nv-vs-label-row"><strong>{label}</strong><InfoTip text={selected?.description}/></span><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione…</option>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>{children}</div>;
 }
 function ReferenceGallery({references,value,onChange}:{references:GlassReference[];value:string;onChange:(id:string)=>void}){
   const selected=references.find(reference=>reference.id===value);
   return <div className="nv-vs-reference-gallery" aria-label="Referências reais do Liquid Glass Design">
-    <small>Referências reais do Prompt Library. A referência escolhida define a direção visual da prévia; a IA não escolhe outra aparência.</small>
+    <div className="nv-vs-reference-heading"><strong>Referência catalogada</strong><InfoTip text="A referência escolhida define a direção visual da prévia. A IA não escolhe outra aparência."/></div>
     <label><strong>Referência visual catalogada</strong><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione uma referência pelo nome…</option>{references.map(reference=><option key={reference.id} value={reference.id}>{reference.name} · {reference.author}</option>)}</select></label>
     {selected&&<div className="nv-vs-reference-selected"><img src={selected.imageUrl} alt={'Prévia da referência selecionada: '+selected.name}/><div><strong>{selected.name}</strong><small>{selected.author} · {selected.kind}</small><small>{selected.description}</small><a href={selected.sourceUrl} target="_blank" rel="noreferrer">Abrir referência original</a></div></div>}
   </div>;
@@ -196,17 +200,21 @@ export function VisualSelector({questions,onConfirm}:Props){
   const previewMobile=choices.usage==='mobile'||(choices.usage!=='desktop'&&device==='mobile');
   return <section className="nv-visual-selector" aria-label="Identidade visual do software">
     <div className="nv-vs-header"><h3>Identidade visual por template</h3><p>Escolha somente referências do catálogo e compare a composição na prévia antes de produzir o software. Fontes, textos de demonstração, ícones, imagens, fundos e componentes seguem referências catalogadas.</p></div>
+    <div className="nv-vs-workspace">
+    <div className="nv-vs-controls">
     <fieldset className="nv-vs-config" disabled={saving} aria-label="Preferências visuais">
       {visualQuestions.map(q=><div key={q.id} className="nv-vs-question">
-        <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia catalogada',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}>{q.id==='typography'&&<small>Famílias, papéis e combinação tipográfica são referências locais/licenciadas do catálogo.</small>}</ChoiceField>
+        <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia catalogada',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}/>
         {q.id==='style'&&choices.style==='liquid-glass'&&<><ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/><ReferenceGallery references={catalog.glassReferences} value={choices.glassReference} onChange={id=>choose('glassReference',id)}/></>}
       </div>)}
-      <div className="nv-vs-field nv-vs-google-field"><strong>Adicionar fonte do catálogo Google Fonts</strong><small>Pesquisa o catálogo oficial. A família é baixada uma vez, fica persistida no servidor e depois é carregada localmente na prévia.</small><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFonts.map(font=><div key={font.id} className="nv-vs-google-font"><span><strong>{font.name}</strong><small>{font.license} · fonte oficial{font.installed?' · já instalada':''}</small></span><button type="button" className="secondary" onClick={()=>void importGoogle(font.id)} disabled={!!googleImporting}>{googleImporting===font.id?(font.installed?'Carregando…':'Baixando…'):(font.installed?'Usar instalada':'Baixar e visualizar')}</button></div>)}</div>}</div>
+      <div className="nv-vs-field nv-vs-google-field"><span className="nv-vs-label-row"><strong>Adicionar fonte do catálogo Google Fonts</strong><InfoTip text="Pesquisa o catálogo oficial. A família é baixada uma vez, fica persistida no servidor e depois é carregada localmente na prévia."/></span><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFonts.map(font=><div key={font.id} className="nv-vs-google-font"><span><strong>{font.name}</strong><small>{font.license} · fonte oficial{font.installed?' · já instalada':''}</small></span><button type="button" className="secondary" onClick={()=>void importGoogle(font.id)} disabled={!!googleImporting}>{googleImporting===font.id?(font.installed?'Carregando…':'Baixando…'):(font.installed?'Usar instalada':'Baixar e visualizar')}</button></div>)}</div>}</div>
       <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
-      <div className="nv-vs-field nv-vs-color-field"><label><strong>Cor base ajustável</strong><input type="color" value={choices.accentColor||basePalette.light.accent} onChange={e=>setChoices(c=>({...c,accentColor:e.target.value}))}/></label><small>A cor escolhida gera automaticamente fundos, superfícies, bordas, texto, glow e contraste claro/escuro dentro do padrão selecionado.</small></div>
+      <div className="nv-vs-field nv-vs-color-field"><label><span className="nv-vs-label-row"><strong>Cor base ajustável</strong><InfoTip text="A cor escolhida gera automaticamente fundos, superfícies, bordas, texto, glow e contraste claro/escuro dentro do padrão selecionado."/></span><input type="color" value={choices.accentColor||basePalette.light.accent} onChange={e=>setChoices(c=>({...c,accentColor:e.target.value}))}/></label></div>
       <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${background.light.base},${background.light.secondary},${background.light.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
       <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>
+    <div className="nv-vs-confirm"><button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>{missingFonts.length>0&&<small role="status">As fontes originais escolhidas ainda não carregaram. Recarregue se necessário ou escolha outra combinação.</small>}{!profile&&<small>Escolha todas as referências do catálogo para habilitar a confirmação.</small>}</div>
+    </div>
     <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style?.name??'Aguardando estilo visual'}{style?.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(reference?' · '+reference.name:'')+(composition?' · '+composition.name:''):''}</small></div>
       <div className="nv-vs-toolbar">
         <label className="nv-vs-screen-select">Tela de exemplo<select value={screen} onChange={e=>setScreen(e.target.value as PreviewScreen)}>{SCREENS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
@@ -217,9 +225,7 @@ export function VisualSelector({questions,onConfirm}:Props){
       {selectedFont&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
       <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style?.id==='liquid-glass'?' Composição Finance Glass leve, sem motor óptico ou WebGL.':''}</small>
     </div>
+    </div>
     {erro&&<p role="alert" className="nv-vs-error">{erro}</p>}
-    <button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>
-    {missingFonts.length>0&&<small role="status">As fontes originais escolhidas ainda não carregaram. Recarregue se necessário ou escolha outra combinação.</small>}
-    {!profile&&<small>Escolha todas as referências do catálogo para habilitar a confirmação.</small>}
   </section>;
 }
