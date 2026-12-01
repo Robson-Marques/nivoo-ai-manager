@@ -766,6 +766,23 @@ button:focus-visible, a:focus-visible {
 .nv-manager-root .marca { background: linear-gradient(135deg, rgba(154, 218, 255, .34), rgba(118, 79, 255, .28)); border: 1px solid rgba(225, 246, 255, .26); color: #f4fbff; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 0 22px rgba(85, 161, 255, .18); }
 .nv-manager-root .menu-conversa { background: rgba(13, 22, 42, .9); border-color: rgba(190, 222, 255, .22); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
 .nv-manager-root .proj-drop-target { outline: 2px solid rgba(139, 188, 255, .72); outline-offset: -2px; }
+.entrada-fundo {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(71, 139, 255, .28), transparent 30%),
+    radial-gradient(circle at 84% 78%, rgba(172, 64, 255, .22), transparent 34%),
+    linear-gradient(145deg, #050914 0%, #0b1428 54%, #070b18 100%);
+}
+.entrada-caixa {
+  background: linear-gradient(145deg, rgba(30, 48, 80, .7), rgba(9, 16, 33, .7));
+  border: 1px solid rgba(210, 237, 255, .28);
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 30px 90px rgba(0,0,0,.42), 0 0 46px rgba(76, 137, 255, .1);
+  backdrop-filter: blur(28px) saturate(150%);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+}
+.entrada-caixa h1 .marca-sistema { text-shadow: 0 0 24px rgba(133, 202, 255, .38); }
+.entrada-caixa input { min-height: 42px; border-radius: 14px; }
+.entrada-caixa button { min-height: 42px; border-radius: 14px; }
 @media (max-width: 900px) {
   .chat-side.mobile-drawer { background: linear-gradient(145deg, rgba(18, 32, 58, .92), rgba(6, 12, 27, .95)); }
   .conversa-topo { background: rgba(13, 22, 42, .74); }
