@@ -800,7 +800,6 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
           <button type="button" className="clipe" title="Anexar imagem ou arquivo (também dá para colar ou arrastar)" aria-label="Anexar imagem ou arquivo" disabled={pensando || anexos.length >= 10} onClick={() => seletor.current?.click()}>
             <span aria-hidden="true">+</span>
           </button>
-          <span className="entrada-agente" aria-hidden="true">Agent</span>
           <input
             ref={seletor}
             type="file"
@@ -818,7 +817,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             onChange={(e) => setTexto(e.target.value)}
             onKeyDown={tecla}
             onPaste={colar}
-            placeholder={pensando ? 'A IA está respondendo…' : 'Ask anything. @ para mencionar, / para ações'}
+            placeholder={pensando ? 'A IA está respondendo…' : 'Escreva sua mensagem…'}
             disabled={pensando}
           />
           <BotaoDitado texto={texto} onTexto={setTexto} desativado={pensando || ocupado} pararRef={pararDitado} />

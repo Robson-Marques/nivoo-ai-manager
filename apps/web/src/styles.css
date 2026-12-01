@@ -151,9 +151,6 @@ textarea { resize: vertical; line-height: 1.5; }
 .progresso button.link, .mem-item button.link { color: var(--muted); padding: 0 4px; text-decoration: underline; font-size: 12px; }
 .dica { color: var(--muted); text-align: center; margin-top: 10vh; }
 .chip { margin: 4px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 18px; }
-.entrada { padding: 10px clamp(18px, 3vw, 56px) 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px; max-width: 1580px; width: 100%; margin: 0 auto; box-sizing: border-box; }
-.entrada .error { grid-column: 1 / -1; }
-.entrada textarea { resize: none; font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
 .painel { border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
 .painel .abas { display: flex; border-bottom: 1px solid var(--line); }
 .painel .abas .tab { flex: 1; padding: 10px 6px; font-size: 13px; }
@@ -307,7 +304,6 @@ textarea { resize: vertical; line-height: 1.5; }
   .conexao-painel { margin-left: 16px; }
 }
 /* Anexos no chat */
-.entrada { grid-template-columns: auto 1fr auto auto; align-items: end; }
 /* Ditado: microfone ao lado do Enviar; ligado fica vermelho e pulsando. */
 .entrada .microfone { width: 42px; height: 42px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--panel); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; }
 .entrada .microfone:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
@@ -783,40 +779,7 @@ button:focus-visible, a:focus-visible {
 .entrada-caixa h1 .marca-sistema { text-shadow: 0 0 24px rgba(133, 202, 255, .38); }
 .entrada-caixa input { min-height: 42px; border-radius: 14px; }
 .entrada-caixa button { min-height: 42px; border-radius: 14px; }
-.entrada {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
-  grid-template-rows: minmax(42px, auto) auto;
-  align-items: end;
-  gap: 8px;
-  width: min(780px, calc(100% - 32px));
-  max-width: 780px;
-  min-height: 84px;
-  margin: 0 auto 14px;
-  padding: 12px 14px 10px;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 27px;
-  background: linear-gradient(145deg, rgba(17,17,22,.88), rgba(29,21,36,.78));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), inset 0 -12px 30px rgba(0,0,0,.16), 0 0 0 1px rgba(255,72,205,.14), 0 20px 48px rgba(0,0,0,.36), 0 0 32px rgba(255,62,203,.24);
-  backdrop-filter: blur(26px) saturate(155%);
-  -webkit-backdrop-filter: blur(26px) saturate(155%);
-}
-.entrada::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  z-index: -1;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(90deg, rgba(94,255,203,.62), rgba(255,68,211,.9), rgba(255,198,75,.55));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: .78;
-  pointer-events: none;
-}
-.entrada .error, .entrada .anexos-pendentes { grid-column: 1 / -1; }
+.entrada .error, .entrada .anexos-pendentes { width: 100%; }
 .entrada textarea {
   grid-column: 1 / -1;
   grid-row: 1;
@@ -832,7 +795,7 @@ button:focus-visible, a:focus-visible {
 .entrada textarea:focus { outline: none; }
 .entrada textarea::placeholder { color: rgba(255,255,255,.48); }
 .entrada .clipe, .entrada .microfone {
-  align-self: end;
+  align-self: center;
   width: 28px;
   height: 28px;
   min-height: 28px;
@@ -844,39 +807,7 @@ button:focus-visible, a:focus-visible {
   border: 1px solid rgba(255,255,255,.18);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.22);
 }
-.entrada .clipe { grid-column: 1; grid-row: 2; }
-.entrada-agente {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: center;
-  padding: 5px 11px;
-  border: 1px solid rgba(255,255,255,.12);
-  border-radius: 999px;
-  background: rgba(255,255,255,.08);
-  color: rgba(255,255,255,.64);
-  font-size: .72rem;
-  line-height: 1;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
-}
-.entrada .microfone { grid-column: 4; grid-row: 2; }
-.entrada > button:last-child {
-  grid-column: 5;
-  grid-row: 2;
-  align-self: end;
-  width: 30px;
-  height: 30px;
-  min-height: 30px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 0;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,77,214,.28));
-}
-.entrada > button:last-child::after { content: '↑'; font-size: 18px; line-height: 1; }
-.entrada .clipe:hover, .entrada .microfone:hover, .entrada > button:last-child:hover { transform: translateY(-1px); }
-.entrada { display: block; width: min(780px, calc(100% - 32px)); max-width: 780px; min-height: 0; padding: 0; margin: 0 auto 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.entrada::before { display: none; }
+.entrada { display: block; width: min(1120px, calc(100% - 32px)); max-width: 1120px; min-height: 0; padding: 0; margin: 0 auto 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .entrada-lens-shell {
   position: relative;
   width: 100%;
@@ -900,7 +831,7 @@ button:focus-visible, a:focus-visible {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-rows: minmax(42px, auto) auto;
   align-items: end;
   gap: 8px;
@@ -962,20 +893,28 @@ button:focus-visible, a:focus-visible {
   pointer-events: none;
 }
 .entrada-lens-content .clipe { grid-column: 1; grid-row: 2; }
-.entrada-lens-content .entrada-agente { grid-column: 2; grid-row: 2; }
-.entrada-lens > input[type='file'] { display: none; }
+.entrada-lens-content > input[type='file'] { display: none; }
 .entrada-lens-content textarea { grid-column: 1 / -1; grid-row: 1; }
-.entrada-lens-content .microfone { display: none; }
-.entrada-lens-content > button:last-child { grid-column: 4; grid-row: 2; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; font-size: 0; display: grid; place-items: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.2); }
+.entrada-lens-content .microfone { grid-column: 3; grid-row: 2; display: grid; place-items: center; align-self: center; justify-self: center; }
+.entrada-lens-content > button:last-child { grid-column: 4; grid-row: 2; width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; font-size: 0; line-height: 1; display: grid; place-items: center; align-self: center; justify-self: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 14px rgba(0,0,0,.2); }
 .entrada-lens-content > button:last-child::after { content: '↑'; font-size: 18px; line-height: 1; }
-.entrada-lens-content .clipe, .entrada-lens-content .microfone { z-index: 1; }
-.entrada-lens-content .entrada-agente { z-index: 1; }
+.entrada-lens-content .clipe { z-index: 1; justify-self: center; line-height: 1; }
+.entrada-lens-content .clipe span { display: block; line-height: 1; }
+.entrada-lens-content .microfone { z-index: 1; }
 .entrada-lens-content > button:last-child { z-index: 1; }
 @media (max-width: 600px) {
-  .entrada { width: calc(100% - 18px); margin-bottom: max(7px, env(safe-area-inset-bottom)); }
+  .entrada { width: calc(100% - 18px); max-width: none; margin-bottom: max(7px, env(safe-area-inset-bottom)); }
   .entrada-lens-shell { min-height: 82px; }
   .entrada-lens-content { min-height: 82px; padding: 11px 12px 9px; gap: 6px; }
   .entrada-lens-content textarea { min-height: 40px; font-size: 16px; }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .entrada { width: calc(100% - 18px); max-width: none; }
+}
+@media (orientation: landscape) and (max-width: 900px) {
+  .entrada-lens-shell { min-height: 76px; }
+  .entrada-lens-content { min-height: 76px; }
+  .entrada-lens-content textarea { max-height: 20dvh; }
 }
 @media (max-width: 900px) {
   .chat-side.mobile-drawer { background: linear-gradient(145deg, rgba(37, 37, 45, .92), rgba(8, 8, 12, .95)); }
