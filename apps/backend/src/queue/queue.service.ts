@@ -18,7 +18,7 @@ const MAX_RECOVERIES = 5;
  * em UTC). NUNCA usar `now()` contra essas colunas: `now()` vira hora LOCAL da sessão do PostgreSQL
  * (ex.: America/Sao_Paulo, -3 h) e a fila deixava tarefas novas paradas por 3 horas.
  */
-const AGORA_UTC = Prisma.raw(`(clock_timestamp() AT TIME ZONE 'UTC')`);
+const AGORA_UTC = Prisma.sql`(clock_timestamp() AT TIME ZONE 'UTC')`;
 
 /**
  * Fila persistente em PostgreSQL. Reivindicação com FOR UPDATE SKIP LOCKED e lease renovável.
