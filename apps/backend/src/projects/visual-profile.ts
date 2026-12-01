@@ -12,6 +12,9 @@ export interface VisualProfileV1 {
   styleId?: string;
   glassVariantId?: string;
   paletteId?: string;
+  /** Optional user-selected seed. The catalog remains the structural pattern;
+   * this color deterministically derives the complete light/dark family. */
+  accentColor?: string;
   backgroundId?: string;
   layoutId?: string;
   fonts?: { heading?: string; body?: string; mono?: string };
@@ -20,7 +23,7 @@ export interface VisualProfileV1 {
   usage?: 'desktop' | 'mobile' | 'both';
 }
 
-const FIELDS=['schemaVersion','mode','styleId','glassVariantId','paletteId','backgroundId','layoutId','fonts','theme','density','usage'];
+const FIELDS=['schemaVersion','mode','styleId','glassVariantId','paletteId','accentColor','backgroundId','layoutId','fonts','theme','density','usage'];
 const FONT_FIELDS=['heading','body','mono'];
 function objectValue(value:unknown):Record<string,unknown>{
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('O perfil visual deve ser um objeto.');
@@ -32,6 +35,10 @@ function onlyFields(value:Record<string,unknown>,fields:readonly string[]):void{
 function idValue(value:unknown):string{
   if(typeof value!=='string'||!/^[a-z0-9][a-z0-9-]{0,63}$/.test(value))throw Error('Identificador visual inválido.');
   return value;
+}
+function hexColor(value:unknown):string{
+  if(typeof value!=='string'||!/^#[0-9a-f]{6}$/i.test(value))throw Error('Cor visual inválida. Use o formato #RRGGBB.');
+  return value.toUpperCase();
 }
 function enumValue<T extends string>(value:unknown,choices:readonly T[]):T{
   if(typeof value!=='string'||!choices.includes(value as T))throw Error('Opção visual inválida.');
@@ -48,6 +55,7 @@ export function parseVisualProfile(value:unknown):VisualProfileV1|null{
   if('styleId' in v)out.styleId=idValue(v.styleId);
   if('glassVariantId' in v)out.glassVariantId=idValue(v.glassVariantId);
   if('paletteId' in v)out.paletteId=idValue(v.paletteId);
+  if('accentColor' in v)out.accentColor=hexColor(v.accentColor);
   if('backgroundId' in v)out.backgroundId=idValue(v.backgroundId);
   if('layoutId' in v)out.layoutId=idValue(v.layoutId);
   if('theme' in v)out.theme=enumValue(v.theme,['light','dark','system'] as const);
@@ -104,7 +112,7 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
     '## Perfil visual do projeto — revisão '+revision,
     p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha referências explícitas do catálogo.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
     ...([
-      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Paleta',p.paletteId],['Fundo',p.backgroundId],['Layout',p.layoutId],
+      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
       ['Fonte de títulos',p.fonts?.heading],['Fonte de texto',p.fonts?.body],['Fonte monoespaçada',p.fonts?.mono],
       ['Tema',p.theme],['Densidade',p.density],['Uso',p.usage],
     ].filter(([,v])=>v!==undefined).map(([k,v])=>'- '+k+': '+v)),

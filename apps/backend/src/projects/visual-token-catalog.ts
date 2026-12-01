@@ -7,6 +7,36 @@ export interface VisualPalette {
   id:string; name:string; description:string;
   light:ColorTokens; dark:ColorTokens;
 }
+
+type Hsl=[number,number,number];
+function hexRgb(hex:string):[number,number,number]{const n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255];}
+function rgbHsl(hex:string):Hsl{
+  const [r0,g0,b0]=hexRgb(hex).map(v=>v/255),max=Math.max(r0,g0,b0),min=Math.min(r0,g0,b0),d=max-min,l=(max+min)/2;
+  if(!d)return [0,0,l];
+  const s=d/(1-Math.abs(2*l-1));let h=0;
+  if(max===r0)h=((g0-b0)/d)%6;else if(max===g0)h=(b0-r0)/d+2;else h=(r0-g0)/d+4;
+  return [(h*60+360)%360,s,l];
+}
+function hslHex([h,s,l]:Hsl):string{
+  const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  const [r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return '#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function clamp(value:number,min:number,max:number):number{return Math.min(max,Math.max(min,value));}
+function familyColor(seed:string,lightness:number,saturation:number):string{const [h,s]=rgbHsl(seed);return hslHex([h,clamp(Math.max(s,saturation),.18,.9),clamp(lightness,0.04,.98)]);}
+export function resolveVisualPalette(palette:VisualPalette,accentColor?:string):VisualPalette{
+  if(!accentColor||!/^#[0-9A-F]{6}$/i.test(accentColor))return palette;
+  const [h,s]=rgbHsl(accentColor);
+  const lightAccent=hslHex([h,clamp(Math.max(s,.72),.5,.95),clamp(rgbHsl(accentColor)[2],.42,.60)]);
+  const darkAccent=hslHex([h,clamp(Math.max(s,.68),.5,.95),clamp(rgbHsl(accentColor)[2]+.12,.58,.82)]);
+  const light={...palette.light,
+    background:familyColor(accentColor,.975,.30),surface:familyColor(accentColor,.995,.24),surfaceRaised:familyColor(accentColor,.965,.34),
+    text:familyColor(accentColor,.12,.28),muted:familyColor(accentColor,.38,.25),border:familyColor(accentColor,.80,.46),controlBorder:familyColor(accentColor,.58,.62),accent:lightAccent,onAccent:rgbHsl(lightAccent)[2]>.58?'#160711':'#FFFFFF',focus:lightAccent};
+  const dark={...palette.dark,
+    background:familyColor(accentColor,.055,.38),surface:familyColor(accentColor,.105,.34),surfaceRaised:familyColor(accentColor,.16,.42),
+    text:familyColor(accentColor,.96,.22),muted:familyColor(accentColor,.72,.28),border:familyColor(accentColor,.30,.48),controlBorder:familyColor(accentColor,.62,.68),accent:darkAccent,onAccent:rgbHsl(darkAccent)[2]>.62?'#160711':'#FFFFFF',focus:darkAccent};
+  return {...palette,light,dark,description:palette.description+' · família cromática ajustável'};
+}
 export interface DensityTokens {
   id:'compact'|'balanced'|'spacious'; name:string;
   spacing:Record<'xs'|'sm'|'md'|'lg'|'xl',number>;
@@ -36,9 +66,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#1D4ED8",
+      "accent": "#2563EB",
       "onAccent": "#FFFFFF",
-      "focus": "#1D4ED8"
+      "focus": "#2563EB"
     },
     "dark": {
       "background": "#10141C",
@@ -52,9 +82,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#93C5FD",
+      "accent": "#58B5FF",
       "onAccent": "#10141C",
-      "focus": "#93C5FD"
+      "focus": "#58B5FF"
     }
   },
   {
@@ -73,9 +103,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#047857",
+      "accent": "#00B77B",
       "onAccent": "#FFFFFF",
-      "focus": "#047857"
+      "focus": "#00B77B"
     },
     "dark": {
       "background": "#10141C",
@@ -89,9 +119,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#6EE7B7",
+      "accent": "#63F5BC",
       "onAccent": "#10141C",
-      "focus": "#6EE7B7"
+      "focus": "#63F5BC"
     }
   },
   {
@@ -110,9 +140,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#6D28D9",
+      "accent": "#8B5CF6",
       "onAccent": "#FFFFFF",
-      "focus": "#6D28D9"
+      "focus": "#8B5CF6"
     },
     "dark": {
       "background": "#10141C",
@@ -126,9 +156,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#C4B5FD",
+      "accent": "#C084FC",
       "onAccent": "#10141C",
-      "focus": "#C4B5FD"
+      "focus": "#C084FC"
     }
   },
   {
@@ -184,9 +214,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#BE123C",
+      "accent": "#FF2F7D",
       "onAccent": "#FFFFFF",
-      "focus": "#BE123C"
+      "focus": "#FF2F7D"
     },
     "dark": {
       "background": "#10141C",
@@ -200,9 +230,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#FDA4AF",
+      "accent": "#FF8AB8",
       "onAccent": "#10141C",
-      "focus": "#FDA4AF"
+      "focus": "#FF8AB8"
     }
   },
   {
@@ -221,9 +251,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#C2410C",
+      "accent": "#FF7A18",
       "onAccent": "#FFFFFF",
-      "focus": "#C2410C"
+      "focus": "#FF7A18"
     },
     "dark": {
       "background": "#10141C",
@@ -237,9 +267,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#FDBA74",
+      "accent": "#FFB45C",
       "onAccent": "#10141C",
-      "focus": "#FDBA74"
+      "focus": "#FFB45C"
     }
   },
   {
@@ -295,9 +325,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#A21CAF",
+      "accent": "#E11D8A",
       "onAccent": "#FFFFFF",
-      "focus": "#A21CAF"
+      "focus": "#E11D8A"
     },
     "dark": {
       "background": "#10141C",
@@ -311,9 +341,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#F0ABFC",
+      "accent": "#FF8BCE",
       "onAccent": "#10141C",
-      "focus": "#F0ABFC"
+      "focus": "#FF8BCE"
     }
   },
   {
@@ -332,9 +362,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#4338CA",
+      "accent": "#4F46E5",
       "onAccent": "#FFFFFF",
-      "focus": "#4338CA"
+      "focus": "#4F46E5"
     },
     "dark": {
       "background": "#10141C",
@@ -348,9 +378,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#A5B4FC",
+      "accent": "#8B9DFF",
       "onAccent": "#10141C",
-      "focus": "#A5B4FC"
+      "focus": "#8B9DFF"
     }
   },
   {
@@ -369,9 +399,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#92400E",
       "danger": "#B91C1C",
       "info": "#1D4ED8",
-      "accent": "#9F1239",
+      "accent": "#D10B4B",
       "onAccent": "#FFFFFF",
-      "focus": "#9F1239"
+      "focus": "#D10B4B"
     },
     "dark": {
       "background": "#10141C",
@@ -385,9 +415,9 @@ export const VISUAL_PALETTES:readonly VisualPalette[]=[
       "warning": "#FCD34D",
       "danger": "#FCA5A5",
       "info": "#93C5FD",
-      "accent": "#FB7185",
+      "accent": "#FF7A9B",
       "onAccent": "#10141C",
-      "focus": "#FB7185"
+      "focus": "#FF7A9B"
     }
   }
 ];

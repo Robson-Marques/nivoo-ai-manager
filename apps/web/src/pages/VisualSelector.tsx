@@ -1,6 +1,6 @@
 import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { api } from '../api';
-import { buildVisualSelection,emptyChoices,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant } from './visual-selection';
+import { buildVisualSelection,emptyChoices,resolveVisualPalette,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant } from './visual-selection';
 import './VisualSelector.css';
 import { NivooGlassRoot,NivooGlassSurface,NivooGlassBackdrop } from '../vendor/liqui/nivoo';
 import './VisualFonts.css';
@@ -27,6 +27,9 @@ const CLIENTS=[
   {id:'CLI-0021',name:'Lucas Ribeiro',email:'lucas@example.test',status:'Inativo',date:'20/11/2026'},
 ] as const;
 const SCREENS:readonly {id:PreviewScreen;label:string}[]=[{id:'dashboard',label:'Visão geral'},{id:'clients',label:'Clientes'},{id:'form',label:'Formulário'}];
+const RECOMMENDED_BACKGROUNDS:Record<string,string>={
+  'ocean-blue':'electric-azure',emerald:'aurora-turquoise',violet:'violet-luminous',graphite:'neutral-mineral',ruby:'ruby-nocturne',amber:'citrus-sunset',teal:'aurora-turquoise',magenta:'ruby-nocturne',indigo:'electric-azure',bordeaux:'ruby-nocturne'
+};
 type GlassOptics={frost:number;blur:number;refraction:number;bezel:number};
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
@@ -91,7 +94,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(glass){
     // Only the original optical engine draws the lens. This background supplies
     // visible edges to refract and is not an imitation of an optical surface.
-    const backdrop=<NivooGlassBackdrop dark={dark} background={scene.base} accent={scene.glow} secondary={scene.secondary}/>;
+    const backdrop=<NivooGlassBackdrop dark={dark} background={scene.base} accent={colors.accent} secondary={scene.secondary}/>;
     return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</NivooGlassRoot>;
   }
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
@@ -125,7 +128,7 @@ export function VisualSelector({questions,onConfirm}:Props){
     }).catch(e=>{if(live)setErro(e instanceof Error?e.message:'Não foi possível carregar o catálogo visual.');}).finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
   },[retry]);
-  const choose=(key:keyof Choices,id:string)=>{setChoices(c=>({...c,[key]:id,...(key==='style'&&id!=='liquid-glass'?{glassVariant:''}:{})}));if(key==='style')setDark(catalog?.styles.find(s=>s.id===id)?.preferredTheme==='dark');};
+  const choose=(key:keyof Choices,id:string)=>{setChoices(c=>({...c,[key]:id,...(key==='style'&&id!=='liquid-glass'?{glassVariant:''}:{}),...(key==='palette'&&!c.background?{background:RECOMMENDED_BACKGROUNDS[id]??'neutral-mineral'}:{})}));if(key==='style')setDark(catalog?.styles.find(s=>s.id===id)?.preferredTheme==='dark');};
   const chooseGlass=(id:string)=>{setChoices(c=>({...c,style:'liquid-glass',glassVariant:id}));setDark(id==='dark-glass');};
   const send=async(profile:VisualProfile)=>{
     if(sending.current)return;
@@ -137,7 +140,8 @@ export function VisualSelector({questions,onConfirm}:Props){
   const profile=buildVisualSelection(choices,questions,catalog);
   const missingFonts=profile?.fonts?Object.values(profile.fonts).filter(id=>id&&LOCAL_FONTS.some(f=>f.id===id)&&fontStates[id]!=='ready'):[];
   const style=catalog.styles.find(s=>s.id===choices.style)??catalog.styles.find(s=>s.id==='corporate')??catalog.styles[0];
-  const palette=catalog.palettes.find(p=>p.id===choices.palette)??catalog.palettes.find(p=>p.id==='ocean-blue')??catalog.palettes[0];
+  const basePalette=catalog.palettes.find(p=>p.id===choices.palette)??catalog.palettes.find(p=>p.id==='ocean-blue')??catalog.palettes[0];
+  const palette=resolveVisualPalette(basePalette,choices.accentColor||undefined);
   const background=catalog.backgrounds.find(b=>b.id===choices.background)??catalog.backgrounds.find(b=>b.id==='neutral-mineral')??catalog.backgrounds[0];
   const variant=catalog.glassVariants.find(v=>v.id===choices.glassVariant);
   const pairing=catalog.pairings.find(p=>p.id===choices.typography);
@@ -153,7 +157,8 @@ export function VisualSelector({questions,onConfirm}:Props){
         <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia catalogada',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}>{q.id==='typography'&&<small>Famílias, papéis e combinação tipográfica são referências locais/licenciadas do catálogo.</small>}</ChoiceField>
         {q.id==='style'&&choices.style==='liquid-glass'&&<ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/>}
       </div>)}
-      <ChoiceField label="Paleta de cores (fundo, superfície e destaque)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
+      <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
+      <div className="nv-vs-field nv-vs-color-field"><label><strong>Cor base ajustável</strong><input type="color" value={choices.accentColor||basePalette.light.accent} onChange={e=>setChoices(c=>({...c,accentColor:e.target.value}))}/></label><small>A cor escolhida gera automaticamente fundos, superfícies, bordas, texto, glow e contraste claro/escuro dentro do padrão selecionado.</small></div>
       <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${background.light.base},${background.light.secondary},${background.light.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
       <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>

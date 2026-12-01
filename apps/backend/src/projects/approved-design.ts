@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import { writeSessionContextFile } from '../common/session-context-file';
 import { parseVisualProfile } from './visual-profile';
 import { findGlassVariant } from './visual-style-catalog';
-import { findVisualPalette, STYLE_FOUNDATIONS, VISUAL_DENSITIES } from './visual-token-catalog';
+import { findVisualPalette, resolveVisualPalette, STYLE_FOUNDATIONS, VISUAL_DENSITIES } from './visual-token-catalog';
 import { findVisualBackground } from './visual-background-catalog';
 import { VISUAL_FONTS } from './visual-typography-catalog';
 import { LIQUI_UPSTREAM_COMMIT, LIQUID_GLASS_TEMPLATE_VERSION, liquidGlassTemplateContext } from './liquid-glass-template';
@@ -25,7 +25,7 @@ export function approvedDesign(value:unknown, revision:number) {
   return {
     schemaVersion:1,revision,profile:p,
     engine:{name:'liqui-design',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
-    colors:{light:palette.light,dark:palette.dark},backgrounds:{light:background.light,dark:background.dark},density,foundation,
+    colors:resolveVisualPalette(palette,p.accentColor),backgrounds:{light:background.light,dark:background.dark},density,foundation,
     fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},
   };
 }
@@ -58,7 +58,7 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
     '  vars["--nv-border-width"]=approvedDesign.foundation.borderWidth+"px";',
     '  vars["--nv-liqui-solid"]=colors.surface;vars["--nv-liqui-text"]=colors.text;',
     '  const background=approvedDesign.backgrounds[dark?"dark":"light"];',
-    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop dark={dark} background={background.base} accent={background.glow} secondary={background.secondary}/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
+    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop dark={dark} background={background.base} accent={colors.accent} secondary={background.secondary}/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
     '}',
     'export { NivooGlassSurface as ApprovedDesignSurface };',
     '',

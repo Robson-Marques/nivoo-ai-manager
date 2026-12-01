@@ -8,8 +8,8 @@ describe('Módulo de design aprovado',()=>{
   it('resolve escolhas reais e conserva os tokens da paleta sem inventar defaults',()=>{
     const d=approvedDesign(profile,7)!;
     expect(d.profile.glassVariantId).toBe('crystal-glass');
-    expect(d.colors.light.accent).toBe('#6D28D9');
-    expect(d.colors.dark.accent).toBe('#C4B5FD');
+    expect(d.colors.light.accent).toBe('#8B5CF6');
+    expect(d.colors.dark.accent).toBe('#C084FC');
     expect(d.backgrounds.light.glow).toBe('#7C3AED');
     expect(d.fonts.heading).toContain('IBM Plex Serif');
     expect(d.fonts.body).toContain('IBM Plex Sans');
@@ -26,6 +26,13 @@ describe('Módulo de design aprovado',()=>{
     expect(liquidGlassIntent('Ajustar componente React','liquid-glass')).toBe(true);
     expect(liquidGlassIntent('Corrigir consulta SQL no backend','liquid-glass')).toBe(false);
     expect(liquidGlassIntent('Remover Liquid Glass do frontend','liquid-glass')).toBe(false);
+  });
+  it('deriva uma família cromática completa a partir da cor escolhida',()=>{
+    const d=approvedDesign({...profile,accentColor:'#FF2F7D'},7)!;
+    expect(d.profile.accentColor).toBe('#FF2F7D');
+    expect(d.colors.light.accent).not.toBe('#6D28D9');
+    expect(d.colors.light.background).not.toBe('#F5F7FA');
+    expect(d.colors.dark.background).not.toBe('#10141C');
   });
   it('materializa o adaptador, o motor, as fontes e licenças juntos',()=>{
     const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'nivoo-design-'));
