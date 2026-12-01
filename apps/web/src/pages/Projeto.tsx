@@ -12,6 +12,7 @@ import { SeletorModelo } from '../Pecas';
 import { VisualSelector } from './VisualSelector';
 import { PreviaRemota } from './PreviaRemota';
 import { validQuestions,type VisualProfile } from './visual-selection';
+import { Glass } from '@samasante/liquid-glass';
 
 /**
  * Projeto: conversa com a IA escolhida, presa ao "fine-tune do projeto" (regras do agente + regras do
@@ -785,6 +786,12 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
               ))}
             </div>
           )}
+          <Glass
+            className="entrada-lens"
+            radius={27}
+            behind="#101016"
+            optics={{ strength: .22, depth: .9, curvature: .34, dispersion: .58, frost: 1.2, saturate: 1.35, brightness: .08, specular: 1.35, sheen: 1.35, sheenWidth: 5, sheenFalloff: 1.8, sheenAngle: -52, glow: 1.1, glowSpread: .42, glowFalloff: 2, bend: .82, bendWidth: .14, splay: .08 }}
+          >
           <button type="button" className="clipe" title="Anexar imagem ou arquivo (também dá para colar ou arrastar)" aria-label="Anexar imagem ou arquivo" disabled={pensando || anexos.length >= 10} onClick={() => seletor.current?.click()}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7" /></svg>
           </button>
@@ -813,6 +820,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
           <button disabled={ocupado || pensando || midiaSubindo || (!texto.trim() && !anexos.length && !temMidiaEnviada)}>
             {midiaSubindo ? 'Anexando…' : ocupado ? 'Enviando…' : 'Enviar'}
           </button>
+          </Glass>
         </form>
         </>
         )}
