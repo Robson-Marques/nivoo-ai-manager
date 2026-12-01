@@ -2,6 +2,7 @@ import { findVisualStyle,findGlassVariant } from './visual-style-catalog';
 import { visualFontSupports,selectedTypographyContext,type FontRole } from './visual-typography-catalog';
 import { findVisualPalette,selectedTokenContext } from './visual-token-catalog';
 import { findVisualBackground } from './visual-background-catalog';
+import { findGlassComposition } from './visual-glass-composition-catalog';
 
 /** Stable contract for visual preferences. Style membership is validated on
  * new writes, as are font roles and palette IDs; layout follows later.
@@ -11,6 +12,7 @@ export interface VisualProfileV1 {
   mode: 'guided' | 'delegated';
   styleId?: string;
   glassVariantId?: string;
+  glassCompositionId?: string;
   paletteId?: string;
   /** Optional user-selected seed. The catalog remains the structural pattern;
    * this color deterministically derives the complete light/dark family. */
@@ -23,7 +25,7 @@ export interface VisualProfileV1 {
   usage?: 'desktop' | 'mobile' | 'both';
 }
 
-const FIELDS=['schemaVersion','mode','styleId','glassVariantId','paletteId','accentColor','backgroundId','layoutId','fonts','theme','density','usage'];
+const FIELDS=['schemaVersion','mode','styleId','glassVariantId','glassCompositionId','paletteId','accentColor','backgroundId','layoutId','fonts','theme','density','usage'];
 const FONT_FIELDS=['heading','body','mono'];
 function objectValue(value:unknown):Record<string,unknown>{
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('O perfil visual deve ser um objeto.');
@@ -54,6 +56,7 @@ export function parseVisualProfile(value:unknown):VisualProfileV1|null{
   const out:VisualProfileV1={schemaVersion:1,mode:enumValue(v.mode,['guided','delegated'] as const)};
   if('styleId' in v)out.styleId=idValue(v.styleId);
   if('glassVariantId' in v)out.glassVariantId=idValue(v.glassVariantId);
+  if('glassCompositionId' in v)out.glassCompositionId=idValue(v.glassCompositionId);
   if('paletteId' in v)out.paletteId=idValue(v.paletteId);
   if('accentColor' in v)out.accentColor=hexColor(v.accentColor);
   if('backgroundId' in v)out.backgroundId=idValue(v.backgroundId);
@@ -86,6 +89,7 @@ export function parseVisualProfileUpdate(body:unknown):{expectedRevision:number;
   if(profile?.mode==='delegated')throw Error('A identidade visual precisa ser escolhida por referências do catálogo; delegação à IA foi removida.');
   if(profile?.styleId&&!findVisualStyle(profile.styleId))throw Error('Estilo visual não encontrado no catálogo.');
   if(profile?.glassVariantId&&(profile.styleId!=='liquid-glass'||!findGlassVariant(profile.glassVariantId)))throw Error('Variação de vidro inválida para o estilo selecionado.');
+  if(profile?.glassCompositionId&&(profile.styleId!=='liquid-glass'||!findGlassComposition(profile.glassCompositionId)))throw Error('Composição Liquid Glass inválida para o estilo selecionado.');
   if(profile?.paletteId&&!findVisualPalette(profile.paletteId))throw Error('Paleta visual não encontrada no catálogo.');
   if(profile?.backgroundId&&!findVisualBackground(profile.backgroundId))throw Error('Fundo visual não encontrado no catálogo.');
   const roles:readonly FontRole[]=['heading','body','mono'];
@@ -112,12 +116,13 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
     '## Perfil visual do projeto — revisão '+revision,
     p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha referências explícitas do catálogo.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
     ...([
-      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
+      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Composição Liquid Glass',p.glassCompositionId],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
       ['Fonte de títulos',p.fonts?.heading],['Fonte de texto',p.fonts?.body],['Fonte monoespaçada',p.fonts?.mono],
       ['Tema',p.theme],['Densidade',p.density],['Uso',p.usage],
     ].filter(([,v])=>v!==undefined).map(([k,v])=>'- '+k+': '+v)),
     ...(style?['- Direção do estilo '+style.name+': '+style.guidance]:p.styleId?['- Estilo não disponível no catálogo atual; preserve a identidade existente e solicite confirmação antes de substituí-lo.']:[]),
     ...(variant?['- Material '+variant.name+': '+variant.guidance+' Use a variante '+variant.id+' no motor Liqui Design; preserve o tema e a paleta escolhidos.']:p.glassVariantId?['- Variação de vidro indisponível ou incompatível; não aplique sem confirmação.']:[]),
+    ...(p.glassCompositionId&&findGlassComposition(p.glassCompositionId)?['- Composição Liquid Glass '+findGlassComposition(p.glassCompositionId)!.name+': '+findGlassComposition(p.glassCompositionId)!.guidance+' Kit de componentes catalogado: '+findGlassComposition(p.glassCompositionId)!.componentKit+'.']:p.glassCompositionId?['- Composição Liquid Glass indisponível; não aplique sem confirmação.']:[]),
     ...(p.styleId==='liquid-glass'?['- Identidade estrutural em todas as telas de interface no escopo, inclusive login/entrada: shell, navegação, painéis, tabelas, formulários, ações, menus, modais e estados seguem os mesmos tokens e material. Use NivooGlassRoot/NivooGlassSurface do pacote local e componha os componentes REAIS do registry (não reimplemente versões próprias nem simule vidro com CSS, nem entregue um cartão chapado isolado). Escolher Liquid Glass autoriza provisionar a pilha que os componentes exigem (React + TSX + Tailwind v4 + Base UI + dependências do registry); num projeto novo, monte-o já nessa pilha. Superfície opaca só em grade de dados densa e confirmação destrutiva, sem abandonar o tema — nunca uma tela inteira chapada.']:[]),
     ...selectedTypographyContext(p.fonts),
     ...selectedTokenContext(p.paletteId,p.theme,p.density,p.styleId),

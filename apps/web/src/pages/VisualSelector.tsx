@@ -1,6 +1,6 @@
 import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { api } from '../api';
-import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant } from './visual-selection';
+import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition } from './visual-selection';
 import './VisualSelector.css';
 import { NivooGlassRoot,NivooGlassSurface,NivooGlassBackdrop } from '../vendor/liqui/nivoo';
 import './VisualFonts.css';
@@ -48,7 +48,7 @@ function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:Gla
 function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;
 }
-function Preview({style,palette,background,dark,mobile,density,heading,body,mono,catalog,variant,fontStates,screen}:{style:Style;variant?:GlassVariant;fontStates:FontStates;palette:Palette;background:Catalog['backgrounds'][number];dark:boolean;mobile:boolean;density?:string;heading?:Font;body?:Font;mono?:Font;catalog:Catalog;screen:PreviewScreen}){
+function Preview({style,palette,background,dark,mobile,density,heading,body,mono,catalog,variant,composition,fontStates,screen}:{style:Style;variant?:GlassVariant;composition?:GlassComposition;fontStates:FontStates;palette:Palette;background:Catalog['backgrounds'][number];dark:boolean;mobile:boolean;density?:string;heading?:Font;body?:Font;mono?:Font;catalog:Catalog;screen:PreviewScreen}){
   const colors=dark?palette.dark:palette.light;
   const scene=dark?background.dark:background.light;
   const glass=style.id==='liquid-glass';
@@ -62,19 +62,24 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,
   } as CSSProperties;
   const variantId=material?.id??'frosted-glass';
-  const optics:GlassOptics=variantId==='crystal-glass'
+  let optics:GlassOptics=variantId==='crystal-glass'
     ? {frost:.18,blur:2,refraction:146,bezel:24,specular:.96,dispersion:.04,finish:'classic'}
     : variantId==='frosted-glass'
       ? {frost:.72,blur:9,refraction:104,bezel:18,specular:.62,finish:'classic'}
       : variantId==='dark-glass'
         ? {frost:.54,blur:8,refraction:96,bezel:23,specular:.78,finish:'classic'}
         : {frost:.22,blur:3,refraction:118,bezel:16,specular:.95,dispersion:.38,finish:'prism'};
-  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-optical':'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
+  if(composition?.id==='crystal-bubble')optics={...optics,refraction:176,bezel:30,dispersion:.68,finish:'prism'};
+  if(composition?.id==='glossy-dark')optics={...optics,frost:.42,blur:5,bezel:26,specular:1};
+  if(composition?.id==='frosted-white')optics={...optics,frost:.82,blur:12,bezel:22,specular:.55,dispersion:0,finish:'classic'};
+  if(composition?.id==='tinted-nature')optics={...optics,frost:.48,blur:7,bezel:28,specular:.88};
+  if(composition?.id==='aurora-navigation')optics={...optics,frost:.38,blur:6,bezel:26,specular:1,dispersion:.3,finish:'prism'};
+  const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-optical':'')+(composition?' nv-vs-composition-'+composition.id:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
   const navLinks=navItems.map(item=>{
     const active=screen===item.id||(screen==='form'&&item.id==='clients');
     const content=<><span aria-hidden="true">{item.glyph}</span> {item.label}</>;
-    return active&&glass?<GlassControl key={item.id} optics={optics} className="nv-vs-nav-control"><span className="nv-vs-nav-label">{content}</span></GlassControl>:<span key={item.id} className={active?'nv-vs-active':undefined}>{content}</span>;
+    return glass?<GlassControl key={item.id} optics={optics} className={['nv-vs-nav-control',active?'nv-vs-nav-active':''].filter(Boolean).join(' ')}><span className="nv-vs-nav-label">{content}</span></GlassControl>:<span key={item.id} className={active?'nv-vs-active':undefined}>{content}</span>;
   });
   const title=screen==='dashboard'?'Visão geral':screen==='clients'?'Clientes':'Novo cliente';
   const sampleData=<div className="nv-vs-demo-data-inner"><div className="nv-vs-data-toolbar">{glass?<><GlassFaux optics={optics}>⌕ Buscar cliente</GlassFaux><GlassFaux optics={optics}>Todos os status ▾</GlassFaux></>:<><span className="nv-vs-faux-input">⌕ Buscar cliente</span><span className="nv-vs-faux-input">Todos os status ▾</span></>}</div><div className="nv-vs-table-scroll"><table><thead><tr><th scope="col">Cliente</th><th scope="col">Status</th>{screen==='clients'&&<><th scope="col">Cadastro</th><th scope="col">Ações</th></>}</tr></thead><tbody>{CLIENTS.slice(0,screen==='dashboard'?3:4).map(client=><tr key={client.id}><td><strong>{client.name}</strong><small className="nv-vs-client-id">{client.id}</small>{screen==='clients'&&<small>{client.email}</small>}</td><td><SampleStatus status={client.status}/></td>{screen==='clients'&&<><td>{client.date}</td><td>Editar · ⋯</td></>}</tr>)}</tbody></table></div>{screen==='clients'&&<small>Mostrando 4 de 24 clientes · Página 1 de 6</small>}</div>;
@@ -98,7 +103,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     // Only the original optical engine draws the lens. This background supplies
     // visible edges to refract and is not an imitation of an optical surface.
     const backdrop=<NivooGlassBackdrop dark={dark} background={scene.base} accent={colors.accent} secondary={scene.secondary}/>;
-    return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</NivooGlassRoot>;
+    return <NivooGlassRoot variant={variantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop} className={className} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-kit={composition?.componentKit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</NivooGlassRoot>;
   }
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
 }
@@ -126,13 +131,14 @@ export function VisualSelector({questions,onConfirm}:Props){
     setLoading(true);setErro('');
     Promise.all([
       api<{version:number;styles:Catalog['styles'];glassVariants:Catalog['glassVariants']}>('/projects/visual-styles'),
+      api<{version:number;compositions:Catalog['glassCompositions']}>('/projects/visual-glass-compositions'),
       api<{version:number;fonts:Catalog['fonts']}>('/projects/visual-typography'),
       api<{version:number;palettes:Catalog['palettes'];densities:Catalog['densities'];foundations:Catalog['foundations']}>('/projects/visual-tokens'),
       api<{version:number;backgrounds:Catalog['backgrounds']}>('/projects/visual-backgrounds'),
-    ]).then(([s,f,t,b])=>{
+    ]).then(([s,c,f,t,b])=>{
       if(!live)return;
-      if(s.version!==1||f.version!==1||t.version!==1||b.version!==1||!s.styles.length||!Array.isArray(s.glassVariants)||!s.glassVariants.length||!t.palettes.length||!b.backgrounds.length)throw Error('Catálogo visual incompatível. Atualize a página.');
-      setCatalog({styles:s.styles,glassVariants:s.glassVariants,fonts:f.fonts,palettes:t.palettes,backgrounds:b.backgrounds,densities:t.densities,foundations:t.foundations});
+      if(s.version!==1||c.version!==1||f.version!==1||t.version!==1||b.version!==1||!s.styles.length||!Array.isArray(s.glassVariants)||!s.glassVariants.length||!c.compositions.length||!t.palettes.length||!b.backgrounds.length)throw Error('Catálogo visual incompatível. Atualize a página.');
+      setCatalog({styles:s.styles,glassVariants:s.glassVariants,glassCompositions:c.compositions,fonts:f.fonts,palettes:t.palettes,backgrounds:b.backgrounds,densities:t.densities,foundations:t.foundations});
     }).catch(e=>{if(live)setErro(e instanceof Error?e.message:'Não foi possível carregar o catálogo visual.');}).finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
   },[retry]);
@@ -140,7 +146,7 @@ export function VisualSelector({questions,onConfirm}:Props){
   useEffect(()=>{let live=true;const font=catalog?.fonts.find(f=>f.id===choices.typography);if(font?.id.startsWith('google-'))void loadImportedVisualFont({id:font.id,family:font.name}).then(state=>{if(live)setFontStates(s=>({...s,[font.id]:state}));});return ()=>{live=false;};},[catalog,choices.typography]);
   const searchGoogle=async()=>{setGoogleLoading(true);setErro('');try{const result=await api<{fonts:{id:string;name:string;license:string;source:string;installed:boolean}[]}>('/projects/visual-typography/google-catalog?q='+encodeURIComponent(googleQuery));setGoogleFonts(result.fonts);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível carregar o catálogo Google Fonts.');}finally{setGoogleLoading(false);}};
   const importGoogle=async(id:string)=>{setGoogleImporting(id);setErro('');try{const font=await api<{id:string}>('/projects/visual-typography/google-catalog/'+encodeURIComponent(id)+'/import','POST');setChoices(c=>({...c,typography:font.id}));setRetry(v=>v+1);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível instalar essa família.');}finally{setGoogleImporting('');}};
-  const choose=(key:keyof Choices,id:string)=>{const autoBackground=key==='palette'&&!choices.background?(RECOMMENDED_BACKGROUNDS[id]??'neutral-mineral'):'';setChoices(c=>({...c,[key]:id,...(key==='style'&&id!=='liquid-glass'?{glassVariant:''}:{}),...(key==='palette'&&!c.background?{background:autoBackground}:{})}));if(key==='style')setDark(catalog?.styles.find(s=>s.id===id)?.preferredTheme==='dark');if(key==='theme')setDark(id==='dark');if(autoBackground)setDark(DARK_BACKGROUND_IDS.has(autoBackground));if(key==='background')setDark(DARK_BACKGROUND_IDS.has(id));};
+  const choose=(key:keyof Choices,id:string)=>{const autoBackground=key==='palette'&&!choices.background?(RECOMMENDED_BACKGROUNDS[id]??'neutral-mineral'):'';setChoices(c=>({...c,[key]:id,...(key==='style'&&id!=='liquid-glass'?{glassVariant:'',glassComposition:''}:{}),...(key==='palette'&&!c.background?{background:autoBackground}:{})}));if(key==='style')setDark(catalog?.styles.find(s=>s.id===id)?.preferredTheme==='dark');if(key==='theme')setDark(id==='dark');if(autoBackground)setDark(DARK_BACKGROUND_IDS.has(autoBackground));if(key==='background')setDark(DARK_BACKGROUND_IDS.has(id));};
   const chooseGlass=(id:string)=>{setChoices(c=>({...c,style:'liquid-glass',glassVariant:id}));setDark(id==='dark-glass'||(choices.theme===''&&DARK_BACKGROUND_IDS.has(choices.background)));};
   const send=async(profile:VisualProfile)=>{
     if(sending.current)return;
@@ -158,6 +164,7 @@ export function VisualSelector({questions,onConfirm}:Props){
   const backgroundPreset=catalog.backgrounds.find(b=>b.id===choices.background)??catalog.backgrounds.find(b=>b.id==='neutral-mineral')??catalog.backgrounds[0];
   const background=resolveVisualBackground(backgroundPreset,palette.light.accent);
   const variant=catalog.glassVariants.find(v=>v.id===choices.glassVariant);
+  const composition=catalog.glassCompositions.find(v=>v.id===choices.glassComposition);
   const selectedFont=catalog.fonts.find(f=>f.id===choices.typography);
   const heading=catalog.fonts.find(f=>f.id===(selectedFont?.roles.includes('heading')?selectedFont.id:'system-sans'));
   const body=catalog.fonts.find(f=>f.id===(selectedFont?.roles.includes('body')?selectedFont.id:'system-sans'));
@@ -169,7 +176,7 @@ export function VisualSelector({questions,onConfirm}:Props){
     <fieldset className="nv-vs-config" disabled={saving} aria-label="Preferências visuais">
       {visualQuestions.map(q=><div key={q.id} className="nv-vs-question">
         <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia catalogada',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}>{q.id==='typography'&&<small>Famílias, papéis e combinação tipográfica são referências locais/licenciadas do catálogo.</small>}</ChoiceField>
-        {q.id==='style'&&choices.style==='liquid-glass'&&<ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/>}
+        {q.id==='style'&&choices.style==='liquid-glass'&&<><ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/><ChoiceField label="Composição Liquid Glass" value={choices.glassComposition} options={catalog.glassCompositions.map(v=>({id:v.id,label:v.name,description:v.description+' · '+v.componentKit}))} onChange={id=>choose('glassComposition',id)}/></>}
       </div>)}
       <div className="nv-vs-field nv-vs-google-field"><strong>Adicionar fonte do catálogo Google Fonts</strong><small>Pesquisa o catálogo oficial. A família é baixada uma vez, fica persistida no servidor e depois é carregada localmente na prévia.</small><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFonts.map(font=><div key={font.id} className="nv-vs-google-font"><span><strong>{font.name}</strong><small>{font.license} · fonte oficial{font.installed?' · já instalada':''}</small></span><button type="button" className="secondary" onClick={()=>void importGoogle(font.id)} disabled={!!googleImporting}>{googleImporting===font.id?(font.installed?'Carregando…':'Baixando…'):(font.installed?'Usar instalada':'Baixar e visualizar')}</button></div>)}</div>}</div>
       <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
@@ -177,13 +184,13 @@ export function VisualSelector({questions,onConfirm}:Props){
       <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${background.light.base},${background.light.secondary},${background.light.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
       <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>
-    <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style.name}{style.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)'):''}</small></div>
+    <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style.name}{style.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(composition?' · '+composition.name:''):''}</small></div>
       <div className="nv-vs-toolbar">
         <label className="nv-vs-screen-select">Tela de exemplo<select value={screen} onChange={e=>setScreen(e.target.value as PreviewScreen)}>{SCREENS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         <button type="button" className="secondary" aria-pressed={previewDark} disabled={choices.theme==='light'||choices.theme==='dark'} onClick={()=>setDark(v=>!v)}>{previewDark?'Escuro':'Claro'}</button>
         <button type="button" className="secondary" aria-pressed={previewMobile} disabled={choices.usage==='desktop'||choices.usage==='mobile'} onClick={()=>setDevice(v=>v==='desktop'?'mobile':'desktop')}>{previewMobile?'Celular':'Computador'}</button>
       </div>
-      <Preview fontStates={fontStates} style={style} variant={variant} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>
+      <Preview fontStates={fontStates} style={style} variant={variant} composition={composition} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>
       {selectedFont&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
       <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
     </div>
