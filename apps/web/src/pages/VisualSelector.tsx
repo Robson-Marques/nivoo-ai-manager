@@ -167,6 +167,7 @@ export function VisualSelector({questions,onConfirm}:Props){
       if(!live)return;
       if(s.version!==1||c.version!==1||r.version!==1||f.version!==1||t.version!==1||b.version!==1||!s.styles.length||!Array.isArray(s.glassVariants)||!s.glassVariants.length||!c.compositions.length||!r.references.length||!t.palettes.length||!b.backgrounds.length)throw Error('Catálogo visual incompatível. Atualize a página.');
       setCatalog({styles:s.styles,glassVariants:s.glassVariants,glassCompositions:c.compositions,glassReferences:r.references,fonts:f.fonts,palettes:t.palettes,backgrounds:b.backgrounds,densities:t.densities,foundations:t.foundations});
+      setChoices(current=>current.glassReference&&!r.references.some(reference=>reference.id===current.glassReference)?{...current,glassReference:''}:current);
     }).catch(e=>{if(live)setErro(e instanceof Error?e.message:'Não foi possível carregar o catálogo visual.');}).finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
   },[retry]);
