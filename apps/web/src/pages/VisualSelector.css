@@ -223,10 +223,9 @@
 .nv-vs-confirm{display:grid;gap:7px}
 .nv-vs-confirm button{width:100%}
 
-/* Reference compositions are local structural studies. They intentionally
- * replace the generic dashboard when a catalog reference is selected: the
- * preview follows the reference's hierarchy and module placement instead of
- * pretending that every image is a finance dashboard. */
+/* Catalog references are applied to the shared functional product shell.
+ * The live preview keeps navigation, pages and data modules intact; only the
+ * visual language, material and component treatment change. */
 .nv-vs-reference-stage{position:relative;isolation:isolate;display:grid;place-items:center;min-height:520px;overflow:hidden;padding:24px;border-radius:18px;color:#f7f7fb;background:#101116}
 .nv-vs-reference-stage::before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 20% 18%,color-mix(in srgb,var(--vs-accent) 24%,transparent),transparent 36%),radial-gradient(circle at 82% 86%,color-mix(in srgb,var(--vs-accent) 14%,transparent),transparent 44%)}
 .nv-vs-reference-stage::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.08),transparent 30%,rgba(255,255,255,.035) 58%,transparent 78%);mix-blend-mode:screen;opacity:.65}

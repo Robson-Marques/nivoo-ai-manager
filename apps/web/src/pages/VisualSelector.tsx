@@ -68,55 +68,6 @@ function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:Gla
 function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;
 }
-function ReferenceComposition({reference,optics}:{reference:GlassReference;optics:GlassOptics}){
-  const control=(children:ReactNode,className='')=><GlassControl optics={optics} className={className}>{children}</GlassControl>;
-  switch(reference.layout){
-    case 'pink-menu':
-      return <div className="nv-vs-reference-stage nv-vs-ref-pink-menu">
-        <div className="nv-ref-pink-menu-panel">
-          <div className="nv-ref-pink-profile"><span className="nv-ref-avatar">FD</span><div><strong>Figma Designs</strong><small>figma@designs.com</small></div><b>CREATOR</b></div>
-          <div className="nv-ref-pink-list">
-            <div className="nv-ref-pink-row"><span>♧</span><strong>Team Members</strong><small>18</small></div>
-            <div className="nv-ref-pink-row"><span>◎</span><strong>Project Goals</strong><small className="nv-ref-pink-status">● In Progress</small></div>
-            <div className="nv-ref-pink-row nv-ref-pink-row-active"><span>♜</span><strong>Milestones</strong><small>5 NEW</small></div>
-            <div className="nv-ref-pink-row"><span>▣</span><strong>Inbox</strong><small>2 Unread</small></div>
-            <div className="nv-ref-pink-row"><span>♧</span><strong>Notification</strong><small>3</small></div>
-          </div>
-          <div className="nv-ref-pink-divider" />
-          <div className="nv-ref-pink-row"><span>♙</span><strong>Security Settings</strong><small>Manage Access&nbsp; ›</small></div>
-          <div className="nv-ref-pink-row"><span>☼</span><strong>Dark Mode</strong><i className="nv-ref-pink-toggle" /></div>
-        </div>
-      </div>;
-    case 'ios-finance':
-      return <div className="nv-vs-reference-stage nv-vs-ref-ios-finance">
-        <div className="nv-ref-ios-orbit nv-ref-ios-orbit-a"/><div className="nv-ref-ios-orbit nv-ref-ios-orbit-b"/>
-        <div className="nv-ref-ios-module nv-ref-ios-module-left"><strong>DATA</strong><b>56.000</b><div className="nv-ref-ios-dots"><i/><i/><i/><i/><i/><i/></div><span className="nv-ref-ios-pill">$100</span></div>
-        <div className="nv-ref-ios-module nv-ref-ios-module-yellow"><div className="nv-ref-ios-tabs"><b>1D</b><b>1W</b><span>4M</span><span>8M</span></div><strong>VALUE</strong><b className="nv-ref-ios-yellow-value">$50+</b><svg viewBox="0 0 180 70" aria-hidden="true"><path d="M2 50 C22 20 38 58 58 38 S92 25 110 44 S145 14 178 28"/></svg><small>Jan&nbsp;&nbsp; Feb&nbsp;&nbsp; Mar&nbsp;&nbsp; Apr&nbsp;&nbsp; May&nbsp;&nbsp; Jun</small></div>
-        <div className="nv-ref-ios-module nv-ref-ios-module-calendar"><div className="nv-ref-ios-calendar-head"><strong>Period</strong><span>‹&nbsp;&nbsp;›</span></div><div className="nv-ref-ios-calendar-grid">{Array.from({length:28},(_,i)=><i key={i} className={i===15||i===17?'is-active':''}>{i+1}</i>)}</div></div>
-        <div className="nv-ref-ios-module nv-ref-ios-module-stats"><strong>Overview</strong><small>Selected period</small><div className="nv-ref-ios-stat-bars">{[45,70,53,88,62,78].map((height,i)=><i key={i} style={{height:height+'%'}} className={i===1||i===4?'is-accent':''}/>)}</div><div className="nv-ref-ios-legend"><span>● Income</span><span>● Spending</span></div></div>
-        <div className="nv-ref-ios-action"><span>✓</span><strong>Continue</strong><b>››</b></div>
-      </div>;
-    case 'glass-button':
-      return <div className="nv-vs-reference-stage nv-vs-ref-glass-button"><div className="nv-ref-button-haze"/><div className="nv-ref-single-button">{control(<strong>{reference.id==='glass-green-button'?'Send':'Get'}</strong>,'nv-ref-button-control')}</div></div>;
-    case 'tab-bar':
-      return <div className="nv-vs-reference-stage nv-vs-ref-tab-bar"><div className="nv-ref-tab-ghost"/><div className="nv-ref-tab-capsule">{['⌂','▣','✈','▤'].map((glyph,i)=><span key={glyph} className={i===1?'is-active':''}>{glyph}</span>)}</div></div>;
-    case 'energy-analytics':
-    case 'finance-mobile':
-      return <div className={['nv-vs-reference-stage',reference.layout==='energy-analytics'?'nv-vs-ref-energy':'nv-vs-ref-finance-mobile'].join(' ')}>{[0,1,2].map((index)=><div key={index} className="nv-ref-phone"><div className="nv-ref-phone-top"><span>{index===1?'Analytics':'Overview'}</span><i/></div><strong>{reference.layout==='energy-analytics'?(index===1?'€17.30':'€2.21'):(index===1?'€12,480':'€128.45')}</strong><div className="nv-ref-phone-chart">{[25,52,38,72,44,84,62].map((height,i)=><i key={i} style={{height:height+'%'}}/>)}</div><div className="nv-ref-phone-list"><span/><span/><span/><span/></div><div className="nv-ref-phone-dock"><b>⌂</b><b>◉</b><b>⌁</b><b>▣</b></div></div>)}</div>;
-    case 'home-bubble':
-      return <div className="nv-vs-reference-stage nv-vs-ref-home-bubble"><div className="nv-ref-bubble-scene"/>{['⌂','⌂'].map((glyph,i)=><div key={i} className="nv-ref-home-bubble">{control(<><b>{glyph}</b><span>Home</span></>,'nv-ref-home-control')}</div>)}</div>;
-    case 'minimal-navigation':
-      return <div className="nv-vs-reference-stage nv-vs-ref-minimal-nav"><div className="nv-ref-minimal-capsule">{['⌂','◎','▣','⚙'].map((glyph,i)=><span key={glyph} className={i===0?'is-active':''}>{glyph}</span>)}<span className="nv-ref-minimal-search">⌕</span></div></div>;
-    case 'toggle':
-      return <div className="nv-vs-reference-stage nv-vs-ref-toggle"><div className="nv-ref-toggle-track"><span className="nv-ref-toggle-knob">›</span></div></div>;
-    case 'nature-controls':
-      return <div className="nv-vs-reference-stage nv-vs-ref-nature"><div className="nv-ref-nature-blur"/><div className="nv-ref-nature-controls">{['◉','●','◐','☼','◌','◍'].map((glyph,i)=><span key={i} className={i===1?'is-active':''}>{glyph}</span>)}</div></div>;
-    case 'smart-home':
-      return <div className="nv-vs-reference-stage nv-vs-ref-smart-home"><div className="nv-ref-smart-title"><strong>Home</strong><span>⌁</span></div><div className="nv-ref-smart-controls">{['⌂','☼','◒','♫','◌','◉'].map((glyph,i)=><span key={i} className={i===0?'is-active':''}>{glyph}<small>{['Home','Light','Climate','Music','Focus','Media'][i]}</small></span>)}</div><div className="nv-ref-smart-slider"><i/><b/></div></div>;
-    default:
-      return null;
-  }
-}
 function Preview({style,palette,background,dark,mobile,density,heading,body,mono,catalog,variant,composition,reference,fontStates,screen}:{style:Style;variant?:GlassVariant;composition?:GlassComposition;reference?:GlassReference;fontStates:FontStates;palette:Palette;background:Catalog['backgrounds'][number];dark:boolean;mobile:boolean;density?:string;heading?:Font;body?:Font;mono?:Font;catalog:Catalog;screen:PreviewScreen}){
   const colors=dark?palette.dark:palette.light;
   const scene=dark?background.dark:background.light;
@@ -164,8 +115,10 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   });
   const title=screen==='dashboard'?'Visão geral':screen==='clients'?'Clientes':'Novo cliente';
   const sampleData=<div className="nv-vs-demo-data-inner"><div className="nv-vs-data-toolbar">{glass?<><GlassFaux optics={optics}>⌕ Buscar cliente</GlassFaux><GlassFaux optics={optics}>Todos os status ▾</GlassFaux></>:<><span className="nv-vs-faux-input">⌕ Buscar cliente</span><span className="nv-vs-faux-input">Todos os status ▾</span></>}</div><div className="nv-vs-table-scroll"><table><thead><tr><th scope="col">Cliente</th><th scope="col">Status</th>{screen==='clients'&&<><th scope="col">Cadastro</th><th scope="col">Ações</th></>}</tr></thead><tbody>{CLIENTS.slice(0,screen==='dashboard'?3:4).map(client=><tr key={client.id}><td><strong>{client.name}</strong><small className="nv-vs-client-id">{client.id}</small>{screen==='clients'&&<small>{client.email}</small>}</td><td><SampleStatus status={client.status}/></td>{screen==='clients'&&<><td>{client.date}</td><td>Editar · ⋯</td></>}</tr>)}</tbody></table></div>{screen==='clients'&&<small>Mostrando 4 de 24 clientes · Página 1 de 6</small>}</div>;
-  const referenceComposition=reference?.layout?<ReferenceComposition reference={reference} optics={optics}/>:null;
-  const children=referenceComposition??<>
+  // Every reference is applied to this same functional product surface.
+  // The catalog controls material, color, hierarchy and spacing; it must not
+  // replace the dashboard with an isolated artwork composition.
+  const children=<>
     <SampleSurface glass={glass} kind="nav" optics={optics}><span className="nv-vs-brand">{glass?<GlassControl optics={optics} className="nv-vs-brand-mark"><img src="/logo.png" alt="" className="nv-vs-brand-logo" /></GlassControl>:<i>N</i>}<strong>Workspace</strong></span><span className="nv-vs-online"><span className="nv-vs-dot"/> Online</span>{glass?<GlassControl optics={optics} className="nv-vs-avatar-shell"><span className="nv-vs-avatar">JD</span></GlassControl>:<span className="nv-vs-avatar">JD</span>}</SampleSurface>
     <div className="nv-vs-app-layout">
       <div className="nv-vs-sample-sidebar"><SampleSurface glass={glass} kind="side" optics={optics}>{navLinks}{glass?<GlassControl optics={optics} className="nv-vs-nav-control"><span className="nv-vs-nav-label">⚙ Ajustes</span></GlassControl>:<span>⚙ Ajustes</span>}</SampleSurface></div>
@@ -181,7 +134,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     </div>
     <div className="nv-vs-sample-dock"><SampleSurface glass={glass} kind="dock">{navLinks}</SampleSurface></div>
   </>;
-  if(glass)return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-kind={reference?.kind} data-nivoo-glass-kit={kit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
+  if(glass)return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-reference-layout={reference?.layout} data-nivoo-glass-kind={reference?.kind} data-nivoo-glass-kit={kit} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
   return <div className={className} data-style={style.id} data-mode={dark?'dark':'light'} style={vars} aria-label="Demonstração visual com dados fictícios">{children}</div>;
 }
 
