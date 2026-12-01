@@ -126,19 +126,19 @@ export function VisualSelector({questions,onConfirm}:Props){
     setLoading(true);setErro('');
     Promise.all([
       api<{version:number;styles:Catalog['styles'];glassVariants:Catalog['glassVariants']}>('/projects/visual-styles'),
-      api<{version:number;fonts:Catalog['fonts'];pairings:Catalog['pairings']}>('/projects/visual-typography'),
+      api<{version:number;fonts:Catalog['fonts']}>('/projects/visual-typography'),
       api<{version:number;palettes:Catalog['palettes'];densities:Catalog['densities'];foundations:Catalog['foundations']}>('/projects/visual-tokens'),
       api<{version:number;backgrounds:Catalog['backgrounds']}>('/projects/visual-backgrounds'),
     ]).then(([s,f,t,b])=>{
       if(!live)return;
       if(s.version!==1||f.version!==1||t.version!==1||b.version!==1||!s.styles.length||!Array.isArray(s.glassVariants)||!s.glassVariants.length||!t.palettes.length||!b.backgrounds.length)throw Error('Catálogo visual incompatível. Atualize a página.');
-      setCatalog({styles:s.styles,glassVariants:s.glassVariants,fonts:f.fonts,pairings:f.pairings,palettes:t.palettes,backgrounds:b.backgrounds,densities:t.densities,foundations:t.foundations});
+      setCatalog({styles:s.styles,glassVariants:s.glassVariants,fonts:f.fonts,palettes:t.palettes,backgrounds:b.backgrounds,densities:t.densities,foundations:t.foundations});
     }).catch(e=>{if(live)setErro(e instanceof Error?e.message:'Não foi possível carregar o catálogo visual.');}).finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
   },[retry]);
   useEffect(()=>{let live=true;if(!catalog)return;for(const font of catalog.fonts.filter(f=>f.availability==='optional-local'))void loadVisualFont({family:font.name,weights:[400,600]}).then(state=>{if(live)setFontStates(s=>({...s,[font.id]:state}));});return ()=>{live=false;};},[catalog]);
   const searchGoogle=async()=>{setGoogleLoading(true);setErro('');try{const result=await api<{fonts:{id:string;name:string;license:string;source:string}[]}>('/projects/visual-typography/google-catalog?q='+encodeURIComponent(googleQuery));setGoogleFonts(result.fonts);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível carregar o catálogo Google Fonts.');}finally{setGoogleLoading(false);}};
-  const importGoogle=async(id:string)=>{setGoogleImporting(id);setErro('');try{const font=await api<{id:string}>('/projects/visual-typography/google-catalog/'+encodeURIComponent(id)+'/import','POST');setChoices(c=>({...c,typography:font.id+'-ui'}));setRetry(v=>v+1);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível instalar essa família.');}finally{setGoogleImporting('');}};
+  const importGoogle=async(id:string)=>{setGoogleImporting(id);setErro('');try{const font=await api<{id:string}>('/projects/visual-typography/google-catalog/'+encodeURIComponent(id)+'/import','POST');setChoices(c=>({...c,typography:font.id}));setRetry(v=>v+1);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível instalar essa família.');}finally{setGoogleImporting('');}};
   const choose=(key:keyof Choices,id:string)=>{const autoBackground=key==='palette'&&!choices.background?(RECOMMENDED_BACKGROUNDS[id]??'neutral-mineral'):'';setChoices(c=>({...c,[key]:id,...(key==='style'&&id!=='liquid-glass'?{glassVariant:''}:{}),...(key==='palette'&&!c.background?{background:autoBackground}:{})}));if(key==='style')setDark(catalog?.styles.find(s=>s.id===id)?.preferredTheme==='dark');if(key==='theme')setDark(id==='dark');if(autoBackground)setDark(DARK_BACKGROUND_IDS.has(autoBackground));if(key==='background')setDark(DARK_BACKGROUND_IDS.has(id));};
   const chooseGlass=(id:string)=>{setChoices(c=>({...c,style:'liquid-glass',glassVariant:id}));setDark(id==='dark-glass'||(choices.theme===''&&DARK_BACKGROUND_IDS.has(choices.background)));};
   const send=async(profile:VisualProfile)=>{
@@ -148,7 +148,7 @@ export function VisualSelector({questions,onConfirm}:Props){
     finally{sending.current=false;setSaving(false);}
   };
   if(!catalog)return <section className="nv-visual-selector" aria-label="Identidade visual"><p role="status">{loading?'Carregando catálogo visual…':erro}</p>{!loading&&<button type="button" className="secondary" onClick={()=>setRetry(v=>v+1)}>Tentar novamente</button>}</section>;
-  const visualQuestions=questions.map(q=>q.id==='typography'?{...q,opcoes:catalog.pairings.map(p=>({id:p.id,rotulo:p.name,descricao:p.description}))}:q);
+  const visualQuestions=questions.map(q=>q.id==='typography'?{...q,pergunta:'Qual família tipográfica catalogada você prefere?',opcoes:catalog.fonts.map(f=>({id:f.id,rotulo:f.name,descricao:f.description+(f.license?' · '+f.license+' · local':'')}))}:q);
   const profile=buildVisualSelection(choices,visualQuestions,catalog);
   const missingFonts=profile?.fonts?Object.values(profile.fonts).filter(id=>id&&catalog.fonts.some(f=>f.id===id&&f.availability==='optional-local')&&fontStates[id]!=='ready'):[];
   const style=catalog.styles.find(s=>s.id===choices.style)??catalog.styles.find(s=>s.id==='corporate')??catalog.styles[0];
@@ -157,10 +157,10 @@ export function VisualSelector({questions,onConfirm}:Props){
   const backgroundPreset=catalog.backgrounds.find(b=>b.id===choices.background)??catalog.backgrounds.find(b=>b.id==='neutral-mineral')??catalog.backgrounds[0];
   const background=resolveVisualBackground(backgroundPreset,palette.light.accent);
   const variant=catalog.glassVariants.find(v=>v.id===choices.glassVariant);
-  const pairing=catalog.pairings.find(p=>p.id===choices.typography);
-  const heading=catalog.fonts.find(f=>f.id===pairing?.fonts.heading);
-  const body=catalog.fonts.find(f=>f.id===pairing?.fonts.body);
-  const mono=catalog.fonts.find(f=>f.id===pairing?.fonts.mono);
+  const selectedFont=catalog.fonts.find(f=>f.id===choices.typography);
+  const heading=catalog.fonts.find(f=>f.id===(selectedFont?.roles.includes('heading')?selectedFont.id:'system-sans'));
+  const body=catalog.fonts.find(f=>f.id===(selectedFont?.roles.includes('body')?selectedFont.id:'system-sans'));
+  const mono=catalog.fonts.find(f=>f.id===(selectedFont?.roles.includes('mono')?selectedFont.id:'system-mono'));
   const previewDark=choices.theme==='dark'||(choices.theme!=='light'&&dark);
   const previewMobile=choices.usage==='mobile'||(choices.usage!=='desktop'&&device==='mobile');
   return <section className="nv-visual-selector" aria-label="Identidade visual do software">
@@ -170,7 +170,7 @@ export function VisualSelector({questions,onConfirm}:Props){
         <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia catalogada',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}>{q.id==='typography'&&<small>Famílias, papéis e combinação tipográfica são referências locais/licenciadas do catálogo.</small>}</ChoiceField>
         {q.id==='style'&&choices.style==='liquid-glass'&&<ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/>}
       </div>)}
-      <div className="nv-vs-field"><strong>Adicionar fonte do catálogo Google Fonts</strong><small>Pesquisa o catálogo oficial. A família só entra na prévia depois de ser baixada localmente com a licença.</small><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFonts.map(font=><div key={font.id} className="nv-vs-google-font"><span><strong>{font.name}</strong><small>{font.license} · fonte oficial</small></span><button type="button" className="secondary" onClick={()=>void importGoogle(font.id)} disabled={!!googleImporting}>{googleImporting===font.id?'Baixando…':'Baixar e visualizar'}</button></div>)}</div>}</div>
+      <div className="nv-vs-field nv-vs-google-field"><strong>Adicionar fonte do catálogo Google Fonts</strong><small>Pesquisa o catálogo oficial. A família só entra na prévia depois de ser baixada localmente com a licença.</small><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFonts.map(font=><div key={font.id} className="nv-vs-google-font"><span><strong>{font.name}</strong><small>{font.license} · fonte oficial</small></span><button type="button" className="secondary" onClick={()=>void importGoogle(font.id)} disabled={!!googleImporting}>{googleImporting===font.id?'Baixando…':'Baixar e visualizar'}</button></div>)}</div>}</div>
       <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
       <div className="nv-vs-field nv-vs-color-field"><label><strong>Cor base ajustável</strong><input type="color" value={choices.accentColor||basePalette.light.accent} onChange={e=>setChoices(c=>({...c,accentColor:e.target.value}))}/></label><small>A cor escolhida gera automaticamente fundos, superfícies, bordas, texto, glow e contraste claro/escuro dentro do padrão selecionado.</small></div>
       <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${background.light.base},${background.light.secondary},${background.light.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
@@ -183,7 +183,7 @@ export function VisualSelector({questions,onConfirm}:Props){
         <button type="button" className="secondary" aria-pressed={previewMobile} disabled={choices.usage==='desktop'||choices.usage==='mobile'} onClick={()=>setDevice(v=>v==='desktop'?'mobile':'desktop')}>{previewMobile?'Celular':'Computador'}</button>
       </div>
       <Preview fontStates={fontStates} style={style} variant={variant} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>
-      {pairing&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
+      {selectedFont&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
       <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
     </div>
     {erro&&<p role="alert" className="nv-vs-error">{erro}</p>}

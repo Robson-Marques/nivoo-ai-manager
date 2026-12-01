@@ -1,5 +1,5 @@
 import { VISUAL_STYLES } from './visual-style-catalog';
-import { installedFontPairings,findVisualFont } from './visual-typography-catalog';
+import { installedVisualFonts,findVisualFont } from './visual-typography-catalog';
 import { parseVisualProfileUpdate,type VisualProfileV1 } from './visual-profile';
 import { softwareInterfaceEnabled } from '../specialties/scope';
 import type { Prisma } from '@prisma/client';
@@ -33,7 +33,7 @@ const REDESIGN_VERB=new RegExp('\\b(?:troc\\w*|mud\\w*|alter\\w*|atualiz\\w*|ren
 const REDESIGN_PARA_LIQUID=/\b(?:para|pro|pra|ao|a)\s+(?:o\s+)?(?:liquid[- ]glass|vidro liquido)\b/;
 const DAR_CARA=/\bdar\b[^.?!]{0,20}\bcara\b/;
 const fontName=(id:string)=>findVisualFont(id)?.name??id;
-const pairingDescription=(p:ReturnType<typeof installedFontPairings>[number])=>p.description+' Títulos: '+fontName(p.fonts.heading)+' · texto: '+fontName(p.fonts.body)+' · código: '+fontName(p.fonts.mono)+'.';
+const fontDescription=(id:string)=>{const f=findVisualFont(id);return f?f.description+(f.license?' · licença '+f.license+' · instalada localmente.':''):id;};
 export function visualRedesignIntent(text:string):boolean{
   const t=normalize(text);
   if(/^\s*(?:como|qual|quais|o que|por que|sera que)\b/.test(t))return false;
@@ -83,7 +83,7 @@ export function visualDiscoveryQuestions(text:string,projectId:string,revision:n
       {id:'mobile',rotulo:'Celular',descricao:'Prioridade para toque e telas pequenas.'},
       {id:'both',rotulo:'Ambos',descricao:'Interface responsiva para computador e celular.'},
     ],mobile?'mobile':'both')),
-    q('typography','Qual combinação tipográfica catalogada você prefere?',ordered(installedFontPairings().map(p=>({id:p.id,rotulo:p.name,descricao:pairingDescription(p)})),operational?'inter-ui':'native')),
+    q('typography','Qual família tipográfica catalogada você prefere?',installedVisualFonts().map(f=>({id:f.id,rotulo:f.name,descricao:fontDescription(f.id)}))),
     q('theme','Qual tema você prefere?',ordered([
       {id:'light',rotulo:'Claro',descricao:'Superfícies claras.'},
       {id:'dark',rotulo:'Escuro',descricao:'Superfícies escuras.'},
@@ -109,13 +109,14 @@ export function profileFromVisualAnswers(text:string,raw:unknown,projectId:strin
   });
   if(answers.some(v=>!v))return null;
   const [style,usage,typography,theme]=answers;
+  if(!typography)return null;
   const profile:Record<string,unknown>={schemaVersion:1,mode:'guided'};
   profile.styleId=style;
   profile.usage=usage;
   profile.theme=theme;
-  const pairing=installedFontPairings().find(p=>p.id===typography);
-  if(!pairing)return null;
-  profile.fonts={...pairing.fonts};
+  const font=findVisualFont(typography);
+  if(!font)return null;
+  profile.fonts={heading:font.roles.includes('heading')?font.id:'system-sans',body:font.roles.includes('body')?font.id:'system-sans',mono:font.roles.includes('mono')?font.id:'system-mono'};
   try{return parseVisualProfileUpdate({expectedRevision:revision,profile}).profile;}catch{return null;}
 }
 

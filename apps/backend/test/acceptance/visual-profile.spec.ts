@@ -11,11 +11,11 @@ describe('API — perfil visual de projeto',()=>{
     expect(result.styles.map((s:any)=>s.id)).toEqual(['liquid-glass','minimalist','corporate','premium-dark']);
     expect(result.glassVariants.map((s:any)=>s.id)).toEqual(['crystal-glass','frosted-glass','dark-glass','prism-glass']);
   });
-  it('expõe fontes e combinações sem instalar ativos',async()=>{
+  it('expõe famílias tipográficas sem instalar ativos adicionais',async()=>{
     const result=(await h.http().get('/api/projects/visual-typography').expect(200)).body;
     expect(result.version).toBe(1);
     expect(result.fonts).toHaveLength(8);
-    expect(result.pairings).toHaveLength(5);
+    expect(result.pairings).toBeUndefined();
     expect(result.fonts.find((f:any)=>f.id==='manrope')).toMatchObject({license:'OFL-1.1',availability:'optional-local'});
   });
   it('expõe paletas, densidades e fundações visuais',async()=>{

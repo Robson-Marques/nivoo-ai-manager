@@ -14,13 +14,6 @@ export interface VisualFont {
   source:string|null;
   availability:'system'|'optional-local';
 }
-export interface FontPairing {
-  id:string;
-  name:string;
-  description:string;
-  fonts:Record<FontRole,string>;
-  styleIds:readonly string[];
-}
 export const VISUAL_TYPOGRAPHY_CATALOG_VERSION=1;
 export const VISUAL_FONTS:readonly VisualFont[]=[
   {
@@ -134,90 +127,9 @@ export const VISUAL_FONTS:readonly VisualFont[]=[
     "availability": "optional-local"
   }
 ];
-export const FONT_PAIRINGS:readonly FontPairing[]=[
-  {
-    "id": "native",
-    "name": "Nativo e leve",
-    "description": "Fontes do sistema; não exige ativos externos.",
-    "fonts": {
-      "heading": "system-sans",
-      "body": "system-sans",
-      "mono": "system-mono"
-    },
-    "styleIds": [
-      "liquid-glass",
-      "minimalist",
-      "corporate",
-      "premium-dark"
-    ]
-  },
-  {
-    "id": "inter-ui",
-    "name": "Interface moderna",
-    "description": "Uma família de interface e mono do sistema.",
-    "fonts": {
-      "heading": "inter",
-      "body": "inter",
-      "mono": "system-mono"
-    },
-    "styleIds": [
-      "minimalist",
-      "corporate",
-      "liquid-glass"
-    ]
-  },
-  {
-    "id": "geometric",
-    "name": "Geométrico premium",
-    "description": "Manrope nos títulos e Inter no texto.",
-    "fonts": {
-      "heading": "manrope",
-      "body": "inter",
-      "mono": "system-mono"
-    },
-    "styleIds": [
-      "liquid-glass",
-      "premium-dark",
-      "minimalist"
-    ]
-  },
-  {
-    "id": "plex-technical",
-    "name": "Técnico corporativo",
-    "description": "Famílias Plex coordenadas para interfaces e código.",
-    "fonts": {
-      "heading": "ibm-plex-sans",
-      "body": "ibm-plex-sans",
-      "mono": "ibm-plex-mono"
-    },
-    "styleIds": [
-      "corporate",
-      "premium-dark"
-    ]
-  },
-  {
-    "id": "plex-editorial",
-    "name": "Editorial profissional",
-    "description": "Títulos serifados e texto funcional sem serifa.",
-    "fonts": {
-      "heading": "ibm-plex-serif",
-      "body": "ibm-plex-sans",
-      "mono": "system-mono"
-    },
-    "styleIds": [
-      "minimalist",
-      "corporate"
-    ]
-  }
-];
 export function installedVisualFonts():VisualFont[]{
   const extra=importedGoogleFonts().map(f=>({id:f.id,name:f.name,category:f.category,roles:f.category==='mono'?['mono'] as const:['heading','body'] as const,stack:f.stack,description:'Família do catálogo Google Fonts instalada localmente.',license:f.license,source:f.source,availability:'optional-local' as const}));
   return [...VISUAL_FONTS,...extra.filter(x=>!VISUAL_FONTS.some(base=>base.id===x.id))];
-}
-export function installedFontPairings():FontPairing[]{
-  const fonts=installedVisualFonts();
-  const extras=fonts.filter(f=>f.id.startsWith('google-')).map(f=>({id:(f.id+'-ui').slice(0,63),name:f.name+' local',description:'Família escolhida do catálogo Google Fonts, instalada localmente.',fonts:{heading:f.roles.includes('heading')?f.id:'system-sans',body:f.roles.includes('body')?f.id:'system-sans',mono:f.roles.includes('mono')?f.id:'system-mono'},styleIds:['liquid-glass','minimalist','corporate','premium-dark'] as const}));
-  return [...FONT_PAIRINGS,...extras];
 }
 export function findVisualFont(id:string):VisualFont|undefined{
   return installedVisualFonts().find(f=>f.id===id);
@@ -226,7 +138,7 @@ export function visualFontSupports(id:string,role:FontRole):boolean{
   return findVisualFont(id)?.roles.includes(role)??false;
 }
 export function visualTypographyCatalog(){
-  return {version:VISUAL_TYPOGRAPHY_CATALOG_VERSION,fonts:installedVisualFonts(),pairings:installedFontPairings()};
+  return {version:VISUAL_TYPOGRAPHY_CATALOG_VERSION,fonts:installedVisualFonts()};
 }
 /** Somente famílias selecionadas, deduplicadas, sem alternativas ou URLs. */
 export function selectedTypographyContext(fonts:Partial<Record<FontRole,string>>|undefined):string[]{

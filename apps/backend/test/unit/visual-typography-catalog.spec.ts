@@ -1,5 +1,4 @@
-import { VISUAL_FONTS,FONT_PAIRINGS,findVisualFont,visualFontSupports,visualTypographyCatalog,selectedTypographyContext,type FontRole } from '../../src/projects/visual-typography-catalog';
-import { findVisualStyle } from '../../src/projects/visual-style-catalog';
+import { VISUAL_FONTS,findVisualFont,visualFontSupports,visualTypographyCatalog,selectedTypographyContext,type FontRole } from '../../src/projects/visual-typography-catalog';
 import { parseVisualProfileUpdate,visualProfileContext } from '../../src/projects/visual-profile';
 
 describe('Catálogo de tipografia Nivoo',()=>{
@@ -23,14 +22,9 @@ describe('Catálogo de tipografia Nivoo',()=>{
     expect(findVisualFont('__proto__')).toBeUndefined();
     expect(visualFontSupports('unknown','body')).toBe(false);
   });
-  it('mantém combinações válidas e compatíveis com estilos existentes',()=>{
-    expect(FONT_PAIRINGS).toHaveLength(5);
-    expect(new Set(FONT_PAIRINGS.map(p=>p.id)).size).toBe(5);
-    for(const p of FONT_PAIRINGS){
-      for(const role of roles)expect(visualFontSupports(p.fonts[role],role)).toBe(true);
-      for(const id of p.styleIds)expect(findVisualStyle(id)).toBeDefined();
-      expect(parseVisualProfileUpdate({expectedRevision:0,profile:{schemaVersion:1,mode:'guided',fonts:p.fonts}}).profile?.fonts).toEqual(p.fonts);
-    }
+  it('usa uma família real escolhida para os papéis tipográficos',()=>{
+    const profile=parseVisualProfileUpdate({expectedRevision:0,profile:{schemaVersion:1,mode:'guided',fonts:{heading:'inter',body:'inter',mono:'system-mono'}}}).profile!;
+    expect(profile.fonts).toEqual({heading:'inter',body:'inter',mono:'system-mono'});
   });
   it('deduplica famílias escolhidas sem carregar fontes não selecionadas',()=>{
     const lines=selectedTypographyContext({heading:'inter',body:'inter',mono:'system-mono'});

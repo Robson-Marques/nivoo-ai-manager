@@ -5,14 +5,13 @@ export type VisualProfile={schemaVersion:1;mode:'guided';styleId?:string;glassVa
 export type VisualQuestion={id:string;pergunta:string;opcoes:{id:string;rotulo:string;descricao:string}[];visualDiscovery:{version:1;projectId:string;revision:number}};
 export type Style={id:string;name:string;description:string;preferredTheme:VisualTheme};
 export type GlassVariant={id:string;name:string;description:string;preferredTheme:VisualTheme;tintOpacity:number;blurPx:number;highlight:string};
-export type Font={id:string;name:string;stack:string;availability:'system'|'optional-local';roles:string[]};
-export type Pairing={id:string;name:string;description:string;fonts:{heading:string;body:string;mono:string}};
+export type Font={id:string;name:string;stack:string;description:string;license:'OFL-1.1'|'Apache-2.0'|null;availability:'system'|'optional-local';roles:string[]};
 export type Colors={background:string;surface:string;surfaceRaised:string;text:string;muted:string;border:string;accent:string;onAccent:string;success:string};
 export type Palette={id:string;name:string;description:string;light:Colors;dark:Colors};
 export type Background={id:string;name:string;description:string;light:{base:string;secondary:string;glow:string};dark:{base:string;secondary:string;glow:string}};
 export type Density={id:VisualDensity;name:string;spacing:{xs:number;sm:number;md:number;lg:number;xl:number};controlMinHeight:number};
 export type Foundation={styleId:string;radius:{control:number;panel:number;overlay:number};shadow:{panel:string;overlay:string}};
-export type Catalog={styles:Style[];glassVariants:GlassVariant[];fonts:Font[];pairings:Pairing[];palettes:Palette[];backgrounds:Background[];densities:Density[];foundations:Foundation[]};
+export type Catalog={styles:Style[];glassVariants:GlassVariant[];fonts:Font[];palettes:Palette[];backgrounds:Background[];densities:Density[];foundations:Foundation[]};
 export type Choices={style:string;glassVariant:string;usage:string;typography:string;theme:string;palette:string;accentColor:string;background:string;density:string};
 export const emptyChoices:Choices={style:'',glassVariant:'',usage:'',typography:'',theme:'',palette:'',accentColor:'',background:'',density:''};
 
@@ -63,9 +62,9 @@ export function buildVisualSelection(c:Choices,questions:VisualQuestion[],catalo
   if(c.style==='liquid-glass'){if(!c.glassVariant||!catalog.glassVariants.some(v=>v.id===c.glassVariant))return null;out.glassVariantId=c.glassVariant;}
   if(!['desktop','mobile','both'].includes(c.usage))return null;out.usage=c.usage as VisualUsage;
   if(!['light','dark','system'].includes(c.theme))return null;out.theme=c.theme as VisualTheme;
-  const p=catalog.pairings.find(x=>x.id===c.typography);
-  if(!p)return null;
-  out.fonts={...p.fonts};
+  const f=catalog.fonts.find(x=>x.id===c.typography);
+  if(!f)return null;
+  out.fonts={heading:f.roles.includes('heading')?f.id:'system-sans',body:f.roles.includes('body')?f.id:'system-sans',mono:f.roles.includes('mono')?f.id:'system-mono'};
   if(!catalog.palettes.some(p=>p.id===c.palette))return null;out.paletteId=c.palette;
   if(c.accentColor){if(!/^#[0-9a-f]{6}$/i.test(c.accentColor))return null;out.accentColor=c.accentColor.toUpperCase();}
   if(!catalog.backgrounds.some(b=>b.id===c.background))return null;out.backgroundId=c.background;
