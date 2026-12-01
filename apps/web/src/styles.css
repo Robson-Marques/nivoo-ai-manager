@@ -760,6 +760,7 @@ button:focus-visible, a:focus-visible {
 .aviso-worker { background: rgba(255, 76, 102, .14); border-bottom: 1px solid rgba(255, 148, 160, .2); }
 .nv-manager-root .logo { display:block; object-fit:contain; filter: drop-shadow(0 0 10px rgba(83, 211, 235, .46)); }
 .nv-manager-root .marca-logo-glass { display:grid; place-items:center; width:calc(1em + 12px); height:calc(1em + 12px); border-radius:12px; background:linear-gradient(145deg, rgba(121,225,255,.24), rgba(94,238,173,.12)); border:1px solid rgba(213,252,255,.34); box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 -8px 14px rgba(4,49,62,.16), 0 8px 20px rgba(18,180,210,.16); }
+.nv-manager-root .marca-logo-glass .logo { width:calc(100% - 8px); height:calc(100% - 8px); }
 .nv-manager-root .marca { color: #effeff; }
 .nv-manager-root .menu-conversa { background: rgba(16, 31, 35, .96); border-color: rgba(219,255,255,.18); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .nv-manager-root .proj-drop-target { outline: 2px solid rgba(139, 188, 255, .72); outline-offset: -2px; }
@@ -815,10 +816,11 @@ button:focus-visible, a:focus-visible {
   min-height: 84px;
 }
 .entrada-lens {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   min-height: 0;
   box-sizing: border-box;
   padding: 0;
