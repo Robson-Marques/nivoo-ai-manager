@@ -6,6 +6,7 @@ import { ProjectsService } from './projects.service';
 import { visualStyleCatalog } from './visual-style-catalog';
 import { visualTypographyCatalog } from './visual-typography-catalog';
 import { visualTokenCatalog } from './visual-token-catalog';
+import { visualBackgroundCatalog } from './visual-background-catalog';
 import { liquidGlassTemplate } from './liquid-glass-template';
 import { liquidGlassComponents } from './liquid-glass-components';
 import { PreviaService } from '../previa/previa.service';
@@ -58,6 +59,11 @@ export class ProjectsController {
   @Get('visual-tokens')
   visualTokens() {
     return visualTokenCatalog();
+  }
+
+  @Get('visual-backgrounds')
+  visualBackgrounds() {
+    return visualBackgroundCatalog();
   }
 
   /** Local CSS bundle, delivered as JSON text, never executed by the API. */

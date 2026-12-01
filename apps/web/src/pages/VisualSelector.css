@@ -10,6 +10,7 @@
 .nv-vs-field strong,.nv-vs-screen-select{font-size:.86rem}
 .nv-vs-swatches{display:flex;width:100%;height:10px;border:1px solid currentColor;border-radius:4px;overflow:hidden;box-sizing:border-box}
 .nv-vs-swatches span{flex:1}
+.nv-vs-scene-swatch{height:22px;border:1px solid currentColor;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 4px 12px rgba(15,23,42,.14)}
 .nv-vs-live-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .nv-vs-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:end}
 .nv-vs-screen-select{display:grid;gap:3px;flex:1 1 120px;min-width:0}
@@ -82,6 +83,13 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(0,0,0,.08),0 5px 14px color-mix(in srgb,var(--vs-accent) 18%,transparent);
   backdrop-filter:blur(9px) saturate(145%);
   -webkit-backdrop-filter:blur(9px) saturate(145%);
+}
+.nv-vs-optical .nv-vs-brand i,.nv-vs-optical .nv-vs-avatar{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--vs-accent) 34%,transparent),color-mix(in srgb,var(--vs-surface) 42%,transparent));
+  color:var(--vs-text);
+  border:1px solid color-mix(in srgb,var(--vs-accent) 48%,white 52%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.82),0 4px 12px color-mix(in srgb,var(--vs-accent) 22%,transparent);
+  backdrop-filter:blur(8px) saturate(150%);-webkit-backdrop-filter:blur(8px) saturate(150%);
 }
 .nv-vs-optical .nv-vs-preview-action:hover,.nv-vs-optical .nv-vs-active:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.86),0 7px 18px color-mix(in srgb,var(--vs-accent) 25%,transparent)}
 @supports not (background:color-mix(in srgb,red 20%,transparent)){

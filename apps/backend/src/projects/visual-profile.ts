@@ -1,6 +1,7 @@
 import { findVisualStyle,findGlassVariant } from './visual-style-catalog';
 import { visualFontSupports,selectedTypographyContext,type FontRole } from './visual-typography-catalog';
 import { findVisualPalette,selectedTokenContext } from './visual-token-catalog';
+import { findVisualBackground } from './visual-background-catalog';
 
 /** Stable contract for visual preferences. Style membership is validated on
  * new writes, as are font roles and palette IDs; layout follows later.
@@ -11,6 +12,7 @@ export interface VisualProfileV1 {
   styleId?: string;
   glassVariantId?: string;
   paletteId?: string;
+  backgroundId?: string;
   layoutId?: string;
   fonts?: { heading?: string; body?: string; mono?: string };
   theme?: 'light' | 'dark' | 'system';
@@ -18,7 +20,7 @@ export interface VisualProfileV1 {
   usage?: 'desktop' | 'mobile' | 'both';
 }
 
-const FIELDS=['schemaVersion','mode','styleId','glassVariantId','paletteId','layoutId','fonts','theme','density','usage'];
+const FIELDS=['schemaVersion','mode','styleId','glassVariantId','paletteId','backgroundId','layoutId','fonts','theme','density','usage'];
 const FONT_FIELDS=['heading','body','mono'];
 function objectValue(value:unknown):Record<string,unknown>{
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('O perfil visual deve ser um objeto.');
@@ -46,6 +48,7 @@ export function parseVisualProfile(value:unknown):VisualProfileV1|null{
   if('styleId' in v)out.styleId=idValue(v.styleId);
   if('glassVariantId' in v)out.glassVariantId=idValue(v.glassVariantId);
   if('paletteId' in v)out.paletteId=idValue(v.paletteId);
+  if('backgroundId' in v)out.backgroundId=idValue(v.backgroundId);
   if('layoutId' in v)out.layoutId=idValue(v.layoutId);
   if('theme' in v)out.theme=enumValue(v.theme,['light','dark','system'] as const);
   if('density' in v)out.density=enumValue(v.density,['compact','balanced','spacious'] as const);
@@ -76,6 +79,7 @@ export function parseVisualProfileUpdate(body:unknown):{expectedRevision:number;
   if(profile?.styleId&&!findVisualStyle(profile.styleId))throw Error('Estilo visual não encontrado no catálogo.');
   if(profile?.glassVariantId&&(profile.styleId!=='liquid-glass'||!findGlassVariant(profile.glassVariantId)))throw Error('Variação de vidro inválida para o estilo selecionado.');
   if(profile?.paletteId&&!findVisualPalette(profile.paletteId))throw Error('Paleta visual não encontrada no catálogo.');
+  if(profile?.backgroundId&&!findVisualBackground(profile.backgroundId))throw Error('Fundo visual não encontrado no catálogo.');
   const roles:readonly FontRole[]=['heading','body','mono'];
   for(const role of roles){
     const id=profile?.fonts?.[role];
@@ -100,7 +104,7 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
     '## Perfil visual do projeto — revisão '+revision,
     p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha referências explícitas do catálogo.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
     ...([
-      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Paleta',p.paletteId],['Layout',p.layoutId],
+      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Paleta',p.paletteId],['Fundo',p.backgroundId],['Layout',p.layoutId],
       ['Fonte de títulos',p.fonts?.heading],['Fonte de texto',p.fonts?.body],['Fonte monoespaçada',p.fonts?.mono],
       ['Tema',p.theme],['Densidade',p.density],['Uso',p.usage],
     ].filter(([,v])=>v!==undefined).map(([k,v])=>'- '+k+': '+v)),

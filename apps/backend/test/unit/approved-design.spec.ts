@@ -3,13 +3,14 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { approvedDesign,approvedDesignSource,approvedDesignContext } from '../../src/projects/approved-design';
 import { liquidGlassIntent } from '../../src/specialties/software/liquid-glass';
-const profile={schemaVersion:1,mode:'guided',styleId:'liquid-glass',glassVariantId:'crystal-glass',paletteId:'violet',theme:'system',density:'balanced',usage:'both',fonts:{heading:'ibm-plex-serif',body:'ibm-plex-sans',mono:'system-mono'}};
+const profile={schemaVersion:1,mode:'guided',styleId:'liquid-glass',glassVariantId:'crystal-glass',paletteId:'violet',backgroundId:'violet-luminous',theme:'system',density:'balanced',usage:'both',fonts:{heading:'ibm-plex-serif',body:'ibm-plex-sans',mono:'system-mono'}};
 describe('Módulo de design aprovado',()=>{
   it('resolve escolhas reais e conserva os tokens da paleta sem inventar defaults',()=>{
     const d=approvedDesign(profile,7)!;
     expect(d.profile.glassVariantId).toBe('crystal-glass');
     expect(d.colors.light.accent).toBe('#6D28D9');
     expect(d.colors.dark.accent).toBe('#C4B5FD');
+    expect(d.backgrounds.light.glow).toBe('#7C3AED');
     expect(d.fonts.heading).toContain('IBM Plex Serif');
     expect(d.fonts.body).toContain('IBM Plex Sans');
     expect(d.density.controlMinHeight).toBe(40);

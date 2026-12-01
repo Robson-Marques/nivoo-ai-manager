@@ -26,9 +26,10 @@ export function NivooGlassRoot({variant,dark,accent,textColor,mutedColor,backdro
     vars['--lq-accent']=accent;
     // Accent is also the selected glass colour. Controls keep the solid
     // accent, while the material receives a translucent version of it.
-    vars['--lq-tint']=rgba(accent,dark?0.30:0.18);
-    vars['--lq-tint-deep']=rgba(accent,dark?0.16:0.07);
-    vars['--lq-highlight']=rgba(accent,dark?0.26:0.22);
+    const crystal=variant==='crystal-glass';
+    vars['--lq-tint']=rgba(accent,dark?(crystal?0.38:0.30):(crystal?0.26:0.18));
+    vars['--lq-tint-deep']=rgba(accent,dark?(crystal?0.22:0.16):(crystal?0.12:0.07));
+    vars['--lq-highlight']=rgba(accent,dark?(crystal?0.34:0.26):(crystal?0.30:0.22));
   }
   if(textColor)vars['--lq-text']=textColor;
   if(mutedColor)vars['--lq-text-dim']=mutedColor;
@@ -38,10 +39,10 @@ export function NivooGlassRoot({variant,dark,accent,textColor,mutedColor,backdro
 }
 /** Same backdrop supplied to the optical engine in the visual selector.
  * This paints a background only; the original LiquiGlass performs refraction. */
-export function NivooGlassBackdrop({dark,background,accent}:{dark:boolean;background?:string;accent?:string}){
+export function NivooGlassBackdrop({dark,background,accent,secondary}:{dark:boolean;background?:string;accent?:string;secondary?:string}){
   const base=background??(dark?'#070c19':'#f4f8fc');
   const glow=rgba(accent??(dark?'#4f8ac4':'#7da7d6'),dark?0.58:0.42);
-  const glowSoft=rgba(accent??(dark?'#315875':'#b9cce5'),dark?0.28:0.24);
+  const glowSoft=rgba(secondary??accent??(dark?'#315875':'#b9cce5'),dark?0.34:0.30);
   return <div aria-hidden="true" style={{position:'absolute',inset:0,zIndex:-1,pointerEvents:'none',background:
     `radial-gradient(circle at 14% 8%,${glow} 0%,transparent 36%),radial-gradient(circle at 88% 76%,${glowSoft} 0%,transparent 42%),linear-gradient(145deg,${base} 0%,${glowSoft} 46%,${base} 100%)`}}/>;
 }

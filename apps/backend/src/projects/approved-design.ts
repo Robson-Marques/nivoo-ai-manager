@@ -5,6 +5,7 @@ import { writeSessionContextFile } from '../common/session-context-file';
 import { parseVisualProfile } from './visual-profile';
 import { findGlassVariant } from './visual-style-catalog';
 import { findVisualPalette, STYLE_FOUNDATIONS, VISUAL_DENSITIES } from './visual-token-catalog';
+import { findVisualBackground } from './visual-background-catalog';
 import { VISUAL_FONTS } from './visual-typography-catalog';
 import { LIQUI_UPSTREAM_COMMIT, LIQUID_GLASS_TEMPLATE_VERSION, liquidGlassTemplateContext } from './liquid-glass-template';
 import { visualFontAssetsContext } from './visual-font-assets';
@@ -14,17 +15,17 @@ import { visualFontAssetsContext } from './visual-font-assets';
 export function approvedDesign(value:unknown, revision:number) {
   let p;
   try { p=parseVisualProfile(value); } catch { return null; }
-  if(!p || p.styleId!=='liquid-glass'||!p.glassVariantId||!p.paletteId||!p.theme||!p.density||!p.fonts?.heading||!p.fonts.body||!p.fonts.mono)return null;
-  const palette=findVisualPalette(p.paletteId), variant=findGlassVariant(p.glassVariantId);
+  if(!p || p.styleId!=='liquid-glass'||!p.glassVariantId||!p.paletteId||!p.backgroundId||!p.theme||!p.density||!p.fonts?.heading||!p.fonts.body||!p.fonts.mono)return null;
+  const palette=findVisualPalette(p.paletteId), background=findVisualBackground(p.backgroundId), variant=findGlassVariant(p.glassVariantId);
   const density=VISUAL_DENSITIES.find(d=>d.id===p.density);
   const foundation=STYLE_FOUNDATIONS.find(f=>f.styleId===p.styleId);
   const font=(id:string,role:'heading'|'body'|'mono')=>VISUAL_FONTS.find(f=>f.id===id&&f.roles.includes(role));
   const heading=font(p.fonts.heading,'heading'),body=font(p.fonts.body,'body'),mono=font(p.fonts.mono,'mono');
-  if(!palette||!variant||!density||!foundation||!heading||!body||!mono||!Number.isSafeInteger(revision)||revision<0)return null;
+  if(!palette||!background||!variant||!density||!foundation||!heading||!body||!mono||!Number.isSafeInteger(revision)||revision<0)return null;
   return {
     schemaVersion:1,revision,profile:p,
     engine:{name:'liqui-design',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
-    colors:{light:palette.light,dark:palette.dark},density,foundation,
+    colors:{light:palette.light,dark:palette.dark},backgrounds:{light:background.light,dark:background.dark},density,foundation,
     fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},
   };
 }
@@ -56,7 +57,8 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
     '  vars["--nv-table-row-height"]=approvedDesign.density.tableRowMinHeight+"px";',
     '  vars["--nv-border-width"]=approvedDesign.foundation.borderWidth+"px";',
     '  vars["--nv-liqui-solid"]=colors.surface;vars["--nv-liqui-text"]=colors.text;',
-    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop dark={dark} background={colors.background} accent={colors.accent}/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
+    '  const background=approvedDesign.backgrounds[dark?"dark":"light"];',
+    '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop dark={dark} background={background.base} accent={background.glow} secondary={background.secondary}/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
     '}',
     'export { NivooGlassSurface as ApprovedDesignSurface };',
     '',
