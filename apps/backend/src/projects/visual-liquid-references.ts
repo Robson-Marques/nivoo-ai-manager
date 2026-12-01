@@ -1,9 +1,11 @@
 /** References selected from the Liquid Glass Design Prompt Library. */
-export type LiquidReferenceKind='mobile-ui'|'navigation'|'button'|'toggle'|'analytics'|'image-overlay'|'controls';
+export type LiquidReferenceKind='mobile-ui'|'navigation'|'button'|'toggle'|'analytics'|'image-overlay'|'controls'|'optical-study';
 export interface LiquidGlassReference{id:string;name:string;author:string;kind:LiquidReferenceKind;sourceUrl:string;imageUrl:string;description:string}
 const CDN='https://cdn.liquidglassdesign.com/cdn-cgi/image/width=1200,quality=75,format=auto,fit=scale-down/gallery/';
+const CDN_BODY='https://cdn.liquidglassdesign.com/cdn-cgi/image/width=1200,quality=75,format=auto,fit=scale-down/body/';
 const source=(slug:string)=>'https://liquidglassdesign.com/gallery/'+slug;
 export const LIQUID_GLASS_REFERENCES:readonly LiquidGlassReference[]=[
+ {id:'liquid-glass-interaction-webgl2',name:'Liquid Glass Interaction — Real-Time WebGL2 Optical Study',author:'uixNinja',kind:'optical-study',sourceUrl:'https://liquidglassdesign.com/gallery/liquid-glass-interaction-real-time-webgl2-optical-study',imageUrl:CDN_BODY+'a8bf180b-f666-4f60-8fe2-5b7653fabdac.png',description:'Interface escura com vidro fosco, bordas luminosas, highlights em gradiente e profundidade interativa.'},
  {id:'pink-menu',name:'pink-menu',author:'Amr Abdelaziz',kind:'mobile-ui',sourceUrl:source('pink-menu'),imageUrl:CDN+'839ffd09-37d0-47dd-a912-5b2054258241.jpg',description:'Mobile UI com painéis foscos, brilho suave e gradiente rosa/roxo vibrante.'},
  {id:'get-button',name:'get-button',author:'Enrico',kind:'button',sourceUrl:source('get-button'),imageUrl:CDN+'0ef8e2f2-5e73-40ee-8b4d-b9c8df8e30fa.jpg',description:'Botão glossy minimalista com bordas suaves e iluminação controlada.'},
  {id:'ios-liquid-glass-effect',name:'IOS Liquid glass effect',author:'Roohi Koohi ✦',kind:'mobile-ui',sourceUrl:source('ios-liquid-glass-effect'),imageUrl:CDN+'d2599442-733a-4fed-9a87-97df97960636.png',description:'Interface mobile com vidro fosco, highlights glossy e contraste amarelo/preto.'},

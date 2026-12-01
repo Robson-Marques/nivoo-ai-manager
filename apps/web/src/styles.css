@@ -608,3 +608,170 @@ button.ativo { border-color: var(--accent); color: var(--accent); }
 .previa-remota.t-celular .previa-remota-tela img { max-width:390px; }
 .previa-remota-erro { padding:8px; }
 .previa-pagina { display:flex; flex-direction:column; height:100dvh; min-height:0; }
+
+/* ---------- AI Manager / Liquid Glass optical study ----------
+   The manager shell follows the selected reference: deep chromatic night,
+   stacked translucent planes, soft luminous rims and restrained highlights.
+   It is a shell treatment only; content, controls and navigation remain
+   native DOM so they stay selectable, keyboard accessible and functional. */
+:root {
+  --bg: #070b18;
+  --panel: rgba(18, 27, 49, .64);
+  --text: #edf5ff;
+  --muted: #91a7c4;
+  --line: rgba(190, 222, 255, .18);
+  --accent: #8bbcff;
+  --accent-soft: rgba(111, 171, 255, .16);
+  --ok: #7fe4b0;
+  --ok-soft: rgba(79, 224, 157, .14);
+  --bad: #ff9fa9;
+  --bad-soft: rgba(255, 92, 116, .14);
+  --warn: #ffd88a;
+  --warn-soft: rgba(255, 195, 83, .14);
+  --nav: rgba(7, 12, 28, .78);
+  color-scheme: dark;
+}
+body {
+  min-width: 320px;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(62, 128, 255, .24), transparent 30%),
+    radial-gradient(circle at 86% 76%, rgba(169, 60, 255, .18), transparent 34%),
+    linear-gradient(145deg, #050914 0%, #0a1224 52%, #080b18 100%);
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  opacity: .22;
+  background-image: radial-gradient(rgba(255,255,255,.08) .55px, transparent .55px);
+  background-size: 6px 6px;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.nv-manager-root { min-height: 100vh; background: transparent; }
+.nv-manager-root > .chat-app { background: transparent; }
+.chat-app { position: relative; isolation: isolate; }
+.chat-side,
+.conversa-topo,
+.painel,
+.previa-remota,
+.modal,
+.cartao,
+.conta,
+.editor-modelo > *,
+.conexao {
+  background: linear-gradient(145deg, rgba(31, 48, 78, .64), rgba(10, 17, 34, .68));
+  border-color: rgba(185, 220, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 18px 54px rgba(0,0,0,.18);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+}
+.chat-side {
+  border-right: 1px solid rgba(185, 220, 255, .16);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.05), 16px 0 60px rgba(0,0,0,.2);
+}
+.chat-side .brand { color: var(--text); letter-spacing: .01em; }
+.chat-side .novo,
+button,
+.botao-link,
+.botao-arquivo,
+.msg.eu,
+.entrada > button:last-child {
+  background: linear-gradient(135deg, rgba(125, 190, 255, .52), rgba(88, 91, 255, .38));
+  color: #f7fbff;
+  border: 1px solid rgba(218, 241, 255, .34);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 24px rgba(55, 107, 255, .18);
+  text-shadow: 0 1px 10px rgba(0,0,0,.22);
+}
+button:hover:not(:disabled),
+.botao-link:hover,
+.botao-arquivo:hover { filter: brightness(1.12) saturate(1.08); border-color: rgba(231,247,255,.62); }
+button.secondary,
+.botao-arquivo.secundario,
+.tipo,
+.chip,
+.seletor-ia,
+.mem-conta,
+.selo,
+.estado,
+.entrada .microfone,
+.entrada .clipe,
+.mobile-menu-trigger {
+  background: linear-gradient(135deg, rgba(180, 218, 255, .17), rgba(90, 115, 205, .10));
+  color: var(--text);
+  border: 1px solid rgba(196, 227, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 20px rgba(0,0,0,.12);
+}
+button.link { color: var(--accent); background: transparent; border: 0; box-shadow: none; text-shadow: none; }
+input, textarea, select,
+.entrada textarea,
+.modal input, .modal textarea {
+  color: var(--text);
+  background: rgba(5, 11, 25, .46);
+  border-color: rgba(185, 220, 255, .22);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.18), 0 0 0 1px rgba(255,255,255,.025);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+input:focus, textarea:focus, select:focus,
+button:focus-visible, a:focus-visible {
+  outline: 2px solid rgba(139, 188, 255, .82);
+  outline-offset: 2px;
+}
+.proj-linha { border: 1px solid transparent; }
+.proj-linha:hover { background: rgba(150, 204, 255, .08); border-color: rgba(185,220,255,.10); }
+.proj-linha.on,
+.conversa-item.on {
+  background: linear-gradient(135deg, rgba(113, 184, 255, .24), rgba(164, 86, 255, .12));
+  border: 1px solid rgba(202, 232, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 8px 22px rgba(57, 114, 255, .12);
+}
+.proj-list .proj, .conversa-item a, .side-foot a { color: #c9d9ee; }
+.proj-linha.on .proj, .conversa-item.on a, .side-foot a:hover, .side-foot a.active { color: #fff; }
+.side-foot { border-top-color: rgba(194, 224, 255, .14); }
+.conversas { border-left-color: rgba(181, 218, 255, .18); }
+.chat-main { background: transparent; }
+.mensagens { background: radial-gradient(circle at 55% 0%, rgba(94, 146, 255, .07), transparent 40%); }
+.msg { border: 1px solid transparent; }
+.msg.ia {
+  background: linear-gradient(145deg, rgba(30, 46, 76, .56), rgba(11, 19, 38, .62));
+  border-color: rgba(191, 224, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 16px 40px rgba(0,0,0,.15);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+.msg.eu {
+  background: linear-gradient(135deg, rgba(75, 153, 255, .54), rgba(114, 79, 244, .43));
+  border-color: rgba(213, 239, 255, .32);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+.entrada { position: relative; z-index: 1; }
+.entrada textarea { border-radius: 18px; min-height: 46px; }
+.plano, .revisao-parada, .revisao-parada pre, .detalhes-parada pre, .anexos-pendentes {
+  background: linear-gradient(145deg, rgba(76, 111, 180, .22), rgba(19, 29, 55, .42));
+  border: 1px solid rgba(191, 224, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+}
+.bloco-comando { border-color: rgba(191, 224, 255, .2); box-shadow: 0 16px 36px rgba(0,0,0,.26); }
+.painel .abas { border-bottom-color: rgba(190, 222, 255, .15); }
+.tab.active { color: #dceeff; border-bottom-color: #9dcbff; text-shadow: 0 0 14px rgba(122, 193, 255, .5); }
+.modal-fundo { background: rgba(2, 5, 13, .68); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.modal { border: 1px solid rgba(204, 234, 255, .26); }
+.error { background: rgba(255, 76, 102, .14); border: 1px solid rgba(255, 148, 160, .28); }
+.ok-msg { background: rgba(52, 220, 148, .13); border: 1px solid rgba(127, 228, 176, .25); }
+.aviso-worker { background: rgba(255, 76, 102, .14); border-bottom: 1px solid rgba(255, 148, 160, .2); }
+.nv-manager-root .logo { filter: drop-shadow(0 0 12px rgba(111, 189, 255, .52)); }
+.nv-manager-root .marca { background: linear-gradient(135deg, rgba(154, 218, 255, .34), rgba(118, 79, 255, .28)); border: 1px solid rgba(225, 246, 255, .26); color: #f4fbff; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 0 22px rgba(85, 161, 255, .18); }
+.nv-manager-root .menu-conversa { background: rgba(13, 22, 42, .9); border-color: rgba(190, 222, 255, .22); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); }
+.nv-manager-root .proj-drop-target { outline: 2px solid rgba(139, 188, 255, .72); outline-offset: -2px; }
+@media (max-width: 900px) {
+  .chat-side.mobile-drawer { background: linear-gradient(145deg, rgba(18, 32, 58, .92), rgba(6, 12, 27, .95)); }
+  .conversa-topo { background: rgba(13, 22, 42, .74); }
+  .conversa > .painel { box-shadow: -18px 0 50px rgba(0,0,0,.34); }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  body { background: var(--bg); }
+  .chat-side, .conversa-topo, .painel, .previa-remota, .modal, .cartao, .conta, .editor-modelo > *, .conexao, .msg.ia { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--panel); }
+}

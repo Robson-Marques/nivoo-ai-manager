@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react
 import { api } from './api';
 import { NovoProjeto } from './pages/NovoProjeto';
 import { IconeArquivo, IconeMais } from './Icones';
+import { NivooGlassBackdrop, NivooGlassRoot } from './vendor/liqui/nivoo';
 
 interface Ctx {
   projetos: any[] | null;
@@ -210,8 +211,18 @@ export function Layout() {
   );
 
   return (
-    <ProjetosCtx.Provider value={{ projetos, recarregar, novoProjeto: () => setNovo(true), conversas, recarregarConversas }}>
-      <div className={recolhido ? 'chat-app lado-recolhido' : 'chat-app'}>
+    <NivooGlassRoot
+      dark
+      variant="prism-glass"
+      accent="#77b7ff"
+      textColor="#edf5ff"
+      mutedColor="#91a7c4"
+      className="nv-manager-root"
+      data-nivoo-glass-reference="liquid-glass-interaction-webgl2"
+      backdrop={<NivooGlassBackdrop dark background="#070b18" accent="#4f8dff" secondary="#a44dff" />}
+    >
+      <ProjetosCtx.Provider value={{ projetos, recarregar, novoProjeto: () => setNovo(true), conversas, recarregarConversas }}>
+      <div className={recolhido ? 'chat-app lado-recolhido' : 'chat-app'} data-nivoo-interface="liquid-glass-optical-study">
         <button type="button" className="mobile-menu-trigger" aria-label={menuMobileAberto ? 'Fechar menu de projetos' : 'Abrir menu de projetos'} aria-expanded={menuMobileAberto} aria-controls="menu-projetos" onClick={() => setMenuMobileAberto(x => !x)}>☰</button>
         {mobile && menuMobileAberto && <button type="button" className="mobile-menu-backdrop" aria-label="Fechar menu de projetos" onClick={() => setMenuMobileAberto(false)} />}
         {recolhido && !mobile ? (
@@ -320,7 +331,8 @@ export function Layout() {
           />
         )}
       </div>
-    </ProjetosCtx.Provider>
+      </ProjetosCtx.Provider>
+    </NivooGlassRoot>
   );
 }
 
