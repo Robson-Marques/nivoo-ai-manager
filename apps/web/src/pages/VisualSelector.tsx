@@ -34,12 +34,28 @@ function ChoiceField({label,value,options,onChange,children}:{label:string;value
   const selected=options.find(o=>o.id===value);
   return <div className="nv-vs-field"><label><span className="nv-vs-label-row"><strong>{label}</strong><InfoTip text={selected?.description}/></span><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione…</option>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>{children}</div>;
 }
+const REFERENCE_SHORT_NAMES:Record<string,string>={
+  'pink-menu':'Pink menu',
+  'get-button':'Glass button',
+  'ios-liquid-glass-effect':'iOS glass',
+  'tab-icon-bar-design':'Tab bar',
+  'energy-analytics-app':'Energy analytics',
+  'ai-powered-finance-mobile-app':'Finance mobile',
+  'glass-green-button':'Green button',
+  'home-button-liquid-ui-web3':'Home bubble',
+  'minimal-navigation-maximum-clarity':'Minimal navigation',
+  'brett-toggle':'Dark toggle',
+  'found-on-cosmos':'Light toggle',
+  'glass-on-image':'Glass controls',
+  'smart-home-ui':'Smart home',
+};
+function referenceShortName(reference:GlassReference){return REFERENCE_SHORT_NAMES[reference.id]??reference.name.replace(/\s*[—–-].*$/,'').trim();}
 function ReferenceGallery({references,value,onChange}:{references:GlassReference[];value:string;onChange:(id:string)=>void}){
   const selected=references.find(reference=>reference.id===value);
   return <div className="nv-vs-reference-gallery" aria-label="Referências reais do Liquid Glass Design">
     <div className="nv-vs-reference-heading"><strong>Referência visual</strong><InfoTip text="A referência aplica um preset local completo: paleta, fundo, material, composição, tema, densidade e uso. Depois você pode ajustar a paleta e o fundo."/></div>
-    <label><select aria-label="Referência visual catalogada" value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione uma referência pelo nome…</option>{references.map(reference=><option key={reference.id} value={reference.id}>{reference.name} · {reference.author}</option>)}</select></label>
-    {selected&&<div className="nv-vs-reference-selected"><img src={selected.imageUrl} alt={'Prévia da referência selecionada: '+selected.name}/><div><strong>{selected.name}</strong><small>{selected.author} · {selected.kind}</small><small>{selected.description}</small><small className="nv-vs-reference-preset">Preset aplicado: {selected.paletteId} · {selected.backgroundId} · {selected.glassVariantId} · {selected.glassCompositionId}</small><small className="nv-vs-reference-local">Referência local empacotada no sistema</small></div></div>}
+    <label><select aria-label="Referência visual catalogada" value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione uma referência pelo nome…</option>{references.map(reference=><option key={reference.id} value={reference.id}>{referenceShortName(reference)}</option>)}</select></label>
+    {selected&&<div className="nv-vs-reference-selected"><div><strong>{referenceShortName(selected)}</strong><small>{selected.author} · {selected.kind}</small><small>{selected.description}</small></div></div>}
   </div>;
 }
 const CLIENTS=[
@@ -263,7 +279,7 @@ export function VisualSelector({questions,onConfirm}:Props){
     </fieldset>
     <div className="nv-vs-confirm"><button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>{missingFonts.length>0&&<small role="status">As fontes originais escolhidas ainda não carregaram. Recarregue se necessário ou escolha outra combinação.</small>}{!profile&&<small>Escolha todas as referências do catálogo para habilitar a confirmação.</small>}</div>
     </div>
-    <div className="nv-vs-live" style={liveVars}><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style?.name??'Aguardando estilo visual'}{style?.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(reference?' · '+reference.name:'')+(composition?' · '+composition.name:''):''}</small></div>
+    <div className="nv-vs-live" style={liveVars}><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style?.name??'Aguardando estilo visual'}{style?.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(reference?' · '+referenceShortName(reference):'')+(composition?' · '+composition.name:''):''}</small></div>
       <div className="nv-vs-toolbar">
         <label className="nv-vs-screen-select">Tela de exemplo<select value={screen} onChange={e=>setScreen(e.target.value as PreviewScreen)}>{SCREENS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         <button type="button" className="secondary" aria-label={`Mudar a prévia para o tema ${previewDark?'claro':'escuro'}`} title={`Mudar para ${previewDark?'claro':'escuro'}`} disabled={choices.theme==='light'||choices.theme==='dark'} onClick={()=>setDark(v=>!v)}>{previewDark?'Claro':'Escuro'}</button>
