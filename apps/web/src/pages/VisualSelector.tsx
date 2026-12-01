@@ -7,7 +7,7 @@ import { LOCAL_FONTS,loadImportedVisualFont,loadVisualFont,previewGoogleVisualFo
 
 type Props={questions:VisualQuestion[];onConfirm:(profile:VisualProfile)=>Promise<void>};
 type GoogleFontEntry={id:string;name:string;license:string;source:string;installed:boolean};
-const VISUAL_CHOICES_SESSION_KEY='nivoo.visual-selector.choices.v2';
+const VISUAL_CHOICES_SESSION_KEY='nivoo.visual-selector.choices.v3';
 function readSessionChoices():Choices{
   if(typeof window==='undefined')return {...emptyChoices};
   try{
@@ -37,9 +37,9 @@ function ChoiceField({label,value,options,onChange,children}:{label:string;value
 function ReferenceGallery({references,value,onChange}:{references:GlassReference[];value:string;onChange:(id:string)=>void}){
   const selected=references.find(reference=>reference.id===value);
   return <div className="nv-vs-reference-gallery" aria-label="Referências reais do Liquid Glass Design">
-    <div className="nv-vs-reference-heading"><strong>Referência catalogada</strong><InfoTip text="A referência escolhida define a direção visual da prévia. A IA não escolhe outra aparência."/></div>
-    <label><strong>Referência visual catalogada</strong><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione uma referência pelo nome…</option>{references.map(reference=><option key={reference.id} value={reference.id}>{reference.name} · {reference.author}</option>)}</select></label>
-    {selected&&<div className="nv-vs-reference-selected"><img src={selected.imageUrl} alt={'Prévia da referência selecionada: '+selected.name}/><div><strong>{selected.name}</strong><small>{selected.author} · {selected.kind}</small><small>{selected.description}</small><small className="nv-vs-reference-local">Referência local empacotada no sistema</small></div></div>}
+    <div className="nv-vs-reference-heading"><strong>Referência visual</strong><InfoTip text="A referência aplica um preset local completo: paleta, fundo, material, composição, tema, densidade e uso. Depois você pode ajustar a paleta e o fundo."/></div>
+    <label><select aria-label="Referência visual catalogada" value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione uma referência pelo nome…</option>{references.map(reference=><option key={reference.id} value={reference.id}>{reference.name} · {reference.author}</option>)}</select></label>
+    {selected&&<div className="nv-vs-reference-selected"><img src={selected.imageUrl} alt={'Prévia da referência selecionada: '+selected.name}/><div><strong>{selected.name}</strong><small>{selected.author} · {selected.kind}</small><small>{selected.description}</small><small className="nv-vs-reference-preset">Preset aplicado: {selected.paletteId} · {selected.backgroundId} · {selected.glassVariantId} · {selected.glassCompositionId}</small><small className="nv-vs-reference-local">Referência local empacotada no sistema</small></div></div>}
   </div>;
 }
 const CLIENTS=[
@@ -177,8 +177,41 @@ export function VisualSelector({questions,onConfirm}:Props){
   const previewGoogle=async(font:GoogleFontEntry)=>{setGooglePreviewing(font.id);setErro('');try{const state=await previewGoogleVisualFont({id:font.id,family:font.name});setGooglePreviewStates(s=>({...s,[font.id]:state}));if(state==='failed')setErro('Não foi possível carregar a prévia dessa família.');}catch(e){setGooglePreviewStates(s=>({...s,[font.id]:'failed'}));setErro(e instanceof Error?e.message:'Não foi possível carregar a prévia dessa família.');}finally{setGooglePreviewing('');}};
   const importGoogle=async(id:string)=>{setGoogleImporting(id);setErro('');try{const font=await api<{id:string}>('/projects/visual-typography/google-catalog/'+encodeURIComponent(id)+'/import','POST');setChoices(c=>({...c,typography:font.id}));setGoogleFonts(fonts=>fonts.map(item=>item.id===id?{...item,installed:true}:item));setRetry(v=>v+1);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível instalar essa família.');}finally{setGoogleImporting('');}};
   const removeGoogle=async(font:GoogleFontEntry)=>{if(!window.confirm('Excluir '+font.name+' do catálogo local? O arquivo e a licença serão removidos do servidor.'))return;setGoogleImporting(font.id);setErro('');try{await api('/projects/visual-typography/google-catalog/'+encodeURIComponent(font.id),'DELETE');setGoogleFonts(fonts=>fonts.filter(item=>item.id!==font.id));setGooglePreviewStates(states=>{const next={...states};delete next[font.id];return next;});if(choices.typography===font.id)setChoices(c=>({...c,typography:''}));setRetry(v=>v+1);}catch(e){setErro(e instanceof Error?e.message:'Não foi possível excluir essa família.');}finally{setGoogleImporting('');}};
-  const choose=(key:keyof Choices,id:string)=>{const autoBackground=key==='palette'&&!choices.background?(RECOMMENDED_BACKGROUNDS[id]??'neutral-mineral'):'';setChoices(c=>({...c,[key]:id,...(key==='style'&&id!=='liquid-glass'?{glassVariant:'',glassComposition:'',glassReference:''}:{}),...(key==='palette'&&!c.background?{background:autoBackground}:{})}));if(key==='style')setDark(catalog?.styles.find(s=>s.id===id)?.preferredTheme==='dark');if(key==='theme')setDark(id==='dark');if(autoBackground)setDark(DARK_BACKGROUND_IDS.has(autoBackground));if(key==='background')setDark(DARK_BACKGROUND_IDS.has(id));};
-  const chooseGlass=(id:string)=>{setChoices(c=>({...c,style:'liquid-glass',glassVariant:id}));setDark(id==='dark-glass'||(choices.theme===''&&DARK_BACKGROUND_IDS.has(choices.background)));};
+  const choose=(key:keyof Choices,id:string)=>{
+    const autoBackground=key==='palette'&&!choices.background?(RECOMMENDED_BACKGROUNDS[id]??'neutral-mineral'):'';
+    setChoices(c=>{
+      const next={...c,[key]:id};
+      if(key==='style'&&id!=='liquid-glass')Object.assign(next,{glassVariant:'',glassComposition:'',glassReference:''});
+      // A palette choice is the explicit color override, so discard a previous
+      // manual seed instead of letting an old color mask the new palette.
+      if(key==='palette')next.accentColor='';
+      if(key==='palette'&&!c.background)next.background=autoBackground;
+      return next;
+    });
+    if(key==='style')setDark(catalog?.styles.find(s=>s.id===id)?.preferredTheme==='dark');
+    if(key==='theme')setDark(id==='dark');
+    if(autoBackground)setDark(DARK_BACKGROUND_IDS.has(autoBackground));
+    if(key==='background')setDark(DARK_BACKGROUND_IDS.has(id));
+  };
+  const applyReference=(id:string)=>{
+    const selected=catalog?.glassReferences.find(reference=>reference.id===id);
+    if(!selected)return;
+    setChoices(current=>({...current,
+      style:'liquid-glass',
+      glassReference:selected.id,
+      glassVariant:selected.glassVariantId,
+      glassComposition:selected.glassCompositionId,
+      palette:selected.paletteId,
+      accentColor:'',
+      background:selected.backgroundId,
+      theme:selected.theme,
+      density:selected.density,
+      usage:selected.usage,
+    }));
+    setDark(selected.theme==='dark'||(selected.theme==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));
+    if(selected.usage==='mobile')setDevice('mobile');
+    if(selected.usage==='desktop')setDevice('desktop');
+  };
   const send=async(profile:VisualProfile)=>{
     if(sending.current)return;
     sending.current=true;setSaving(true);setErro('');
@@ -211,7 +244,7 @@ export function VisualSelector({questions,onConfirm}:Props){
     <fieldset className="nv-vs-config" disabled={saving} aria-label="Preferências visuais">
       {visualQuestions.map(q=><div key={q.id} className="nv-vs-question">
         <ChoiceField label={({style:'Estilo visual',usage:'Dispositivo',typography:'Tipografia catalogada',theme:'Tema'} as Record<string,string>)[q.id]??q.pergunta} value={choices[q.id as keyof Choices]} options={q.opcoes.map(o=>({id:o.id,label:o.rotulo,description:o.descricao}))} onChange={id=>choose(q.id as keyof Choices,id)}/>
-        {q.id==='style'&&choices.style==='liquid-glass'&&<><ChoiceField label="Material Liquid Glass" value={choices.glassVariant} options={catalog.glassVariants.map(v=>({id:v.id,label:v.name,description:v.description}))} onChange={chooseGlass}/><ReferenceGallery references={catalog.glassReferences} value={choices.glassReference} onChange={id=>choose('glassReference',id)}/></>}
+        {q.id==='style'&&choices.style==='liquid-glass'&&<ReferenceGallery references={catalog.glassReferences} value={choices.glassReference} onChange={applyReference}/>}
       </div>)}
       <div className="nv-vs-field nv-vs-google-field"><span className="nv-vs-label-row"><strong>Adicionar fonte do catálogo Google Fonts</strong><InfoTip text="Pesquise e veja um exemplo da família sem instalá-la. Só Instalar e usar grava a fonte e a licença no servidor."/></span><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFontRows}</div>}</div>
       <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[palette.light.background,palette.light.surface,palette.light.accent,palette.dark.accent].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>

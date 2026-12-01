@@ -6,7 +6,23 @@ export type VisualQuestion={id:string;pergunta:string;opcoes:{id:string;rotulo:s
 export type Style={id:string;name:string;description:string;preferredTheme:VisualTheme};
 export type GlassVariant={id:string;name:string;description:string;preferredTheme:VisualTheme;tintOpacity:number;blurPx:number;highlight:string};
 export type GlassComposition={id:string;name:string;description:string;componentKit:string;scene:'neutral'|'gradient'|'photographic';preferredTheme:VisualTheme;guidance:string};
-export type GlassReference={id:string;name:string;author:string;kind:string;sourceUrl:string;imageUrl:string;description:string};
+export type GlassReference={
+  id:string;
+  name:string;
+  author:string;
+  kind:string;
+  sourceUrl:string;
+  imageUrl:string;
+  description:string;
+  /** The reference is a complete, local visual preset. */
+  paletteId:string;
+  backgroundId:string;
+  glassVariantId:string;
+  glassCompositionId:string;
+  theme:VisualTheme;
+  density:VisualDensity;
+  usage:VisualUsage;
+};
 export type Font={id:string;name:string;stack:string;description:string;license:'OFL-1.1'|'Apache-2.0'|null;availability:'system'|'optional-local';roles:string[]};
 export type Colors={background:string;surface:string;surfaceRaised:string;text:string;muted:string;border:string;accent:string;onAccent:string;success:string};
 export type Palette={id:string;name:string;description:string;light:Colors;dark:Colors};
