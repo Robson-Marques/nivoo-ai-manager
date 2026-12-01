@@ -177,7 +177,7 @@ export function VisualSelector({questions,onConfirm}:Props){
   const visualQuestions=questions.map(q=>q.id==='typography'?{...q,pergunta:'Qual família tipográfica catalogada você prefere?',opcoes:catalog.fonts.map(f=>({id:f.id,rotulo:f.name,descricao:f.description+(f.license?' · '+f.license+' · local':'')}))}:q);
   const profile=buildVisualSelection(choices,visualQuestions,catalog);
   const missingFonts=profile?.fonts?Object.values(profile.fonts).filter(id=>id&&catalog.fonts.some(f=>f.id===id&&f.availability==='optional-local')&&fontStates[id]!=='ready'):[];
-  const style=catalog.styles.find(s=>s.id===choices.style)??catalog.styles.find(s=>s.id==='corporate')??catalog.styles[0];
+  const style=catalog.styles.find(s=>s.id===choices.style);
   const basePalette=catalog.palettes.find(p=>p.id===choices.palette)??catalog.palettes.find(p=>p.id==='ocean-blue')??catalog.palettes[0];
   const palette=resolveVisualPalette(basePalette,choices.accentColor||undefined);
   const backgroundPreset=catalog.backgrounds.find(b=>b.id===choices.background)??catalog.backgrounds.find(b=>b.id==='neutral-mineral')??catalog.backgrounds[0];
@@ -204,15 +204,15 @@ export function VisualSelector({questions,onConfirm}:Props){
       <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${background.light.base},${background.light.secondary},${background.light.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
       <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>
-    <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style.name}{style.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(composition?' · '+composition.name:''):''}</small></div>
+    <div className="nv-vs-live"><div className="nv-vs-live-heading"><h4>Prévia da combinação</h4><small>{style?.name??'Aguardando estilo visual'}{style?.id==='liquid-glass'?' · '+(variant?.name??'Frosted Glass (amostra)')+(composition?' · '+composition.name:''):''}</small></div>
       <div className="nv-vs-toolbar">
         <label className="nv-vs-screen-select">Tela de exemplo<select value={screen} onChange={e=>setScreen(e.target.value as PreviewScreen)}>{SCREENS.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
         <button type="button" className="secondary" aria-pressed={previewDark} disabled={choices.theme==='light'||choices.theme==='dark'} onClick={()=>setDark(v=>!v)}>{previewDark?'Escuro':'Claro'}</button>
         <button type="button" className="secondary" aria-pressed={previewMobile} disabled={choices.usage==='desktop'||choices.usage==='mobile'} onClick={()=>setDevice(v=>v==='desktop'?'mobile':'desktop')}>{previewMobile?'Celular':'Computador'}</button>
       </div>
-      <Preview fontStates={fontStates} style={style} variant={variant} composition={composition} reference={reference} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>
+      {style?<Preview fontStates={fontStates} style={style} variant={variant} composition={composition} reference={reference} palette={palette} background={background} dark={previewDark} mobile={previewMobile} density={choices.density} heading={heading} body={body} mono={mono} catalog={catalog} screen={screen}/>:<div className="nv-vs-empty-preview"><strong>Selecione um estilo visual para iniciar a prévia.</strong><small>Escolha Liquid Glass para abrir as referências reais, incluindo o Optical Study WebGL2.</small></div>}
       {selectedFont&&<small>Tipografia: {[...new Set([fontPreview(heading,fontStates).label,fontPreview(body,fontStates).label,fontPreview(mono,fontStates).label])].join(' · ')}</small>}
-      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
+      <small>Dados fictícios do template. A prévia usa somente componentes, tokens e referências do catálogo.{style?.id==='liquid-glass'?' Motor original Liqui Design; refração conforme suporte do navegador.':''}</small>
     </div>
     {erro&&<p role="alert" className="nv-vs-error">{erro}</p>}
     <button type="button" disabled={!profile||saving||missingFonts.length>0} onClick={()=>profile&&!missingFonts.length&&send(profile)}>{saving?'Confirmando…':'Confirmar identidade e continuar'}</button>

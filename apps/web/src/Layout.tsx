@@ -214,12 +214,12 @@ export function Layout() {
     <NivooGlassRoot
       dark
       variant="prism-glass"
-      accent="#77b7ff"
-      textColor="#edf5ff"
-      mutedColor="#91a7c4"
+      accent="#f29cff"
+      textColor="#f2f2f6"
+      mutedColor="#a4a3b2"
       className="nv-manager-root"
       data-nivoo-glass-reference="liquid-glass-interaction-webgl2"
-      backdrop={<NivooGlassBackdrop dark background="#070b18" accent="#4f8dff" secondary="#a44dff" />}
+      backdrop={<NivooGlassBackdrop dark background="#09090d" accent="#ff4bd8" secondary="#9fffd1" />}
     >
       <ProjetosCtx.Provider value={{ projetos, recarregar, novoProjeto: () => setNovo(true), conversas, recarregarConversas }}>
       <div className={recolhido ? 'chat-app lado-recolhido' : 'chat-app'} data-nivoo-interface="liquid-glass-optical-study">
