@@ -904,8 +904,6 @@ button:focus-visible, a:focus-visible {
 .entrada-lens-content > button:last-child:active:not(:disabled) { transform: scale(.92); animation: nv-glass-press-flash .42s ease-out; }
 .entrada-lens-content textarea { position: relative; z-index: 1; }
 .entrada-lens-content .ditado-aviso { grid-column: 1 / -1; }
-/* Kept empty on purpose: the visible glass is now the composer itself. */
-.entrada-lens-shell, .entrada-lens, .entrada-lens-medium { display: contents; }
 @media (max-width: 600px) {
   .entrada { width: calc(100% - 18px); max-width: none; margin-bottom: max(7px, env(safe-area-inset-bottom)); }
   .entrada-lens-content { min-height: 82px; padding: 11px 12px 9px; gap: 6px; }
