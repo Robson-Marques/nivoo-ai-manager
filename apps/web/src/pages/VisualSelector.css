@@ -279,3 +279,46 @@
 [data-liqui-kernel="official"] .nv-vs-faux-input{background:transparent!important;border:0!important}
 [data-liqui-kernel="official"] .nv-vs-demo-side>.nv-vs-glass-control{width:100%}
 [data-liqui-kernel="official"] .nv-vs-demo-nav>.nv-vs-glass-control,[data-liqui-kernel="official"] .nv-vs-demo-dock>.nv-vs-glass-control{flex:none}
+
+/* The reference is a structural contract. These layouts deliberately change
+ * the functional panel's hierarchy; the Liqui kernel remains the only glass
+ * renderer for every surface. */
+[data-liqui-kernel="official"][data-nivoo-layout="pink-menu"] .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}
+[data-liqui-kernel="official"][data-nivoo-layout="pink-menu"] .nv-vs-sample-sidebar{display:block}
+[data-liqui-kernel="official"][data-nivoo-layout="pink-menu"] .nv-vs-demo-side{grid-template-columns:1fr}
+[data-liqui-kernel="official"][data-nivoo-layout="pink-menu"] .nv-vs-demo-side .nv-vs-nav-label{min-height:34px}
+
+[data-liqui-kernel="official"][data-nivoo-layout="tab-bar"] .nv-vs-app-layout,[data-liqui-kernel="official"][data-nivoo-layout="minimal-navigation"] .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}
+[data-liqui-kernel="official"][data-nivoo-layout="tab-bar"] .nv-vs-sample-sidebar,[data-liqui-kernel="official"][data-nivoo-layout="minimal-navigation"] .nv-vs-sample-sidebar{display:none}
+[data-liqui-kernel="official"][data-nivoo-layout="tab-bar"] .nv-vs-sample-dock,[data-liqui-kernel="official"][data-nivoo-layout="minimal-navigation"] .nv-vs-sample-dock{display:block;order:4}
+[data-liqui-kernel="official"][data-nivoo-layout="tab-bar"] .nv-vs-demo-dock,[data-liqui-kernel="official"][data-nivoo-layout="minimal-navigation"] .nv-vs-demo-dock{justify-content:space-evenly;border-radius:999px!important}
+[data-liqui-kernel="official"][data-nivoo-layout="tab-bar"] .nv-vs-nav-label,[data-liqui-kernel="official"][data-nivoo-layout="minimal-navigation"] .nv-vs-nav-label{justify-content:center;padding-inline:12px}
+
+[data-liqui-kernel="official"][data-nivoo-layout="ios-finance"] .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}
+[data-liqui-kernel="official"][data-nivoo-layout="ios-finance"] .nv-vs-sample-sidebar{display:none}
+[data-liqui-kernel="official"][data-nivoo-layout="ios-finance"] .nv-vs-preview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-liqui-kernel="official"][data-nivoo-layout="ios-finance"] .nv-vs-demo-chart{min-height:132px}
+[data-liqui-kernel="official"][data-nivoo-layout="ios-finance"] .nv-vs-demo-data{order:3}
+
+[data-liqui-kernel="official"][data-nivoo-layout="energy-analytics"] .nv-vs-app-layout,[data-liqui-kernel="official"][data-nivoo-layout="finance-mobile"] .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}
+[data-liqui-kernel="official"][data-nivoo-layout="energy-analytics"] .nv-vs-sample-sidebar,[data-liqui-kernel="official"][data-nivoo-layout="finance-mobile"] .nv-vs-sample-sidebar{display:none}
+[data-liqui-kernel="official"][data-nivoo-layout="energy-analytics"] .nv-vs-preview-stats,[data-liqui-kernel="official"][data-nivoo-layout="finance-mobile"] .nv-vs-preview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-liqui-kernel="official"][data-nivoo-layout="energy-analytics"] .nv-vs-demo-chart,[data-liqui-kernel="official"][data-nivoo-layout="finance-mobile"] .nv-vs-demo-chart{order:2}
+[data-liqui-kernel="official"][data-nivoo-layout="energy-analytics"] .nv-vs-demo-data,[data-liqui-kernel="official"][data-nivoo-layout="finance-mobile"] .nv-vs-demo-data{order:3}
+
+[data-liqui-kernel="official"][data-nivoo-layout="home-bubble"] .nv-vs-app-layout,[data-liqui-kernel="official"][data-nivoo-layout="smart-home"] .nv-vs-app-layout,[data-liqui-kernel="official"][data-nivoo-layout="nature-controls"] .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}
+[data-liqui-kernel="official"][data-nivoo-layout="home-bubble"] .nv-vs-sample-sidebar,[data-liqui-kernel="official"][data-nivoo-layout="smart-home"] .nv-vs-sample-sidebar,[data-liqui-kernel="official"][data-nivoo-layout="nature-controls"] .nv-vs-sample-sidebar{display:none}
+[data-liqui-kernel="official"][data-nivoo-layout="home-bubble"] .nv-vs-sample-dock,[data-liqui-kernel="official"][data-nivoo-layout="smart-home"] .nv-vs-sample-dock,[data-liqui-kernel="official"][data-nivoo-layout="nature-controls"] .nv-vs-sample-dock{display:block;order:4}
+[data-liqui-kernel="official"][data-nivoo-layout="home-bubble"] .nv-vs-preview-stats,[data-liqui-kernel="official"][data-nivoo-layout="smart-home"] .nv-vs-preview-stats,[data-liqui-kernel="official"][data-nivoo-layout="nature-controls"] .nv-vs-preview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-liqui-kernel="official"][data-nivoo-layout="smart-home"] .nv-vs-preview-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+[data-liqui-kernel="official"][data-nivoo-layout="glass-button"] .nv-vs-app-layout,[data-liqui-kernel="official"][data-nivoo-layout="toggle"] .nv-vs-app-layout{grid-template-columns:minmax(0,1fr)}
+[data-liqui-kernel="official"][data-nivoo-layout="glass-button"] .nv-vs-sample-sidebar,[data-liqui-kernel="official"][data-nivoo-layout="toggle"] .nv-vs-sample-sidebar{display:none}
+[data-liqui-kernel="official"][data-nivoo-layout="glass-button"] .nv-vs-action-shell{justify-self:center;min-width:min(100%,260px)}
+[data-liqui-kernel="official"][data-nivoo-layout="toggle"] .nv-vs-action-shell{justify-self:center;min-width:min(100%,220px)}
+[data-liqui-kernel="official"][data-nivoo-layout="toggle"] .nv-vs-demo-chart{order:3}
+
+@media(max-width:680px){
+  [data-liqui-kernel="official"][data-nivoo-layout="pink-menu"] .nv-vs-sample-sidebar{display:block}
+  [data-liqui-kernel="official"][data-nivoo-layout="energy-analytics"] .nv-vs-preview-stats,[data-liqui-kernel="official"][data-nivoo-layout="finance-mobile"] .nv-vs-preview-stats,[data-liqui-kernel="official"][data-nivoo-layout="smart-home"] .nv-vs-preview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

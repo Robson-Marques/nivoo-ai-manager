@@ -72,10 +72,13 @@ const RECOMMENDED_BACKGROUNDS:Record<string,string>={
   'ocean-blue':'electric-azure',emerald:'aurora-turquoise',violet:'violet-luminous',graphite:'neutral-mineral',ruby:'ruby-nocturne',amber:'citrus-sunset',teal:'aurora-turquoise',magenta:'ruby-nocturne',indigo:'electric-azure',bordeaux:'ruby-nocturne'
 };
 const DARK_BACKGROUND_IDS=new Set(['ruby-nocturne','midnight-orbit','electric-azure']);
-type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular?:number;dispersion?:number;finish?:'classic'|'prism'};
+type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular?:number;dispersion?:number;finish?:'classic'|'prism';layout?:GlassReference['layout']};
 function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock'){
-  const radius={nav:18,side:18,metric:16,chart:18,data:18,form:18,dock:22}[kind];
-  return {material:'auto' as const,profile:'squircle' as const,finish:optics.finish??'classic' as const,frost:optics.frost,blur:optics.blur,refraction:optics.refraction,bezel:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:1.35,radius,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
+  const radiusBase={nav:18,side:18,metric:16,chart:18,data:18,form:18,dock:22}[kind];
+  const radius=optics.layout==='home-bubble'?Math.max(radiusBase,26):optics.layout==='toggle'?Math.max(radiusBase,24):optics.layout==='tab-bar'||optics.layout==='minimal-navigation'?999:radiusBase;
+  const profile:'squircle'|'convex'|'rim'=optics.layout==='home-bubble'||optics.layout==='nature-controls'||optics.layout==='smart-home'?'convex':optics.layout==='toggle'?'rim':'squircle';
+  const corner:'squircle'|'round'=optics.layout==='tab-bar'||optics.layout==='minimal-navigation'||optics.layout==='toggle'?'round':'squircle';
+  return {material:'auto' as const,profile,corner,finish:optics.finish??'classic' as const,frost:optics.frost,blur:optics.blur,refraction:optics.refraction,bezel:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:1.35,radius,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
 }
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
@@ -139,6 +142,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(reference?.id==='ai-powered-finance-mobile-app')optics={...optics,frost:.62,blur:10,refraction:108,bezel:20,specular:.72,finish:'classic'};
   if(reference?.id==='energy-analytics-app')optics={...optics,frost:.48,blur:7,refraction:124,bezel:22,specular:.84,finish:'classic'};
   if(reference?.id==='home-button-liquid-ui-web3')optics={...optics,frost:.22,blur:4,refraction:188,bezel:34,specular:1,dispersion:.72,finish:'prism'};
+  optics={...optics,layout:reference?.layout};
   const vars={
     '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
@@ -148,6 +152,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--nv-glass-reference-accent':reference?.accentColor??colors.accent,
   } as CSSProperties;
   const kit=composition?.componentKit;
+  const layout=reference?.layout??'default';
   const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(kit?' nv-vs-kit-'+kit:'')+(reference?' nv-vs-reference-'+reference.kind+' nv-vs-reference-'+reference.id+(reference.layout?' nv-vs-layout-'+reference.layout:''):'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
   const navItems=[{id:'dashboard',label:'Resumo',glyph:'◈'},{id:'clients',label:'Clientes',glyph:'◎'},{id:'reports',label:'Relatórios',glyph:'▥'}];
   const navLinks=navItems.map(item=>{
@@ -179,7 +184,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(glass){
     const liquiTheme=buildLiquiTheme(palette.light,palette.dark,optics);
     return <LiquiThemeProvider theme={liquiTheme}>
-      <LiquiBackdrop className={className} data-theme={dark?'dark':'light'} data-style={style.id} data-mode={dark?'dark':'light'} data-liqui-kernel="official" data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-reference-layout={reference?.layout} data-nivoo-glass-kind={reference?.kind} data-nivoo-glass-kit={kit} style={vars} backdrop={<div className="nv-vs-liqui-backdrop" aria-hidden="true"/>} aria-label="Demonstração visual com dados fictícios">
+      <LiquiBackdrop className={className} data-theme={dark?'dark':'light'} data-style={style.id} data-mode={dark?'dark':'light'} data-liqui-kernel="official" data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-reference={reference?.id} data-nivoo-glass-reference-layout={reference?.layout} data-nivoo-glass-kind={reference?.kind} data-nivoo-glass-kit={kit} data-nivoo-layout={layout} data-nivoo-structure={reference?.structure} style={vars} backdrop={<div className="nv-vs-liqui-backdrop" aria-hidden="true"/>} aria-label="Demonstração visual com dados fictícios">
         <div className="nv-vs-liqui-content">{children}</div>
       </LiquiBackdrop>
     </LiquiThemeProvider>;
