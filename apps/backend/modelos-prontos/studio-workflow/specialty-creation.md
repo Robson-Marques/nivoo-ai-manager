@@ -5,7 +5,7 @@ kind: task
 version: 1.1.0
 status: released
 title: Criar uma nova especialidade no projeto pelo fluxo do Nivoo
-extends: workflow.system-change-base@2.2.0
+extends: workflow.system-change-base@2.1.0
 policy_refs:
   - project.rules
   - project.specialty-catalog
@@ -22,7 +22,7 @@ reviewers:
   - project-owner
 reviewed_at: "2026-11-19"
 released_at: "2026-11-19"
-change_reason: "MINOR 1.0.0 -> 1.1.0. Atualiza a heranca para `workflow.system-change-base@2.2.0`; o perfil de codigo permanece condicional e nao muda a missao documental desta task."
+change_reason: "MINOR 1.0.0 -> 1.1.0. Atualiza a heranca para `workflow.system-change-base@2.1.0`; o perfil de codigo permanece condicional e nao muda a missao documental desta task."
 ---
 
 # Criar uma nova especialidade catalogada

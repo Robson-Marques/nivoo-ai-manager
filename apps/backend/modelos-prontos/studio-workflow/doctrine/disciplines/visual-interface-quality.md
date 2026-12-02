@@ -195,10 +195,6 @@ bloqueante para o escopo de interface.
 - Nao considera uma tela aprovada apenas porque nao ha erro no console ou porque
   um screenshot estatico parece correto; interacao e estados relevantes tambem
   precisam ser considerados.
-- Screenshot, imagem ou miniatura registra o sintoma visual, mas nao prova a
-  causa estrutural. Para afirmar uma causa, ler o componente, a hierarquia, os
-  estilos/seletores, as props/tokens e os consumidores relevantes; separar
-  observacao, hipotese e causa verificada antes de declarar uma correcao.
 - Sem referencia visual/conteudo confiavel, registra a lacuna e pede decisao;
   nunca mascara preferencia subjetiva como defeito objetivo.
 

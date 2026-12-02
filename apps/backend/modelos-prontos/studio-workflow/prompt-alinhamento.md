@@ -39,7 +39,7 @@ Transformar uma solicitacao em linguagem natural em um relatorio de alinhamento 
 
 Antes de classificar, ler apenas:
 
-1. **Materiais do modelo (somente leitura):** `contexto/base/framework.md`, este `contexto/base/prompt-alinhamento.md`, `contexto/base/shared/system-change-base.md` (`workflow.system-change-base@2.2.0`), `contexto/base/COMO-INTERAGIR-COM-O-RESPONSAVEL.md` e o indice `contexto/base/doctrine/engineering-doctrine.md` (`workflow.engineering-doctrine@1.7.0`). Quando `visual-interface-quality` for ativada, consultar tambem `contexto/base/doctrine/disciplines/visual-interface-quality.md` (`workflow.doctrine.visual-interface-quality@1.7.0`) para compor o recorte de integridade. Quando `responsive-mobile` for ativada, consultar `contexto/base/doctrine/disciplines/responsive-mobile.md` (`workflow.doctrine.responsive-mobile@1.0.0`) para compor o perfil mobile a produzir depois do gate. Quando o pedido ativar `replace-studio-x`, consultar `contexto/base/interface-modernization.md` (`workflow.interface-modernization@2.0.0`) apenas para reconhecer o contrato estrutural e rotear a execucao posterior. Nenhuma dessas consultas autoriza auditar codigo, avaliar tela ou consultar artefato externo nesta fase.
+1. **Materiais do modelo (somente leitura):** `contexto/base/framework.md`, este `contexto/base/prompt-alinhamento.md`, `contexto/base/shared/system-change-base.md` (`workflow.system-change-base@2.1.0`), `contexto/base/COMO-INTERAGIR-COM-O-RESPONSAVEL.md` e o indice `contexto/base/doctrine/engineering-doctrine.md` (`workflow.engineering-doctrine@1.7.0`). Quando `visual-interface-quality` for ativada, consultar tambem `contexto/base/doctrine/disciplines/visual-interface-quality.md` (`workflow.doctrine.visual-interface-quality@1.7.0`) para compor o recorte de integridade. Quando `responsive-mobile` for ativada, consultar `contexto/base/doctrine/disciplines/responsive-mobile.md` (`workflow.doctrine.responsive-mobile@1.0.0`) para compor o perfil mobile a produzir depois do gate. Quando o pedido ativar `replace-studio-x`, consultar `contexto/base/interface-modernization.md` (`workflow.interface-modernization@2.0.0`) apenas para reconhecer o contrato estrutural e rotear a execucao posterior. Nenhuma dessas consultas autoriza auditar codigo, avaliar tela ou consultar artefato externo nesta fase.
    Quando `software-delivery-contract` for aplicável, consultar também
    `contexto/base/shared/software-delivery-contract.md`
    (`workflow.software-delivery-contract@1.0.0`).
@@ -90,7 +90,7 @@ Resolucao de *estado* do Baseline (nao leitura de conteudo): consultar tambem, p
 - Quando a execucao prevista criar ou alterar codigo-fonte, configuracao
   executavel, schema, migracao, teste, script ou artefato gerado, declarar a
   secao **Refinamento da implementacao de codigo** conforme
-  `workflow.system-change-base@2.2.0`. Nesta fase, apenas indicar fontes, riscos
+  `workflow.system-change-base@2.1.0`. Nesta fase, apenas indicar fontes, riscos
   e verificacoes a resolver depois do gate; nao abrir codigo nem escolher a
   solucao tecnica por suposicao.
 - Parar antes de criar especialidade, fechar baseline, escrever Capability Contract, editar codigo ou modificar comportamento.
@@ -245,7 +245,7 @@ Regras da secao "Disciplinas envolvidas":
   continuam locais ao produto. So ativa `ux-design-system` junto quando houver
   adocao deliberada de artefato externo.
 - O Refinamento da implementacao de codigo vem de
-  `workflow.system-change-base@2.2.0` e aplica-se a qualquer especialidade que
+  `workflow.system-change-base@2.1.0` e aplica-se a qualquer especialidade que
   escreva codigo. Ele nao escolhe stack, arquitetura ou solucao durante o
   alinhamento; declara fontes e provas a resolver depois do gate.
 - Se uma disciplina for ativada mas o contexto ainda nao estiver disponivel no fluxo, isso nao e erro; o relatorio pode registrar "Contexto arquitetural necessario em etapa posterior". A deteccao formal de lacuna entre doutrina e Architecture Blueprint pertence a etapa futura.
@@ -319,7 +319,7 @@ Quando o status for `especialidade não catalogada`, acrescentar obrigatoriament
 | Remodelagem integral com referencias | "Remodele a estrutura visual deste sistema usando estes prints" | Ativa `visual-interface-quality` e roteia para `workflow.system-remodeling@1.7.0`; este alinhador nao executa a remodelagem nem transforma referencias em Design System |
 | Substituicao integral do Studio X | "Substitua o Studio X deste projeto e modernize toda a interface" | Reconhece `replace-studio-x`, ativa qualidade visual + modelo estrutural e roteia para `workflow.interface-modernization@2.0.0` com escopo inicial `project`; nao exige Design System externo nem duplicata local; inventario, fontes locais, perfis Desktop/Mobile, escala/densidade, piloto, lotes e auditoria ficam pos-gate |
 | Implementacao de codigo | "Implemente a regra aprovada neste modulo" | Inclui o Refinamento da implementacao: fontes locais/callsites/testes a ler depois do gate, reuso e contratos a preservar, riscos de erros/tipos/seguranca/dependencias/gerados e verificacao em camadas |
-| Codigo incompleto como entrega | Implementacao termina com `TODO`, stub, retorno falso ou fallback silencioso | Reprovado pelo perfil de `workflow.system-change-base@2.2.0`; comportamento obrigatorio precisa existir ou permanecer pendencia explicita fora do escopo |
+| Codigo incompleto como entrega | Implementacao termina com `TODO`, stub, retorno falso ou fallback silencioso | Reprovado pelo perfil de `workflow.system-change-base@2.1.0`; comportamento obrigatorio precisa existir ou permanecer pendencia explicita fora do escopo |
 | Arquivo produzido por gerador | Mudanca exige cliente/schema/snapshot gerado | Plano identifica fonte e comando dono; edicao manual do gerado e proibida e o diff produzido sera revisado depois do gate |
 | Identidade visual mobile | "Estruture os padroes mobile deste aplicativo a partir desta direcao visual" | Ativa `frontend`, `visual-interface-quality` e `responsive-mobile`; registra fontes locais, tokens/componentes a mapear, familias de tela, temas, viewports, matriz e slice piloto sem impor a estetica a outro produto |
 | Blueprint disponivel em disciplina blueprint | Pedido de dados num projeto que adotou Blueprint da area | `data` (ownership blueprint) com estado `disponivel`; "Contexto estrutural" aponta o path do Blueprint a ler apos o gate (conduta A) |

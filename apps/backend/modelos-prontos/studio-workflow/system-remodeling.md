@@ -5,7 +5,7 @@ kind: task
 version: 1.7.0
 status: released
 title: Alinhar e executar remodelagem estrutural de interface
-extends: workflow.system-change-base@2.2.0
+extends: workflow.system-change-base@2.1.0
 policy_refs:
   - project.rules
   - project.source-of-truth
@@ -27,7 +27,7 @@ reviewers:
   - project-owner
 reviewed_at: "2026-11-19"
 released_at: "2026-11-19"
-change_reason: "MINOR 1.6.0 -> 1.7.0. Adota `workflow.system-change-base@2.2.0` para que alteracoes de componentes, estilos, estados, adapters e testes sigam o perfil normativo de implementacao de codigo."
+change_reason: "MINOR 1.6.0 -> 1.7.0. Adota `workflow.system-change-base@2.1.0` para que alteracoes de componentes, estilos, estados, adapters e testes sigam o perfil normativo de implementacao de codigo."
 ---
 
 # Alinhar e executar remodelagem estrutural de interface
@@ -58,7 +58,7 @@ fonte de verdade.
 
 ## Conhecimento e referencias
 
-- `workflow.system-change-base@2.2.0`: execucao delimitada depois do clique em
+- `workflow.system-change-base@2.1.0`: execucao delimitada depois do clique em
   **Fazer**, Progress Model, perfil de implementacao de codigo, comandos de
   verificacao e criterios de pronto.
 - `workflow.doctrine.visual-interface-quality@1.7.0`: qualidade observavel de
