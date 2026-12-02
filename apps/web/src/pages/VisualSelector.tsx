@@ -58,10 +58,12 @@ function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
   if(!glass)return <div className="nv-vs-surface nv-vs-demo-plain"><div className={content}>{children}</div></div>;
-  return <LiquiGlass {...liquiSurfaceProps(optics!,kind)} className="nv-vs-surface nv-vs-glass-surface" contentClassName={content}>{children}</LiquiGlass>;
+  const crystal=optics!.frost<=.03?' nv-vs-crystal-surface':'';
+  return <LiquiGlass {...liquiSurfaceProps(optics!,kind)} className={'nv-vs-surface nv-vs-glass-surface'+crystal} contentClassName={content}>{children}</LiquiGlass>;
 }
 function GlassControl({children,className='',optics}:{children:ReactNode;className?:string;optics:GlassOptics}){
-  return <LiquiGlass {...liquiSurfaceProps(optics,'metric',true)} className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} contentClassName="nv-vs-glass-control-content">{children}</LiquiGlass>;
+  const crystal=optics.frost<=.03?'nv-vs-crystal-control':'';
+  return <LiquiGlass {...liquiSurfaceProps(optics,'metric',true)} className={["nv-vs-glass-control",crystal,className].filter(Boolean).join(' ')} contentClassName="nv-vs-glass-control-content">{children}</LiquiGlass>;
 }
 function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:GlassOptics;className?:string}){
   // The handbook explicitly forbids a lens inside another lens for fields.
