@@ -70,7 +70,7 @@
 .nv-vs-demo-data-inner{display:grid;gap:6px;padding:7px;background:var(--vs-surface);color:var(--vs-text);border-radius:var(--vs-control-radius);min-width:0}
 .nv-vs-data-toolbar{display:flex;flex-wrap:wrap;gap:5px}
 .nv-vs-faux-input{display:flex;align-items:center;min-height:max(26px,calc(var(--vs-control-h) * .7));padding:5px 8px;color:var(--vs-text);font-size:.84em;box-sizing:border-box;overflow-wrap:anywhere;min-width:0;white-space:nowrap}
-.nv-vs-faux-input-shell{border-radius:var(--vs-control-radius);flex:1 1 105px}
+.nv-vs-faux-input-shell{display:flex;align-items:center;border-radius:var(--vs-control-radius);flex:1 1 105px;min-width:0;background:color-mix(in srgb,var(--vs-surface) 18%,transparent)}
 .nv-vs-faux-input-shell .nv-vs-glass-control-content{padding:0}
 .nv-vs-data-toolbar .nv-vs-faux-input:first-child{flex:1 1 105px}
 .nv-vs-table-scroll{overflow-x:auto;min-width:0}

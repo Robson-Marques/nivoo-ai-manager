@@ -667,6 +667,25 @@ body::before {
   border-right: 1px solid rgba(238, 238, 247, .13);
   box-shadow: inset -1px 0 0 rgba(255,255,255,.05), 16px 0 60px rgba(0,0,0,.2);
 }
+.nv-manager-side-glass {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.nv-manager-side-glass > .chat-side-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px 10px;
+}
+.nv-manager-side-glass.recolhida > .chat-side-content {
+  align-items: center;
+  padding: 10px 4px;
+}
 .chat-side .brand { color: var(--text); letter-spacing: .01em; }
 .chat-side .novo,
 button,
@@ -810,6 +829,13 @@ button:focus-visible, a:focus-visible {
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.22);
 }
 .entrada { display: block; width: min(1120px, calc(100% - 32px)); max-width: 1120px; min-height: 0; padding: 0; margin: 0 auto 14px; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.entrada-glass-shell {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  border-radius: 27px;
+  overflow: hidden;
+}
 .entrada-lens-content {
   position: relative;
   isolation: isolate;
@@ -823,41 +849,11 @@ button:focus-visible, a:focus-visible {
   box-sizing: border-box;
   padding: 12px 14px 10px;
   overflow: hidden;
-  border: 1px solid transparent;
+  border: 0;
   border-radius: 27px;
-  background:
-    radial-gradient(90% 150% at 12% 0%, rgba(75,203,255,.20), transparent 52%),
-    radial-gradient(90% 150% at 88% 100%, rgba(90,238,178,.18), transparent 48%),
-    linear-gradient(145deg, rgba(34,74,82,.72), rgba(10,35,42,.88));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 -22px 42px rgba(0,18,26,.22), 0 22px 60px rgba(0,18,28,.32);
+  background: transparent;
+  box-shadow: none;
 }
-.entrada-lens-content::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(from var(--nv-glass-angle), transparent 0deg, rgba(73,200,255,.18) 13deg, rgba(255,51,199,.98) 35deg, rgba(255,165,67,.96) 54deg, transparent 82deg, transparent 208deg, rgba(70,242,177,.86) 250deg, rgba(73,200,255,.2) 286deg, transparent 328deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: .9;
-  animation: nv-glass-rim 7s linear infinite;
-}
-.entrada-lens-content::after {
-  content: '';
-  position: absolute;
-  inset: 1px;
-  z-index: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(75% 80% at 50% -20%, rgba(255,255,255,.22), transparent 62%);
-  opacity: .72;
-  transition: opacity .18s ease, filter .18s ease;
-}
-.entrada-lens-content:focus-within::after { opacity: 1; filter: saturate(1.28) brightness(1.08); animation: nv-glass-focus-flash .8s ease-out; }
 .entrada-lens-content > * { position: relative; z-index: 1; }
 .entrada-lens-content > input[type='file'] { display: none; }
 .entrada-lens-content textarea { grid-column: 1 / -1; grid-row: 1; }
@@ -926,18 +922,7 @@ button:focus-visible, a:focus-visible {
   .chat-side, .conversa-topo, .painel, .previa-remota, .modal, .cartao, .conta, .editor-modelo > *, .conexao, .msg.ia { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--panel); }
 }
 
-/* Shared interaction layer: the flash is a real state change, not a static shadow. */
-@property --nv-glass-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes nv-glass-rim { to { --nv-glass-angle: 360deg; } }
-@keyframes nv-glass-focus-flash {
-  0% { opacity: .58; filter: saturate(1); }
-  28% { opacity: 1; filter: saturate(1.65) brightness(1.16); }
-  100% { opacity: .72; filter: saturate(1.28) brightness(1.08); }
-}
+/* Official LiquiGlass owns the surface lighting and interaction state. */
 @keyframes nv-glass-press-flash {
   0% { box-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 0 0 0 rgba(255,65,200,0), 0 5px 16px rgba(0,0,0,.24); }
   35% { box-shadow: inset 0 1px 0 rgba(255,255,255,.58), 0 0 0 7px rgba(255,65,200,.20), 0 0 24px rgba(67,209,255,.32); }
@@ -950,8 +935,4 @@ button:focus-visible, a:focus-visible {
   transform: translateY(1px) scale(.98);
   border-color: rgba(255,255,255,.72);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.46), 0 0 0 5px rgba(255,65,200,.12), 0 0 20px rgba(67,209,255,.24), 0 6px 18px rgba(0,0,0,.22);
-}
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .entrada-lens-content::before { animation: none; }
-  .entrada-lens-content:focus-within::after { animation: none; }
 }

@@ -1,7 +1,5 @@
 import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { LiquiBackdrop,LiquiGlass,LiquiThemeProvider,type LiquiTheme } from '@liqui-design/glass';
-import '@liqui-design/glass/tokens.css';
-import '@liqui-design/glass/styles.css';
 import { api } from '../api';
 import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,resolveVisualScene,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition } from './visual-selection';
 import './VisualSelector.css';
@@ -52,9 +50,9 @@ const RECOMMENDED_BACKGROUNDS:Record<string,string>={
 };
 const DARK_BACKGROUND_IDS=new Set(['ruby-nocturne','midnight-orbit','electric-azure']);
 type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular?:number;dispersion?:number;finish?:'classic'|'prism'};
-function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock'){
+function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock',nested=false){
   const radiusBase={nav:18,side:18,metric:16,chart:18,data:18,form:18,dock:22}[kind];
-  return {material:'auto' as const,profile:'squircle' as const,corner:'squircle' as const,finish:optics.finish??'classic' as const,frost:optics.frost,blur:optics.blur,refraction:optics.refraction,bezel:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:1.35,radius:radiusBase,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
+  return {material:nested?('frost' as const):('auto' as const),profile:'squircle' as const,corner:'squircle' as const,finish:optics.finish??'classic' as const,frost:nested?Math.min(.42,Math.max(.16,optics.frost)):optics.frost,blur:nested?1:optics.blur,refraction:nested?45:optics.refraction,bezel:nested?11:optics.bezel,dispersion:0,specular:optics.specular??.72,saturation:1.35,radius:nested?12:radiusBase,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
 }
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
@@ -62,10 +60,12 @@ function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'s
   return <LiquiGlass {...liquiSurfaceProps(optics!,kind)} className="nv-vs-surface nv-vs-glass-surface" contentClassName={content}>{children}</LiquiGlass>;
 }
 function GlassControl({children,className='',optics}:{children:ReactNode;className?:string;optics:GlassOptics}){
-  return <LiquiGlass {...liquiSurfaceProps(optics,'metric')} radius={12} bezel={Math.min(optics.bezel,14)} refraction={Math.min(optics.refraction,82)} className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} contentClassName="nv-vs-glass-control-content">{children}</LiquiGlass>;
+  return <LiquiGlass {...liquiSurfaceProps(optics,'metric',true)} className={['nv-vs-glass-control',className].filter(Boolean).join(' ')} contentClassName="nv-vs-glass-control-content">{children}</LiquiGlass>;
 }
 function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:GlassOptics;className?:string}){
-  return <GlassControl optics={optics} className={['nv-vs-faux-input-shell',className].filter(Boolean).join(' ')}><span className="nv-vs-faux-input">{children}</span></GlassControl>;
+  // The handbook explicitly forbids a lens inside another lens for fields.
+  // Keep the field on the parent surface; this is only the transparent control.
+  return <span className={['nv-vs-faux-input-shell','nv-vs-flat-control',className].filter(Boolean).join(' ')}><span className="nv-vs-faux-input">{children}</span></span>;
 }
 function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;

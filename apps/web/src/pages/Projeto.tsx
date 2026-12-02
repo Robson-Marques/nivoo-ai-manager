@@ -1,4 +1,5 @@
 import { ClipboardEvent, createContext, FormEvent, KeyboardEvent, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { LiquiGlass } from '@liqui-design/glass';
 import { BotaoDitado } from '../Ditado';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, apiBlob, enviarVideo, enviarZipDeVideos, fileToBase64, lerArquivo, nomeUsuario, urlDoArquivo, urlAutenticada, copiarTexto } from '../api';
@@ -785,7 +786,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
               ))}
             </div>
           )}
-          <div className="entrada-lens-content">
+          <LiquiGlass material="auto" profile="squircle" finish="classic" radius={24} frost={0.34} blur={2} refraction={86} bezel={16} dispersion={0} specular={0.78} saturation={1.4} elevated className="entrada-glass-shell" contentClassName="entrada-lens-content">
           <button type="button" className="clipe" title="Anexar imagem ou arquivo (também dá para colar ou arrastar)" aria-label="Anexar imagem ou arquivo" disabled={pensando || anexos.length >= 10} onClick={() => seletor.current?.click()}>
             <span aria-hidden="true">+</span>
           </button>
@@ -813,7 +814,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
           <button disabled={ocupado || pensando || midiaSubindo || (!texto.trim() && !anexos.length && !temMidiaEnviada)}>
             {midiaSubindo ? 'Anexando…' : ocupado ? 'Enviando…' : 'Enviar'}
           </button>
-          </div>
+          </LiquiGlass>
         </form>
         </>
         )}

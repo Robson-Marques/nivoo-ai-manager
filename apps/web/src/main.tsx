@@ -1,6 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import '@liqui-design/glass/tokens.css';
+import '@liqui-design/glass/styles.css';
 import './styles.css';
 import { Layout } from './Layout';
 import { Contas } from './pages/Contas';
