@@ -1,6 +1,7 @@
 import { ClipboardEvent, createContext, FormEvent, KeyboardEvent, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { LiquiGlass } from '@liqui-design/glass';
 import { BotaoDitado } from '../Ditado';
+import { IconeMais } from '../Icones';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, apiBlob, enviarVideo, enviarZipDeVideos, fileToBase64, lerArquivo, nomeUsuario, urlDoArquivo, urlAutenticada, copiarTexto } from '../api';
 import { useProjetos } from '../Layout';
@@ -787,11 +788,9 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             </div>
           )}
           <LiquiGlass material="auto" profile="squircle" finish="classic" radius={24} frost={0.34} blur={2} refraction={86} bezel={16} dispersion={0} specular={0.78} saturation={1.4} elevated className="entrada-glass-shell" contentClassName="entrada-lens-content">
-          <LiquiGlass material="frost" profile="squircle" finish="classic" radius={18} frost={0.28} blur={1} refraction={45} bezel={10} dispersion={0} specular={0.58} className="entrada-control-glass entrada-control-file" contentClassName="entrada-control-content">
             <button type="button" className="clipe" title="Anexar imagem ou arquivo (também dá para colar ou arrastar)" aria-label="Anexar imagem ou arquivo" disabled={pensando || anexos.length >= 10} onClick={() => seletor.current?.click()}>
-              <span aria-hidden="true">+</span>
+              <IconeMais />
             </button>
-          </LiquiGlass>
           <input
             ref={seletor}
             type="file"
@@ -813,11 +812,15 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             disabled={pensando}
           />
           <BotaoDitado texto={texto} onTexto={setTexto} desativado={pensando || ocupado} pararRef={pararDitado} />
-          <LiquiGlass material="frost" profile="squircle" finish="classic" radius={18} frost={0.28} blur={1} refraction={45} bezel={10} dispersion={0} specular={0.58} className="entrada-control-glass entrada-control-submit" contentClassName="entrada-control-content">
-            <button disabled={ocupado || pensando || midiaSubindo || (!texto.trim() && !anexos.length && !temMidiaEnviada)}>
+          <button
+            type="submit"
+            className="entrada-enviar"
+            title={midiaSubindo ? 'Anexando…' : ocupado ? 'Enviando…' : 'Enviar mensagem'}
+            aria-label={midiaSubindo ? 'Anexando' : ocupado ? 'Enviando' : 'Enviar mensagem'}
+            disabled={ocupado || pensando || midiaSubindo || (!texto.trim() && !anexos.length && !temMidiaEnviada)}
+          >
               {midiaSubindo ? 'Anexando…' : ocupado ? 'Enviando…' : 'Enviar'}
-            </button>
-          </LiquiGlass>
+          </button>
           </LiquiGlass>
         </form>
         </>

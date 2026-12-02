@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { LiquiGlass } from '@liqui-design/glass';
 import { IconeMicrofone } from './Icones';
 
 /** O reconhecimento de fala do próprio navegador (Chrome, Edge, Safari; o Firefox não tem). */
@@ -99,19 +98,17 @@ export function BotaoDitado({ texto, onTexto, desativado, pararRef }: { texto: s
 
   return (
     <>
-      <LiquiGlass material="frost" profile="squircle" finish="classic" radius={18} frost={0.28} blur={1} refraction={45} bezel={10} dispersion={0} specular={0.58} className="entrada-control-glass entrada-control-mic" contentClassName="entrada-control-content">
-        <button
-          type="button"
-          className={ouvindo ? 'microfone ouvindo' : 'microfone'}
-          title={ouvindo ? 'Parar o ditado' : 'Falar em vez de digitar (o navegador transcreve; não gasta a IA)'}
-          aria-label={ouvindo ? 'Parar o ditado' : 'Falar a mensagem'}
-          aria-pressed={ouvindo}
-          disabled={desativado && !ouvindo}
-          onClick={alternar}
-        >
-          <IconeMicrofone />
-        </button>
-      </LiquiGlass>
+      <button
+        type="button"
+        className={ouvindo ? 'microfone entrada-mic ouvindo' : 'microfone entrada-mic'}
+        title={ouvindo ? 'Parar o ditado' : 'Falar em vez de digitar (o navegador transcreve; não gasta a IA)'}
+        aria-label={ouvindo ? 'Parar o ditado' : 'Falar a mensagem'}
+        aria-pressed={ouvindo}
+        disabled={desativado && !ouvindo}
+        onClick={alternar}
+      >
+        <IconeMicrofone />
+      </button>
       {(ouvindo || aviso) && (
         <div className={aviso ? 'ditado-aviso erro' : 'ditado-aviso'} role="status">
           {aviso ?? 'Ouvindo… fale normalmente; clique no microfone para parar.'}
