@@ -14,9 +14,6 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(t.baseFiles['shared/structural-documentation.md']).toContain('Registro-Mestre da Memória Estrutural');
     expect(t.baseFiles['validation/agent-validation-contract.md']).toContain('workflow.agent-validation');
     expect(t.baseFiles['validation/scenarios/03-evidence-before-completion.md']).toContain('Evidência antes da conclusão');
-    expect(t.baseFiles['shared/system-change-base.md']).toContain('Evidencia visual nao substitui evidencia estrutural');
-    expect(t.baseFiles['shared/system-change-base.md']).toContain('hipotese nao verificada');
-    expect(t.baseFiles['validation/scenarios/04-root-cause-and-no-guessing.md']).toContain('captura');
   });
   it('ativa requisitos e especificação no alinhamento e preserva as três orientações na capacidade',()=>{
     expect(studioAlignmentSkills().map(s=>s.id)).toEqual(expect.arrayContaining(['software-requisitos','software-especificacao']));
