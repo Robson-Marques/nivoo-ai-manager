@@ -217,12 +217,12 @@ export function Layout() {
         <button type="button" className="mobile-menu-trigger" aria-label={menuMobileAberto ? 'Fechar menu de projetos' : 'Abrir menu de projetos'} aria-expanded={menuMobileAberto} aria-controls="menu-projetos" onClick={() => setMenuMobileAberto(x => !x)}>☰</button>
         {mobile && menuMobileAberto && <button type="button" className="mobile-menu-backdrop" aria-label="Fechar menu de projetos" onClick={() => setMenuMobileAberto(false)} />}
         {recolhido && !mobile ? (
-          <LiquiGlass material="frost" profile="squircle" finish="classic" radius={0} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className="chat-side nv-manager-side-glass recolhida" contentClassName="chat-side-content" role="complementary">
+          <LiquiGlass material="auto" profile="squircle" finish="classic" radius={0} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className="chat-side nv-manager-side-glass recolhida" contentClassName="chat-side-content" role="complementary">
             <button className="lado-botao" title="Mostrar os projetos" aria-label="Mostrar os projetos" onClick={() => setRecolhido(false)}>☰</button>
             <button className="lado-botao" title="Novo projeto" aria-label="Novo projeto" onClick={() => setNovo(true)}>+</button>
           </LiquiGlass>
         ) : (
-        <LiquiGlass material="frost" profile="squircle" finish="classic" radius={0} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className={`chat-side nv-manager-side-glass${mobile ? ' mobile-drawer' : ''}${menuMobileAberto ? ' mobile-drawer-aberto' : ''}`} contentClassName="chat-side-content" id="menu-projetos" aria-label="Projetos e conversas" role="complementary" onClick={(e) => {
+        <LiquiGlass material="auto" profile="squircle" finish="classic" radius={0} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className={`chat-side nv-manager-side-glass${mobile ? ' mobile-drawer' : ''}${menuMobileAberto ? ' mobile-drawer-aberto' : ''}`} contentClassName="chat-side-content" id="menu-projetos" aria-label="Projetos e conversas" role="complementary" onClick={(e) => {
           // Fecha a gaveta também ao selecionar a rota atual; sem depender de mudança de URL.
           if (mobile && (e.target as HTMLElement).closest('a[href]')) setMenuMobileAberto(false);
         }}>
