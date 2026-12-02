@@ -121,6 +121,7 @@
 .nv-vs-config{grid-template-columns:1fr;gap:12px}
 .nv-vs-header p{max-width:980px;color:color-mix(in srgb,currentColor 76%,transparent)}
 .nv-vs-live{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;min-width:0;padding:14px;padding-right:10px;scrollbar-gutter:stable;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:16px;background:color-mix(in srgb,currentColor 4%,transparent)}
+.nv-vs-live:has([data-liqui-kernel="official"]){padding:0 10px 0 0;border-color:transparent;border-radius:0;background:transparent}
 .nv-vs-label-row{display:flex;align-items:center;gap:6px;min-width:0}
 .nv-vs-label-row strong{min-width:0}
 .nv-vs-info{position:relative;display:inline-grid;place-items:center;flex:none;width:17px;height:17px;border:1px solid currentColor;border-radius:50%;font-size:11px;font-weight:700;line-height:1;cursor:help;opacity:.72}
@@ -130,7 +131,7 @@
 .nv-vs-confirm{display:grid;gap:7px}
 .nv-vs-confirm button{width:100%}
 
-@media(max-width:900px){.nv-vs-workspace{grid-template-columns:1fr}.nv-vs-live{position:relative;top:auto;max-height:none;order:-1;padding-right:14px}.nv-vs-controls{order:2}}
+@media(max-width:900px){.nv-vs-workspace{grid-template-columns:1fr}.nv-vs-live{position:relative;top:auto;max-height:none;order:-1;padding-right:14px}.nv-vs-live:has([data-liqui-kernel="official"]){padding:0}.nv-vs-controls{order:2}}
 
 /* Official Liqui Design kernel. The preview surfaces below are the library's
  * LiquiGlass primitive; this layer only lays out the product panel and supplies
