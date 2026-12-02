@@ -1,4 +1,4 @@
-import { ClipboardEvent, createContext, FormEvent, KeyboardEvent, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { ClipboardEvent, createContext, FormEvent, KeyboardEvent, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { LiquiGlass } from '@liqui-design/glass';
 import { BotaoDitado } from '../Ditado';
 import { IconeMais } from '../Icones';
@@ -33,6 +33,30 @@ export const NOME_IA: Record<string, string> = {
 };
 
 const MAX_TEXTO_MENSAGEM = 20_000;
+
+/** Superfície de conversa baseada no mesmo kernel usado pelo menu lateral e pelo composer. */
+function ConversaGlass({ children, className, contentClassName }: { children: ReactNode; className: string; contentClassName: string }) {
+  return (
+    <LiquiGlass
+      material="auto"
+      profile="squircle"
+      finish="classic"
+      radius={18}
+      frost={0.34}
+      blur={2}
+      refraction={86}
+      bezel={16}
+      dispersion={0}
+      specular={0.78}
+      saturation={1.4}
+      elevated
+      className={className}
+      contentClassName={contentClassName}
+    >
+      {children}
+    </LiquiGlass>
+  );
+}
 
 function arquivoDeTextoLongo(conteudo: string, existentes: File[]): File {
   const instante = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, '');
@@ -665,7 +689,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
     <IaContexto.Provider value={{ contas, atual: projeto.provider, trocar }}>
     <div className={`conversa${painel ? ' com-painel' : ''}${previa ? ' com-previa' : ''}`}>
       <div className="conversa-col">
-        <header className="conversa-topo">
+        <ConversaGlass className="conversa-topo" contentClassName="conversa-topo-content">
           <div className="conversa-identidade">
             <h1 title={projeto.name}>{projeto.name}</h1>
             <button type="button" className="mobile-config-toggle secondary" aria-expanded={opcoesMobile} aria-controls="configuracoes-projeto" onClick={() => setOpcoesMobile(v => !v)}>
@@ -708,7 +732,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             <button className={previa ? 'secondary ativo' : 'secondary'} onClick={() => setPrevia(!previa)} title="Ver o site ou sistema do projeto rodando, ao lado da conversa"><span className="desktop-label">{previa ? 'Fechar prévia' : 'Ver o projeto'}</span><span className="mobile-label">{previa ? 'Fechar' : 'Prévia'}</span></button>
             <button className="secondary" onClick={onPainel} title={painel ? 'Recolher o painel' : 'Abrir o painel'} aria-expanded={painel}><span className="desktop-label">{painel ? 'Recolher painel ›' : '‹ Painel'}</span><span className="mobile-label">{painel ? 'Fechar painel' : 'Painel'}</span></button>
           </div>
-        </header>
+        </ConversaGlass>
 
         <div className="mensagens" ref={lista} onScroll={aoRolar} onWheel={usuarioQuerRolar} onTouchStart={usuarioQuerRolar} onPointerDown={usuarioQuerRolar}>
           {mensagens.length === 0 && (
@@ -881,7 +905,7 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respo
   if (m.kind === 'sistema') return <div className="aviso-sistema">{m.content}<TempoMensagem m={m} tipo="sistema" /></div>;
   if (m.role === 'USUARIO') {
     return (
-      <div className="msg eu">
+      <ConversaGlass className="msg eu" contentClassName="msg-glass-content">
         {m.attachments?.length > 0 && (
           <div className="anexos-msg">
             {m.attachments.map((a: any) => (
@@ -897,7 +921,7 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respo
         )}
         {m.content}
         <TempoMensagem m={m} tipo="enviada" />
-      </div>
+      </ConversaGlass>
     );
   }
   if (m.status === 'PENDENTE') return (
@@ -908,15 +932,15 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respo
   );
   if (m.status === 'ERRO') {
     return (
-      <div className="msg ia erro">
+      <ConversaGlass className="msg ia erro" contentClassName="msg-glass-content">
         <TextoDaIa texto={m.content} />
         {/conectada|indisponível|limite|Conexões/.test(m.content) && <TrocarIa depois={onReenviar} />}
         <TempoMensagem m={m} tipo="resposta" />
-      </div>
+      </ConversaGlass>
     );
   }
   return (
-    <div className={m.kind === 'entrega' ? 'msg ia entrega' : 'msg ia'}>
+    <ConversaGlass className={m.kind === 'entrega' ? 'msg ia entrega' : 'msg ia'} contentClassName="msg-glass-content">
       {m.kind === 'entrega' && <div className="selo-entrega">Entrega do trabalho</div>}
       {m.kind==='perfil-visual'
         ? <p className="texto texto-catalogo-visual">Monte a identidade pelos controles visuais e confira a composição na prévia antes de continuar.</p>
@@ -955,7 +979,7 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respo
         </div>
       )}
       <TempoMensagem m={m} tipo="resposta" />
-    </div>
+    </ConversaGlass>
   );
 }
 
@@ -1134,7 +1158,7 @@ function Pensando({ desde, andamento, projetoId, conversaId, onMudou }: { desde:
   const fases = ['Preparando', 'Lendo o projeto', 'Escrevendo a resposta'];
   const seg = Math.max(0, Math.round((Date.now() - new Date(desde).getTime()) / 1000));
   return (
-    <div className="msg ia pensando">
+    <ConversaGlass className="msg ia pensando" contentClassName="msg-glass-content">
       <div className="andamento">
         <div className="andamento-topo">
           <span className="pulso" aria-hidden="true" />
@@ -1151,7 +1175,7 @@ function Pensando({ desde, andamento, projetoId, conversaId, onMudou }: { desde:
         {a && fase > 0 && <div className="atividade small" title={a}>Agora: {atividadeLegivel(a)}</div>}
         {seg > 120 && <div className="muted small">Ler o projeto pode levar alguns minutos. Se passar de 15 minutos, ela avisa o que aconteceu.</div>}
       </div>
-    </div>
+    </ConversaGlass>
   );
 }
 
@@ -1469,7 +1493,7 @@ function Painel({ projeto, versao, onProjetoMudou, aba, onAba, onFechar }: { pro
   const abrir = async (path: string) =>
     setAberto({ path, conteudo: /\.(mp4|webm|mov)$/i.test(path) ? '' : await lerArquivo(`/projects/${projetoId}/files/content?path=${encodeURIComponent(path)}`) });
   return (
-    <aside className="painel">
+    <LiquiGlass material="auto" profile="squircle" finish="classic" radius={24} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className="painel painel-glass" contentClassName="painel-glass-content">
       <div className="painel-mobile-barra"><strong>Painel do projeto</strong><button type="button" className="secondary" onClick={onFechar}>Voltar à conversa</button></div>
       <div className="abas">
         <button className={aba === 'memoria' ? 'tab active' : 'tab'} onClick={() => setAba('memoria')}>Memória</button>
@@ -1521,7 +1545,7 @@ function Painel({ projeto, versao, onProjetoMudou, aba, onAba, onFechar }: { pro
           </div>
         </div>
       )}
-    </aside>
+    </LiquiGlass>
   );
 }
 
