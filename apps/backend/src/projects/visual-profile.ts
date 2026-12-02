@@ -14,6 +14,8 @@ export interface VisualProfileV1 {
   glassVariantId?: string;
   glassCompositionId?: string;
   glassReferenceId?: string;
+  /** Explicit tint opacity for Liquid Glass surfaces, independent of frost. */
+  glassOpacity?: number;
   paletteId?: string;
   /** Optional user-selected seed. The catalog remains the structural pattern;
    * this color deterministically derives the complete light/dark family. */
@@ -27,7 +29,7 @@ export interface VisualProfileV1 {
   usage?: 'desktop' | 'mobile' | 'both';
 }
 
-const FIELDS=['schemaVersion','mode','styleId','glassVariantId','glassCompositionId','glassReferenceId','paletteId','accentColor','colorOverrides','backgroundId','layoutId','fonts','theme','density','usage'];
+const FIELDS=['schemaVersion','mode','styleId','glassVariantId','glassCompositionId','glassReferenceId','glassOpacity','paletteId','accentColor','colorOverrides','backgroundId','layoutId','fonts','theme','density','usage'];
 const FONT_FIELDS=['heading','body','mono'];
 const COLOR_OVERRIDE_FIELDS=['scene','surface','control','rim'];
 function objectValue(value:unknown):Record<string,unknown>{
@@ -49,6 +51,10 @@ function enumValue<T extends string>(value:unknown,choices:readonly T[]):T{
   if(typeof value!=='string'||!choices.includes(value as T))throw Error('Opção visual inválida.');
   return value as T;
 }
+function opacityValue(value:unknown):number{
+  if(typeof value!=='number'||!Number.isFinite(value)||value<.08||value>.82)throw Error('A opacidade do vidro deve estar entre 0,08 e 0,82.');
+  return Math.round(value*100)/100;
+}
 
 /** Null is an explicit reset; undefined is never accepted as a reset. */
 export function parseVisualProfile(value:unknown):VisualProfileV1|null{
@@ -61,6 +67,7 @@ export function parseVisualProfile(value:unknown):VisualProfileV1|null{
   if('glassVariantId' in v)out.glassVariantId=idValue(v.glassVariantId);
   if('glassCompositionId' in v)out.glassCompositionId=idValue(v.glassCompositionId);
   if('glassReferenceId' in v)out.glassReferenceId=idValue(v.glassReferenceId);
+  if('glassOpacity' in v)out.glassOpacity=opacityValue(v.glassOpacity);
   if('paletteId' in v)out.paletteId=idValue(v.paletteId);
   if('accentColor' in v)out.accentColor=hexColor(v.accentColor);
   if('colorOverrides' in v){
@@ -102,6 +109,7 @@ export function parseVisualProfileUpdate(body:unknown):{expectedRevision:number;
   if(profile?.styleId&&!findVisualStyle(profile.styleId))throw Error('Estilo visual não encontrado no catálogo.');
   if(profile?.glassVariantId&&(profile.styleId!=='liquid-glass'||!findGlassVariant(profile.glassVariantId)))throw Error('Variação de vidro inválida para o estilo selecionado.');
   if(profile?.glassCompositionId&&(profile.styleId!=='liquid-glass'||!findGlassComposition(profile.glassCompositionId)))throw Error('Composição Liquid Glass inválida para o estilo selecionado.');
+  if(profile?.glassOpacity!==undefined&&profile.styleId!=='liquid-glass')throw Error('A opacidade do vidro só pode ser usada com o estilo Liquid Glass.');
   if(profile?.glassReferenceId)throw Error('Referência visual não é mais suportada. Escolha material, composição, paleta e fundo diretamente no painel.');
   if(profile?.paletteId&&!findVisualPalette(profile.paletteId))throw Error('Paleta visual não encontrada no catálogo.');
   if(profile?.backgroundId&&!findVisualBackground(profile.backgroundId))throw Error('Fundo visual não encontrado no catálogo.');
@@ -129,7 +137,7 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
     '## Perfil visual do projeto — revisão '+revision,
     p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha as opções explícitas do painel.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
     ...([
-      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Composição Liquid Glass',p.glassCompositionId],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
+      ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Composição Liquid Glass',p.glassCompositionId],['Opacidade do vidro',p.glassOpacity!==undefined?Math.round(p.glassOpacity*100)+'%':undefined],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
       ['Papéis de cor',p.colorOverrides?Object.entries(p.colorOverrides).map(([role,color])=>role+'='+color).join(', '):undefined],
       ['Fonte de títulos',p.fonts?.heading],['Fonte de texto',p.fonts?.body],['Fonte monoespaçada',p.fonts?.mono],
       ['Tema',p.theme],['Densidade',p.density],['Uso',p.usage],

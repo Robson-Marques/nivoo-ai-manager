@@ -6,6 +6,9 @@
 .nv-vs-question,.nv-vs-field,.nv-vs-field label{display:grid;gap:4px;min-width:0}
 .nv-vs-question{gap:9px}
 .nv-vs-field select,.nv-vs-screen-select select{display:block;width:100%;min-width:0;max-width:100%;min-height:40px;box-sizing:border-box;font:inherit;border-radius:8px;padding:8px;color:inherit}
+.nv-vs-opacity-field output{margin-left:auto;font-variant-numeric:tabular-nums;color:color-mix(in srgb,currentColor 82%,transparent)}
+.nv-vs-opacity-field input[type=range]{display:block;width:100%;accent-color:var(--vs-accent);cursor:pointer}
+.nv-vs-opacity-field small{color:color-mix(in srgb,currentColor 70%,transparent)}
 .nv-vs-color-field input[type=color]{display:block;width:100%;height:40px;min-width:0;padding:3px;border:1px solid currentColor;border-radius:8px;background:transparent;cursor:pointer}
 .nv-vs-color-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 3%,transparent)}
 .nv-vs-color-role,.nv-vs-color-role label{display:grid;gap:4px;min-width:0}
@@ -145,8 +148,8 @@
 [data-liqui-kernel="official"] .nv-vs-glass-surface::before,[data-liqui-kernel="official"] .nv-vs-glass-control::before{content:none!important}
 [data-liqui-kernel="official"] .nv-vs-glass-control{cursor:pointer;transition:transform .16s ease,filter .16s ease}
 [data-liqui-kernel="official"] .nv-vs-glass-control:active{transform:scale(.97)}
-[data-liqui-kernel="official"] .nv-vs-nav-active,[data-liqui-kernel="official"] .nv-vs-action-shell{--lq-tint:color-mix(in srgb,var(--vs-accent) 78%,transparent);--lq-tint-deep:color-mix(in srgb,var(--vs-accent) 44%,transparent);color:var(--vs-on-accent)!important}
-[data-liqui-kernel="official"] .nv-vs-demo-data-inner{background:color-mix(in srgb,var(--vs-surface) 30%,transparent)!important;border:1px solid color-mix(in srgb,var(--vs-border) 48%,transparent)!important;box-shadow:none!important}
+[data-liqui-kernel="official"] .nv-vs-nav-active,[data-liqui-kernel="official"] .nv-vs-action-shell{--lq-tint:color-mix(in srgb,var(--vs-accent) var(--nv-glass-control-percent,44%),transparent);--lq-tint-deep:color-mix(in srgb,var(--vs-accent) var(--nv-glass-control-deep-percent,24%),transparent);color:var(--vs-on-accent)!important}
+[data-liqui-kernel="official"] .nv-vs-demo-data-inner{background:color-mix(in srgb,var(--vs-surface) var(--nv-glass-data-percent,30%),transparent)!important;border:1px solid color-mix(in srgb,var(--vs-border) 48%,transparent)!important;box-shadow:none!important}
 [data-liqui-kernel="official"] .nv-vs-faux-input{background:transparent!important;border:0!important}
 [data-liqui-kernel="official"] .nv-vs-demo-side>.nv-vs-glass-control{width:100%}
 [data-liqui-kernel="official"] .nv-vs-demo-nav>.nv-vs-glass-control,[data-liqui-kernel="official"] .nv-vs-demo-dock>.nv-vs-glass-control{flex:none}

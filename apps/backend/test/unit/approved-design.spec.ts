@@ -39,6 +39,11 @@ describe('Módulo de design aprovado',()=>{
     expect(d.colors.light.background).not.toBe('#F5F7FA');
     expect(d.colors.dark.background).not.toBe('#10141C');
   });
+  it('leva a opacidade escolhida para o design aprovado e seu adapter',()=>{
+    const d=approvedDesign({...profile,glassOpacity:.21},7)!;
+    expect(d.material.tintOpacity).toBe(.21);
+    expect(approvedDesignSource(d)).toContain('--nv-glass-tint-opacity');
+  });
   it('materializa o adaptador, o motor, as fontes e licenças juntos',()=>{
     const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'nivoo-design-'));
     try{

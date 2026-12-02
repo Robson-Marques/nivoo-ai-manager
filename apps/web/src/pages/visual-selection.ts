@@ -2,7 +2,7 @@ export type VisualTheme='light'|'dark'|'system';
 export type VisualDensity='compact'|'balanced'|'spacious';
 export type VisualUsage='desktop'|'mobile'|'both';
 export type VisualColorOverrides={scene?:string;surface?:string;control?:string;rim?:string};
-export type VisualProfile={schemaVersion:1;mode:'guided';styleId?:string;glassVariantId?:string;glassCompositionId?:string;paletteId?:string;accentColor?:string;colorOverrides?:VisualColorOverrides;backgroundId?:string;fonts?:{heading?:string;body?:string;mono?:string};theme?:VisualTheme;density?:VisualDensity;usage?:VisualUsage};
+export type VisualProfile={schemaVersion:1;mode:'guided';styleId?:string;glassVariantId?:string;glassCompositionId?:string;glassOpacity?:number;paletteId?:string;accentColor?:string;colorOverrides?:VisualColorOverrides;backgroundId?:string;fonts?:{heading?:string;body?:string;mono?:string};theme?:VisualTheme;density?:VisualDensity;usage?:VisualUsage};
 export type VisualQuestion={id:string;pergunta:string;opcoes:{id:string;rotulo:string;descricao:string}[];visualDiscovery:{version:1;projectId:string;revision:number}};
 export type Style={id:string;name:string;description:string;preferredTheme:VisualTheme};
 export type GlassVariant={id:string;name:string;description:string;preferredTheme:VisualTheme;tintOpacity:number;blurPx:number;highlight:string};
@@ -14,8 +14,8 @@ export type Background={id:string;name:string;description:string;light:{base:str
 export type Density={id:VisualDensity;name:string;spacing:{xs:number;sm:number;md:number;lg:number;xl:number};controlMinHeight:number};
 export type Foundation={styleId:string;radius:{control:number;panel:number;overlay:number};shadow:{panel:string;overlay:string}};
 export type Catalog={styles:Style[];glassVariants:GlassVariant[];glassCompositions:GlassComposition[];fonts:Font[];palettes:Palette[];backgrounds:Background[];densities:Density[];foundations:Foundation[]};
-export type Choices={style:string;glassVariant:string;glassComposition:string;usage:string;typography:string;theme:string;palette:string;accentColor:string;sceneColor:string;surfaceColor:string;controlColor:string;rimColor:string;background:string;density:string};
-export const emptyChoices:Choices={style:'',glassVariant:'',glassComposition:'',usage:'',typography:'',theme:'',palette:'',accentColor:'',sceneColor:'',surfaceColor:'',controlColor:'',rimColor:'',background:'',density:''};
+export type Choices={style:string;glassVariant:string;glassComposition:string;glassOpacity:number;usage:string;typography:string;theme:string;palette:string;accentColor:string;sceneColor:string;surfaceColor:string;controlColor:string;rimColor:string;background:string;density:string};
+export const emptyChoices:Choices={style:'',glassVariant:'',glassComposition:'',glassOpacity:.32,usage:'',typography:'',theme:'',palette:'',accentColor:'',sceneColor:'',surfaceColor:'',controlColor:'',rimColor:'',background:'',density:''};
 
 type Hsl=[number,number,number];
 function hexRgb(hex:string):[number,number,number]{const n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255];}
@@ -91,6 +91,7 @@ export function buildVisualSelection(c:Choices,questions:VisualQuestion[],catalo
   const out:VisualProfile={schemaVersion:1,mode:'guided'};
   if(!catalog.styles.some(s=>s.id===c.style))return null;out.styleId=c.style;
   if(c.style==='liquid-glass'){if(!c.glassVariant||!catalog.glassVariants.some(v=>v.id===c.glassVariant))return null;if(c.glassComposition){if(!catalog.glassCompositions.some(v=>v.id===c.glassComposition))return null;out.glassCompositionId=c.glassComposition;}out.glassVariantId=c.glassVariant;}
+  if(c.style==='liquid-glass'){if(typeof c.glassOpacity!=='number'||!Number.isFinite(c.glassOpacity)||c.glassOpacity<.08||c.glassOpacity>.82)return null;out.glassOpacity=Math.round(c.glassOpacity*100)/100;}
   if(!['desktop','mobile','both'].includes(c.usage))return null;out.usage=c.usage as VisualUsage;
   if(!['light','dark','system'].includes(c.theme))return null;out.theme=c.theme as VisualTheme;
   const f=catalog.fonts.find(x=>x.id===c.typography);

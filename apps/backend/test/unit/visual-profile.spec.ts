@@ -43,6 +43,15 @@ describe('Perfil visual persistente',()=>{
     expect(()=>parseVisualProfileUpdate({expectedRevision:0,profile:legacy})).toThrow('Paleta visual');
     expect(visualProfileContext(legacy,1).join('\n')).toContain('Paleta indisponível');
   });
+  it('valida e propaga a opacidade explícita do vidro',()=>{
+    const profile={schemaVersion:1,mode:'guided',styleId:'liquid-glass',glassVariantId:'crystal-glass',glassOpacity:.18,theme:'dark'} as const;
+    expect(parseVisualProfile(profile)).toEqual(profile);
+    expect(parseVisualProfileUpdate({expectedRevision:2,profile}).profile).toEqual(profile);
+    expect(visualProfileContext(profile,2).join('\n')).toContain('Opacidade do vidro: 18%');
+    expect(()=>parseVisualProfile({...profile,glassOpacity:.07})).toThrow('opacidade');
+    const {glassVariantId:_glassVariantId,...withoutVariant}=profile;
+    expect(()=>parseVisualProfileUpdate({expectedRevision:0,profile:{...withoutVariant,styleId:'corporate'}})).toThrow('só pode ser usada');
+  });
   it('compõe orientação enxuta, sem campos indefinidos e sem conteúdo não confiável',()=>{
     expect(visualProfileContext(null,0)).toEqual([]);
     const t=visualProfileContext(guided,2).join('\n');

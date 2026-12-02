@@ -30,7 +30,7 @@ export function approvedDesign(value:unknown, revision:number) {
   return {
     schemaVersion:1,revision,profile:p,
     engine:{name:'static-css-dom',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
-    colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},material:{id:variant.id,tintOpacity:variant.tintOpacity,highlight:variant.highlight},density,foundation,
+    colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},material:{id:variant.id,tintOpacity:p.glassOpacity??variant.tintOpacity,highlight:variant.highlight},density,foundation,
     fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},composition,
   };
 }
@@ -67,6 +67,7 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
     '  vars["--nv-scene-secondary"]=scene.secondary;',
     '  vars["--nv-scene-glow"]=scene.glow;',
     '  vars["--nv-glass-tint-opacity"]=Math.round(approvedDesign.material.tintOpacity*100)+"%";',
+    '  vars["--nv-glass-tint-deep-opacity"]=Math.round(approvedDesign.material.tintOpacity*42)+"%";',
     '  vars["--nv-glass-highlight"]=approvedDesign.material.highlight;',
     '  return <NivooGlassRoot {...rest} variant={approvedDesign.profile.glassVariantId} dark={dark} accent={colors.accent} textColor={colors.text} mutedColor={colors.muted} backdrop={backdrop??<NivooGlassBackdrop className="nv-approved-backdrop"/>} className={["nv-approved-design",className].filter(Boolean).join(" ")} data-nivoo-profile-revision={approvedDesign.revision} data-nivoo-design-engine={approvedDesign.engine.name} data-nivoo-palette={approvedDesign.profile.paletteId} data-nivoo-background={approvedDesign.profile.backgroundId} data-nivoo-glass-composition={approvedDesign.profile.glassCompositionId} data-nivoo-glass-kit={approvedDesign.composition.componentKit} data-nivoo-density={approvedDesign.profile.density} style={{...style,...vars,fontFamily:approvedDesign.fonts.body,colorScheme:dark?"dark":"light"} as React.CSSProperties}>{children}</NivooGlassRoot>;',
     '}',
