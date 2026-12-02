@@ -1,7 +1,7 @@
 import { useEffect,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { LiquiBackdrop,LiquiGlass,LiquiThemeProvider,type LiquiTheme } from '@liqui-design/glass';
 import { api } from '../api';
-import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,resolveVisualScene,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition } from './visual-selection';
+import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,resolveVisualScene,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition,type GlassOptics } from './visual-selection';
 import './VisualSelector.css';
 import './VisualFonts.css';
 import { LOCAL_FONTS,loadImportedVisualFont,loadVisualFont,previewGoogleVisualFont,type FontStates } from './visual-fonts';
@@ -50,7 +50,6 @@ const RECOMMENDED_BACKGROUNDS:Record<string,string>={
   'ocean-blue':'electric-azure',emerald:'aurora-turquoise',violet:'violet-luminous',graphite:'neutral-mineral',ruby:'ruby-nocturne',amber:'citrus-sunset',teal:'aurora-turquoise',magenta:'ruby-nocturne',indigo:'electric-azure',bordeaux:'ruby-nocturne'
 };
 const DARK_BACKGROUND_IDS=new Set(['ruby-nocturne','midnight-orbit','electric-azure']);
-type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular?:number;dispersion?:number;finish?:'classic'|'prism';tintFloor?:number};
 function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock',nested=false){
   const radiusBase={nav:18,side:18,metric:16,chart:18,data:18,form:18,dock:22}[kind];
   return {material:nested?('frost' as const):('auto' as const),profile:'squircle' as const,corner:'squircle' as const,finish:optics.finish??'classic' as const,tintFloor:optics.tintFloor??.12,frost:nested?Math.min(.34,Math.max(.08,optics.frost)):optics.frost,blur:nested?1:optics.blur,refraction:nested?45:optics.refraction,bezel:nested?11:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:1.35,radius:nested?12:radiusBase,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
@@ -104,21 +103,13 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const scene=dark?background.dark:background.light;
   const glass=style.id==='liquid-glass';
   const material=glass?(variant??catalog.glassVariants.find(v=>v.id==='frosted-glass')):undefined;
+  const variantId=material?.id??'frosted-glass';
   const f=catalog.foundations.find(x=>x.styleId===style.id);
   const d=catalog.densities.find(x=>x.id===density);
-  const variantId=material?.id??'frosted-glass';
-  let optics:GlassOptics=variantId==='crystal-glass'
-    ? {frost:.025,blur:0,refraction:160,bezel:22,specular:.94,dispersion:0,finish:'prism',tintFloor:0}
-    : variantId==='frosted-glass'
-      ? {frost:.34,blur:4,refraction:104,bezel:18,specular:.68,finish:'classic',tintFloor:.12}
-      : variantId==='dark-glass'
-        ? {frost:.28,blur:4,refraction:96,bezel:23,specular:.8,finish:'classic',tintFloor:.1}
-      : {frost:.16,blur:2,refraction:118,bezel:16,specular:.95,dispersion:0,finish:'prism',tintFloor:.06};
-  if(composition?.id==='crystal-bubble')optics={...optics,frost:Math.min(optics.frost,.12),tintFloor:.03,refraction:176,bezel:30,dispersion:0,finish:'prism'};
-  if(composition?.id==='glossy-dark')optics={...optics,frost:Math.min(optics.frost,.3),tintFloor:.08,blur:5,bezel:26,specular:1};
-  if(composition?.id==='frosted-white')optics={...optics,frost:Math.min(optics.frost,.4),tintFloor:.16,blur:6,bezel:22,specular:.62,dispersion:0,finish:'classic'};
-  if(composition?.id==='tinted-nature')optics={...optics,frost:Math.min(optics.frost,.3),tintFloor:.1,blur:5,bezel:28,specular:.88};
-  if(composition?.id==='aurora-navigation')optics={...optics,frost:Math.min(optics.frost,.24),tintFloor:.06,blur:4,bezel:26,specular:1,dispersion:0,finish:'prism'};
+  const optics:GlassOptics={
+    ...(material?.optics??{frost:.34,blur:4,refraction:104,bezel:18,specular:.68,dispersion:0,finish:'classic' as const,tintFloor:.12}),
+    ...(composition?.optics??{}),
+  };
   const vars={
     '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
@@ -161,7 +152,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   if(glass){
     const liquiTheme=buildLiquiTheme(palette.light,palette.dark,optics,glassOpacity);
     return <LiquiThemeProvider theme={liquiTheme}>
-      <LiquiBackdrop className={className} data-theme={dark?'dark':'light'} data-style={style.id} data-mode={dark?'dark':'light'} data-liqui-kernel="official" data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-kit={kit} style={vars} backdrop={<div className="nv-vs-liqui-backdrop" aria-hidden="true"/>} aria-label="Demonstração visual com dados fictícios">
+      <LiquiBackdrop className={className} data-theme={dark?'dark':'light'} data-style={style.id} data-mode={dark?'dark':'light'} data-liqui-kernel="official" data-nivoo-glass-variant={variantId} data-nivoo-glass-composition={composition?.id} data-nivoo-glass-kit={kit} data-nivoo-glass-scene={composition?.scene} style={vars} backdrop={<div className="nv-vs-liqui-backdrop" aria-hidden="true"/>} aria-label="Demonstração visual com dados fictícios">
         <div className="nv-vs-liqui-content">{children}</div>
       </LiquiBackdrop>
     </LiquiThemeProvider>;

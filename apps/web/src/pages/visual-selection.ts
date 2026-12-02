@@ -5,8 +5,10 @@ export type VisualColorOverrides={scene?:string;surface?:string;control?:string;
 export type VisualProfile={schemaVersion:1;mode:'guided';styleId?:string;glassVariantId?:string;glassCompositionId?:string;glassOpacity?:number;paletteId?:string;accentColor?:string;colorOverrides?:VisualColorOverrides;backgroundId?:string;fonts?:{heading?:string;body?:string;mono?:string};theme?:VisualTheme;density?:VisualDensity;usage?:VisualUsage};
 export type VisualQuestion={id:string;pergunta:string;opcoes:{id:string;rotulo:string;descricao:string}[];visualDiscovery:{version:1;projectId:string;revision:number}};
 export type Style={id:string;name:string;description:string;preferredTheme:VisualTheme};
-export type GlassVariant={id:string;name:string;description:string;preferredTheme:VisualTheme;tintOpacity:number;blurPx:number;highlight:string};
-export type GlassComposition={id:string;name:string;description:string;componentKit:string;scene:'neutral'|'gradient'|'photographic';preferredTheme:VisualTheme;guidance:string};
+export type GlassFinish='classic'|'prism';
+export type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular:number;dispersion:number;finish:GlassFinish;tintFloor:number};
+export type GlassVariant={id:string;name:string;description:string;preferredTheme:VisualTheme;tintOpacity:number;blurPx:number;highlight:string;optics:GlassOptics};
+export type GlassComposition={id:string;name:string;description:string;componentKit:string;scene:'neutral'|'gradient'|'photographic';preferredTheme:VisualTheme;guidance:string;optics:Partial<GlassOptics>};
 export type Font={id:string;name:string;stack:string;description:string;license:'OFL-1.1'|'Apache-2.0'|null;availability:'system'|'optional-local';roles:string[]};
 export type Colors={background:string;surface:string;surfaceRaised:string;text:string;muted:string;border:string;controlBorder:string;accent:string;onAccent:string;focus?:string;success:string};
 export type Palette={id:string;name:string;description:string;light:Colors;dark:Colors};
@@ -90,7 +92,7 @@ export function buildVisualSelection(c:Choices,questions:VisualQuestion[],catalo
   if(!c.style||!c.usage||!c.typography||!c.theme||!c.palette||!c.background||!c.density)return null;
   const out:VisualProfile={schemaVersion:1,mode:'guided'};
   if(!catalog.styles.some(s=>s.id===c.style))return null;out.styleId=c.style;
-  if(c.style==='liquid-glass'){if(!c.glassVariant||!catalog.glassVariants.some(v=>v.id===c.glassVariant))return null;if(c.glassComposition){if(!catalog.glassCompositions.some(v=>v.id===c.glassComposition))return null;out.glassCompositionId=c.glassComposition;}out.glassVariantId=c.glassVariant;}
+  if(c.style==='liquid-glass'){if(!c.glassVariant||!catalog.glassVariants.some(v=>v.id===c.glassVariant))return null;if(!c.glassComposition||!catalog.glassCompositions.some(v=>v.id===c.glassComposition))return null;out.glassCompositionId=c.glassComposition;out.glassVariantId=c.glassVariant;}
   if(c.style==='liquid-glass'){if(typeof c.glassOpacity!=='number'||!Number.isFinite(c.glassOpacity)||c.glassOpacity<.08||c.glassOpacity>.82)return null;out.glassOpacity=Math.round(c.glassOpacity*100)/100;}
   if(!['desktop','mobile','both'].includes(c.usage))return null;out.usage=c.usage as VisualUsage;
   if(!['light','dark','system'].includes(c.theme))return null;out.theme=c.theme as VisualTheme;

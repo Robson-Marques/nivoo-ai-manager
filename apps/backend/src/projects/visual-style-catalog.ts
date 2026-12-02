@@ -99,9 +99,13 @@ export function findVisualStyle(id:string):VisualStyle|undefined{
   return VISUAL_STYLES.find(style=>style.id===id);
 }
 
+export interface GlassOptics {
+  frost:number; blur:number; refraction:number; bezel:number; specular:number;
+  dispersion:number; finish:'classic'|'prism'; tintFloor:number;
+}
 export interface GlassVariant {
   id:string; name:string; description:string; preferredTheme:'light'|'dark'|'system';
-  tintOpacity:number; blurPx:number; highlight:string; guidance:string;
+  tintOpacity:number; blurPx:number; highlight:string; guidance:string; optics:GlassOptics;
 }
 export const GLASS_VARIANTS:readonly GlassVariant[]=[
   {
@@ -112,7 +116,8 @@ export const GLASS_VARIANTS:readonly GlassVariant[]=[
     "tintOpacity": 0.56,
     "blurPx": 5,
     "highlight": "inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.36), inset 1px 0 0 rgba(255,255,255,.48)",
-    "guidance": "Crystal: adaptação Nivoo do motor original com frost reduzido; use glassPreset e preserve legibilidade."
+    "guidance": "Crystal: adaptação Nivoo do motor original com frost reduzido; use glassPreset e preserve legibilidade.",
+    "optics": {"frost":0.025,"blur":0,"refraction":160,"bezel":22,"specular":0.94,"dispersion":0,"finish":"prism","tintFloor":0}
   },
   {
     "id": "frosted-glass",
@@ -122,7 +127,8 @@ export const GLASS_VARIANTS:readonly GlassVariant[]=[
     "tintOpacity": 0.76,
     "blurPx": 20,
     "highlight": "inset 0 1px 0 rgba(255,255,255,.48)",
-    "guidance": "Frosted: preset clássico oficial defaultGlassTheme, com difusão e refração automática conforme suporte."
+    "guidance": "Frosted: preset clássico oficial defaultGlassTheme, com difusão e refração automática conforme suporte.",
+    "optics": {"frost":0.34,"blur":4,"refraction":104,"bezel":18,"specular":0.68,"dispersion":0,"finish":"classic","tintFloor":0.12}
   },
   {
     "id": "dark-glass",
@@ -132,7 +138,8 @@ export const GLASS_VARIANTS:readonly GlassVariant[]=[
     "tintOpacity": 0.68,
     "blurPx": 14,
     "highlight": "inset 0 1px 0 rgba(255,255,255,.36), inset 0 -1px 0 rgba(0,0,0,.25)",
-    "guidance": "Dark: adaptação Nivoo do preset clássico com tema escuro recomendado e frost maior. Preserve tema explícito."
+    "guidance": "Dark: adaptação Nivoo do preset clássico com tema escuro recomendado e frost maior. Preserve tema explícito.",
+    "optics": {"frost":0.28,"blur":4,"refraction":96,"bezel":23,"specular":0.8,"dispersion":0,"finish":"classic","tintFloor":0.1}
   },
   {
     "id": "prism-glass",
@@ -142,7 +149,8 @@ export const GLASS_VARIANTS:readonly GlassVariant[]=[
     "tintOpacity": 0.62,
     "blurPx": 8,
     "highlight": "inset 0 1px 0 rgba(255,255,255,.85), inset 1px 0 0 rgba(96,165,250,.75), inset -1px 0 0 rgba(216,180,254,.75), inset 0 -1px 0 rgba(94,234,212,.55)",
-    "guidance": "Prism: preset oficial prismGlassTheme, dispersão cromática e iluminação direcional do núcleo original. Preserve legibilidade e paleta."
+    "guidance": "Prism: preset oficial prismGlassTheme, dispersão cromática e iluminação direcional do núcleo original. Preserve legibilidade e paleta.",
+    "optics": {"frost":0.16,"blur":2,"refraction":118,"bezel":16,"specular":0.95,"dispersion":0,"finish":"prism","tintFloor":0.06}
   }
 ];
 export function findGlassVariant(id:string):GlassVariant|undefined{
