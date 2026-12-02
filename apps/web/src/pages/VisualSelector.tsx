@@ -133,7 +133,10 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const sampleData=<div className="nv-vs-demo-data-inner"><div className="nv-vs-data-toolbar">{glass?<><GlassFaux optics={optics}>⌕ Buscar cliente</GlassFaux><GlassFaux optics={optics}>Todos os status ▾</GlassFaux></>:<><span className="nv-vs-faux-input">⌕ Buscar cliente</span><span className="nv-vs-faux-input">Todos os status ▾</span></>}</div><div className="nv-vs-table-scroll"><table><thead><tr><th scope="col">Cliente</th><th scope="col">Status</th>{screen==='clients'&&<><th scope="col">Cadastro</th><th scope="col">Ações</th></>}</tr></thead><tbody>{CLIENTS.slice(0,screen==='dashboard'?3:4).map(client=><tr key={client.id}><td><strong>{client.name}</strong><small className="nv-vs-client-id">{client.id}</small>{screen==='clients'&&<small>{client.email}</small>}</td><td><SampleStatus status={client.status}/></td>{screen==='clients'&&<><td>{client.date}</td><td>Editar · ⋯</td></>}</tr>)}</tbody></table></div>{screen==='clients'&&<small>Mostrando 4 de 24 clientes · Página 1 de 6</small>}</div>;
   // The preview is one functional product surface. Its visual contract comes
   // only from explicit controls; it never imports or interprets artwork.
-  const children=<LiquiGlass {...liquiSurfaceProps(optics,'form')} className="nv-vs-app-shell" contentClassName="nv-vs-app-shell-content"><>
+  // The app frame is layout only. Making it a glass surface would put every
+  // card behind a second opaque lens and prevent the cards from refracting the
+  // selected scene directly.
+  const children=<div className="nv-vs-app-shell"><div className="nv-vs-app-shell-content"><>
     <SampleSurface glass={glass} kind="nav" optics={optics}><span className="nv-vs-brand">{glass?<GlassControl optics={optics} className="nv-vs-brand-mark"><img src="/logo.png" alt="" className="nv-vs-brand-logo" /></GlassControl>:<i>N</i>}<strong>Workspace</strong></span><span className="nv-vs-online"><span className="nv-vs-dot"/> Online</span>{glass?<GlassControl optics={optics} className="nv-vs-avatar-shell"><span className="nv-vs-avatar">JD</span></GlassControl>:<span className="nv-vs-avatar">JD</span>}</SampleSurface>
     <div className="nv-vs-app-layout">
       <div className="nv-vs-sample-sidebar"><SampleSurface glass={glass} kind="side" optics={optics}>{navLinks}{glass?<GlassControl optics={optics} className="nv-vs-nav-control"><span className="nv-vs-nav-label">⚙ Ajustes</span></GlassControl>:<span>⚙ Ajustes</span>}</SampleSurface></div>
@@ -148,7 +151,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
       </div>
     </div>
     <div className="nv-vs-sample-dock"><SampleSurface glass={glass} kind="dock" optics={optics}>{navLinks}</SampleSurface></div>
-  </></LiquiGlass>;
+  </></div></div>;
   if(glass){
     const liquiTheme=buildLiquiTheme(palette.light,palette.dark,optics,glassOpacity);
     return <LiquiThemeProvider theme={liquiTheme}>
