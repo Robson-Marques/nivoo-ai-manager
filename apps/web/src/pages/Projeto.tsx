@@ -1378,7 +1378,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
         <span className="previa-acoes">
           <select aria-label="Versão a visualizar" value={fonte} onChange={x=>setFonte(x.target.value)} disabled={estado==='ligando'}>
             <option value="">Versão principal</option>
-            {fontes.map(f=><option key={f.id} value={f.id}>{f.status==='BLOQUEADO'?'Inspecionar (rejeitado):':'Avaliar:'} {f.title}</option>)}
+            {fontes.map(f=><option key={f.id} value={f.id}>{f.status==='BLOQUEADO'?'Inspecionar (bloqueado):':'Avaliar:'} {f.title}</option>)}
             {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Resultado não está mais disponível para inspeção</option>}
           </select>
           {(estado === 'parada' || estado === 'erro') && <button onClick={() => acao('ligar')}>Ligar a prévia</button>}

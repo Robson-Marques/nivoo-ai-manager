@@ -174,6 +174,30 @@ describe('Prévia do projeto', () => {
     await h.http().post(base+'/previa/desligar').expect(201);
   });
 
+  it('publica para inspeção um resultado bloqueado por critério técnico com aprovação manual pendente', async () => {
+    const p=await projetoCom('Inspeção após bloqueio técnico',{'index.html':'<h1>Versão principal</h1>'});
+    const base='/api/projects/'+p.id;
+    h.worker.start();
+    const j=(await h.http().post(base+'/jobs').send({
+      title:'Demonstração catalogada',objective:'Disponibilizar a demonstração para conferência',defaultProvider:'local-shell',
+      steps:[{key:'a',instructions:"printf '<h1>Demonstração catalogada</h1>' > index.html"}],
+      criteria:[{key:'html',kind:'COMMAND',description:'Resultado presente',config:{command:"grep -q 'Demonstração catalogada' index.html"}},
+        {key:'aceite',kind:'MANUAL_APPROVAL',description:'Conferir a demonstração em prévia'}],
+    }).expect(201)).body;
+    await h.http().post(base+'/jobs/'+j.id+'/start').expect(201);
+    const waiting=await waitFor(async()=>{
+      const state=(await h.http().get(base+'/jobs/'+j.id).expect(200)).body;
+      return state.status==='AGUARDANDO_APROVACAO'?state:null;
+    },60000);
+    expect(waiting.approvals.some((a:any)=>a.status==='PENDENTE')).toBe(true);
+    await h.prisma.job.update({where:{id:j.id},data:{status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',statusDetail:'critério técnico aguardando correção'}});
+    expect((await h.http().get(base+'/previa/fontes').expect(200)).body).toEqual(expect.arrayContaining([expect.objectContaining({id:j.id,status:'BLOQUEADO'})]));
+    await h.http().post(base+'/previa/ligar').send({jobId:j.id}).expect(201);
+    const e=await noAr(p.id);
+    expect(e).toMatchObject({estado:'no-ar',sourceJobId:j.id});
+    await h.http().post(base+'/previa/desligar').expect(201);
+  });
+
   it('permite inspecionar um resultado rejeitado sem reabrir a aprovação ou iniciar nova tentativa',async()=>{
     const p=await projetoCom('Inspeção de resultado rejeitado',{'index.html':'<h1>Original</h1>'});
     const base='/api/projects/'+p.id;

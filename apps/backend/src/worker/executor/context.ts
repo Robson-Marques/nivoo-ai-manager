@@ -202,6 +202,15 @@ export async function buildExecutionContext(prisma:PrismaService,workspace:Works
           ...provas.map(p=>'- '+p),
         ]);
       }
+      if (softwareInterfaceEnabled(vinculo?.area)) {
+        add('publicacao-previa', [
+          '## Publicação oficial da prévia web do Nivoo',
+          'A aplicação web do projeto é publicada pela prévia do próprio Nivoo; a IA não deve inventar um player, copiar a interface para um HTML ou exigir um endpoint de mídia para uma tela de software.',
+          `Controle de abertura: GET /api/projects/${job.projectId}/previa mostra o estado; GET /api/projects/${job.projectId}/previa/fontes lista a versão principal e os resultados concluídos; POST /api/projects/${job.projectId}/previa/ligar com {"jobId": "${job.id}"} abre o snapshot deste trabalho; o retorno informa sourceJobId, sourceCommit, url e a origem da versão.`,
+          'A prévia roda uma cópia descartável do commit selecionado e usa banco de teste/dados sintéticos quando o projeto exige banco. A aprovação manual não é automática: o usuário confere a prévia e o backend só aceita a decisão quando o resultado está em AGUARDANDO_APROVACAO.',
+          'A sessão revisora não precisa ter MCP conectado para reconhecer esse contrato, e não deve registrar como violação a ausência de uma chamada de navegador feita pela IA. Se a plataforma estiver indisponível, registre como observação de infraestrutura; não atribua a falta ao código do projeto.',
+        ]);
+      }
     }
     if (worktree && fs.existsSync(path.join(worktree, SESSION_CONTEXT_DIR, 'conversa-do-pedido.md'))) {
       add('conversa', [

@@ -259,11 +259,19 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
     return r.finally(()=>{if(this.operacoes.get(projectId)===r)this.operacoes.delete(projectId);});
   }
 
-  /** Reviewable and rejected, completed snapshots can be inspected without
-   * changing a decision, opening an executing worktree or switching main. */
+  /**
+   * Completed snapshots can be inspected without changing a decision, opening
+   * an executing worktree or switching main. A technical block must not hide a
+   * still-pending manual approval: that snapshot is inspection-only;
+   * confirmarAvaliacao() still requires AGUARDANDO_APROVACAO before accepting it.
+   */
   async fontes(projectId: string) {
     return this.prisma.job.findMany({
-      where:{projectId,steps:{some:{},every:{status:'CONCLUIDO'}},OR:[{status:'AGUARDANDO_APROVACAO',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},{status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'REJEITADO',kind:'CRITERIO_SUBJETIVO'}}}]},
+      where:{projectId,steps:{some:{},every:{status:'CONCLUIDO'}},OR:[
+        {status:'AGUARDANDO_APROVACAO',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
+        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'REJEITADO',kind:'CRITERIO_SUBJETIVO'}}},
+        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
+      ]},
       select:{id:true,title:true,updatedAt:true,status:true},orderBy:{updatedAt:'desc'},take:50,
     });
   }
@@ -278,7 +286,11 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
     }
     if(typeof raw!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw))throw new BadRequestException('Identificador de trabalho inválido.');
     const job=await this.prisma.job.findFirst({
-      where:{id:raw,projectId,steps:{some:{},every:{status:'CONCLUIDO'}},OR:[{status:'AGUARDANDO_APROVACAO',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},{status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'REJEITADO',kind:'CRITERIO_SUBJETIVO'}}}]},
+      where:{id:raw,projectId,steps:{some:{},every:{status:'CONCLUIDO'}},OR:[
+        {status:'AGUARDANDO_APROVACAO',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
+        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'REJEITADO',kind:'CRITERIO_SUBJETIVO'}}},
+        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
+      ]},
       select:{id:true},
     });
     if(!job)throw new BadRequestException('O trabalho não possui um resultado concluído disponível para avaliação ou inspeção neste projeto.');

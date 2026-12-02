@@ -105,7 +105,8 @@ Categorias: `ESPECIFICACAO`, `ARQUITETURA_RESTRICOES`, `DECISAO_APROVADA`, `EVID
 | Método | Rota | Função |
 |---|---|---|
 | GET | `/projects/:pid/previa` | Estado da prévia do projeto: `estado` (parada, ligando, no-ar, erro), `mensagem`, `tipo`, `origem`, `url` (no ar), `enderecoConfigurado`, `log`. |
-| POST | `/projects/:pid/previa/ligar` | Liga (ou religa com a última versão da pasta principal) a prévia. |
+| GET | `/projects/:pid/previa/fontes` | Lista a versão principal e snapshots de jobs concluídos que podem ser avaliados ou inspecionados. Um job bloqueado por critério técnico com aprovação manual pendente também aparece para inspeção; isso não libera aprovação automática. |
+| POST | `/projects/:pid/previa/ligar` | `{ "jobId"?: "uuid" }` — abre a cópia descartável da versão principal ou do snapshot selecionado. O estado devolve `sourceJobId`, `sourceCommit` e o controle oficial de abertura (`url` quando no ar). |
 | POST | `/projects/:pid/previa/desligar` | Desliga a prévia (processo e banco de teste da prévia). |
 | GET | `/projects/:pid/memory` | Memória do projeto (`camada=PROJETO`, padrão), a interna do processo (`?camada=INTERNA`) ou as duas (`?camada=todas`); `?all=1` inclui o histórico (versões anteriores); `?category=`. |
 | POST | `/projects/:pid/memory` | `{ "category", "title", "content", "references"?, "author"? }` — Mesmo título = atualiza o item do mesmo assunto (nova versão). `camada: "INTERNA"` grava na memória do processo. EVIDENCIA exige `references.artifactIds` e `references.gitCommit`. |
