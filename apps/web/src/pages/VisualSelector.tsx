@@ -72,8 +72,12 @@ function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;
 }
 function buildLiquiTheme(light:Palette['light'],dark:Palette['dark'],optics:GlassOptics,glassOpacity:number):LiquiTheme{
-  const tintPercent=`${Math.round(glassOpacity*100)}%`;
-  const tintDeepPercent=`${Math.round(glassOpacity*.42*100)}%`;
+  // The kernel applies this token again through its frost/tintFloor curve.
+  // Passing the raw slider value here double-tints every surface and makes a
+  // crystal surface read like a painted card. Keep the slider as the user's
+  // tint budget, then leave the remaining work to the official kernel.
+  const tintPercent=`${Math.round(glassOpacity*.48*100)}%`;
+  const tintDeepPercent=`${Math.round(glassOpacity*.20*100)}%`;
   const tokens=(colors:Palette['light']|Palette['dark'])=>({
     text:colors.text,
     'text-dim':colors.muted,
@@ -103,7 +107,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const d=catalog.densities.find(x=>x.id===density);
   const variantId=material?.id??'frosted-glass';
   let optics:GlassOptics=variantId==='crystal-glass'
-    ? {frost:.08,blur:1,refraction:160,bezel:22,specular:.94,dispersion:0,finish:'prism',tintFloor:.04}
+    ? {frost:.025,blur:0,refraction:160,bezel:22,specular:.94,dispersion:0,finish:'prism',tintFloor:0}
     : variantId==='frosted-glass'
       ? {frost:.34,blur:4,refraction:104,bezel:18,specular:.68,finish:'classic',tintFloor:.12}
       : variantId==='dark-glass'
@@ -119,7 +123,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
     '--vs-gap':Math.max(4,d?.spacing.sm??8)+'px','--vs-control-h':(d?.controlMinHeight??40)+'px','--vs-heading':fontPreview(heading,fontStates).stack,'--vs-body':fontPreview(body,fontStates).stack,'--vs-mono':fontPreview(mono,fontStates).stack,
     '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-vs-scene-secondary':scene.secondary,'--nv-vs-scene-glow':scene.glow,
-    '--nv-glass-frost':String(optics.frost),'--nv-glass-blur':optics.blur+'px','--nv-glass-bezel':optics.bezel+'px','--nv-glass-specular':String(optics.specular??.72),'--nv-glass-dispersion':String(optics.dispersion??0),'--nv-glass-control-percent':`${Math.round(Math.min(.82,glassOpacity+.12)*100)}%`,'--nv-glass-control-deep-percent':`${Math.round(Math.min(.82,glassOpacity+.12)*.55*100)}%`,
+    '--nv-glass-frost':String(optics.frost),'--nv-glass-blur':optics.blur+'px','--nv-glass-bezel':optics.bezel+'px','--nv-glass-specular':String(optics.specular??.72),'--nv-glass-dispersion':String(optics.dispersion??0),'--nv-glass-control-percent':`${Math.round(Math.min(.52,.08+glassOpacity*.55)*100)}%`,'--nv-glass-control-deep-percent':`${Math.round(Math.min(.34,.05+glassOpacity*.30)*100)}%`,
   } as CSSProperties;
   const kit=composition?.componentKit;
   const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(kit?' nv-vs-kit-'+kit:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
