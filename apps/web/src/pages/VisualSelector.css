@@ -155,7 +155,7 @@
  * strength would still make a transparent surface read as a painted card. */
 [data-liqui-kernel="official"] .nv-vs-crystal-surface>.liqui-glass__backdrop,[data-liqui-kernel="official"] .nv-vs-crystal-surface>.liqui-glass__refract,[data-liqui-kernel="official"] .nv-vs-crystal-control>.liqui-glass__backdrop,[data-liqui-kernel="official"] .nv-vs-crystal-control>.liqui-glass__refract{opacity:var(--nv-glass-layer-opacity,.32)}
 /* Active actions are the deliberate exception to a clear Crystal control. */
-[data-liqui-kernel="official"] .nv-vs-crystal-control.nv-vs-nav-active>.liqui-glass__tint,[data-liqui-kernel="official"] .nv-vs-crystal-control.nv-vs-action-shell>.liqui-glass__tint{opacity:max(.2,var(--nv-glass-layer-opacity,.32))!important}
+[data-liqui-kernel="official"] .nv-vs-crystal-control.nv-vs-nav-active>.liqui-glass__tint,[data-liqui-kernel="official"] .nv-vs-crystal-control.nv-vs-action-shell>.liqui-glass__tint{opacity:max(.72,var(--nv-glass-layer-opacity,.32))!important}
 [data-liqui-kernel="official"] .nv-vs-glass-control{cursor:pointer;transition:transform .16s ease,filter .16s ease}
 [data-liqui-kernel="official"] .nv-vs-glass-control:active{transform:scale(.97)}
 [data-liqui-kernel="official"] .nv-vs-nav-active,[data-liqui-kernel="official"] .nv-vs-action-shell{--lq-tint:color-mix(in srgb,var(--vs-accent) var(--nv-glass-control-percent,44%),transparent);--lq-tint-deep:color-mix(in srgb,var(--vs-accent) var(--nv-glass-control-deep-percent,24%),transparent);color:var(--vs-on-accent)!important}
