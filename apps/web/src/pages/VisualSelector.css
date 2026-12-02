@@ -52,6 +52,7 @@
 .nv-vs-nav-control:not(.nv-vs-nav-active){opacity:.84}
 .nv-vs-nav-control .nv-vs-glass-control-content{padding:0}
 .nv-vs-nav-label{display:flex;align-items:center;gap:5px;width:100%;padding:5px;min-width:0;overflow-wrap:anywhere}
+.nv-vs-nav-active .nv-vs-nav-label{font-weight:800;letter-spacing:-.01em}
 .nv-vs-preview-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding:3px}
 .nv-vs-preview-title>div{display:grid;gap:2px}
 .nv-vs-preview-title>div small{font-size:.68em;letter-spacing:.05em}
