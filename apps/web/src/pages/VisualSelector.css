@@ -154,7 +154,8 @@
 /* The opacity control belongs to the optical layers too. The kernel's tint is
  * already hidden for Crystal; leaving the backdrop/refract planes at full
  * strength would still make a transparent surface read as a painted card. */
-[data-liqui-kernel="official"] .nv-vs-crystal-surface>.liqui-glass__backdrop,[data-liqui-kernel="official"] .nv-vs-crystal-surface>.liqui-glass__refract,[data-liqui-kernel="official"] .nv-vs-crystal-control>.liqui-glass__backdrop,[data-liqui-kernel="official"] .nv-vs-crystal-control>.liqui-glass__refract{opacity:var(--nv-glass-layer-opacity,.32)}
+[data-liqui-kernel="official"] .nv-vs-crystal-surface>.liqui-glass__backdrop,[data-liqui-kernel="official"] .nv-vs-crystal-control>.liqui-glass__backdrop{opacity:var(--nv-glass-layer-opacity,.32)}
+[data-liqui-kernel="official"] .nv-vs-crystal-surface>.liqui-glass__refract,[data-liqui-kernel="official"] .nv-vs-crystal-control>.liqui-glass__refract{opacity:max(.44,var(--nv-glass-layer-opacity,.32))}
 /* Active actions are the deliberate exception to a clear Crystal control. */
 [data-liqui-kernel="official"] .nv-vs-crystal-control.nv-vs-nav-active>.liqui-glass__tint,[data-liqui-kernel="official"] .nv-vs-crystal-control.nv-vs-action-shell>.liqui-glass__tint{opacity:max(.72,var(--nv-glass-layer-opacity,.32))!important}
 [data-liqui-kernel="official"] .nv-vs-glass-control{cursor:pointer;transition:transform .16s ease,filter .16s ease}

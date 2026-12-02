@@ -52,7 +52,7 @@ const RECOMMENDED_BACKGROUNDS:Record<string,string>={
 const DARK_BACKGROUND_IDS=new Set(['ruby-nocturne','midnight-orbit','electric-azure']);
 function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock',nested=false){
   const radiusBase={nav:18,side:18,metric:16,chart:18,data:18,form:18,dock:22}[kind];
-  return {material:nested?('frost' as const):('auto' as const),profile:'squircle' as const,corner:'squircle' as const,finish:optics.finish??'classic' as const,tintFloor:optics.tintFloor??.12,frost:nested?Math.min(.34,Math.max(.08,optics.frost)):optics.frost,blur:nested?1:optics.blur,refraction:nested?45:optics.refraction,bezel:nested?11:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:optics.saturation??1.35,brightness:optics.brightness??1,radius:nested?12:radiusBase,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
+  return {material:nested?('frost' as const):('auto' as const),profile:optics.profile??'squircle',corner:'squircle' as const,finish:optics.finish??'classic' as const,tintFloor:optics.tintFloor??.12,frost:nested?Math.min(.34,Math.max(.08,optics.frost)):optics.frost,blur:nested?1:optics.blur,refraction:nested?45:optics.refraction,bezel:nested?11:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:optics.saturation??1.35,brightness:optics.brightness??1,radius:nested?12:radiusBase,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
 }
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
@@ -96,7 +96,7 @@ function buildLiquiTheme(light:Palette['light'],dark:Palette['dark'],optics:Glas
     'danger-text':'#e0262b',
     scrim:`color-mix(in srgb, ${colors.background} 48%, transparent)`,
   });
-  return {glass:{material:'auto',profile:'squircle',finish:optics.finish??'classic',frost:optics.frost,specular:optics.specular??.72,dispersion:optics.dispersion??0,saturation:optics.saturation??1.35,brightness:optics.brightness??1,radiusScale:1,refractionScale:1,bezelScale:1,blurScale:1},light:tokens(light),dark:tokens(dark)};
+  return {glass:{material:'auto',profile:optics.profile??'squircle',finish:optics.finish??'classic',frost:optics.frost,specular:optics.specular??.72,dispersion:optics.dispersion??0,saturation:optics.saturation??1.35,brightness:optics.brightness??1,radiusScale:1,refractionScale:1,bezelScale:1,blurScale:1},light:tokens(light),dark:tokens(dark)};
 }
 function Preview({style,palette,background,dark,mobile,density,heading,body,mono,catalog,variant,composition,fontStates,screen,glassOpacity}:{style:Style;variant?:GlassVariant;composition?:GlassComposition;fontStates:FontStates;palette:Palette;background:Catalog['backgrounds'][number];dark:boolean;mobile:boolean;density?:string;heading?:Font;body?:Font;mono?:Font;catalog:Catalog;screen:PreviewScreen;glassOpacity:number}){
   const colors=dark?palette.dark:palette.light;
@@ -107,7 +107,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const f=catalog.foundations.find(x=>x.styleId===style.id);
   const d=catalog.densities.find(x=>x.id===density);
   const optics:GlassOptics={
-    ...(material?.optics??{frost:.34,blur:4,refraction:104,bezel:18,specular:.68,dispersion:0,finish:'classic' as const,tintFloor:.12,saturation:1.05,brightness:1.02}),
+    ...(material?.optics??{frost:.34,blur:4,refraction:104,bezel:18,specular:.68,dispersion:0,finish:'classic' as const,tintFloor:.12,saturation:1.05,brightness:1.02,profile:'squircle' as const}),
     ...(composition?.optics??{}),
   };
   const vars={
