@@ -598,28 +598,28 @@ button.ativo { border-color: var(--accent); color: var(--accent); }
    This file owns layout and the backdrop scene. LiquiGlass owns surfaces,
    optics, rims, tint and interaction lighting. */
 :root {
-  --bg: #07141b;
-  --panel: rgba(20, 47, 58, .64);
-  --text: #eefcff;
-  --muted: #a7c4c9;
-  --line: rgba(214, 248, 252, .16);
-  --accent: #57c8e5;
-  --accent-soft: rgba(87, 200, 229, .13);
-  --ok: #7fe4b0;
-  --ok-soft: rgba(79, 224, 157, .14);
+  --bg: #020a13;
+  --panel: rgba(4, 20, 32, .52);
+  --text: #effaff;
+  --muted: #91adbb;
+  --line: rgba(112, 198, 233, .16);
+  --accent: #005afc;
+  --accent-soft: rgba(0, 90, 252, .16);
+  --ok: #7cf803;
+  --ok-soft: rgba(124, 248, 3, .14);
   --bad: #ff9fa9;
   --bad-soft: rgba(255, 92, 116, .14);
   --warn: #ffd88a;
   --warn-soft: rgba(255, 195, 83, .14);
-  --nav: rgba(8, 27, 32, .8);
+  --nav: rgba(1, 9, 17, .9);
   color-scheme: dark;
 }
 body {
   min-width: 320px;
   background:
-    radial-gradient(circle at 12% 12%, rgba(33, 159, 224, .20), transparent 30%),
-    radial-gradient(circle at 88% 78%, rgba(102, 228, 164, .15), transparent 34%),
-    linear-gradient(145deg, #06121b 0%, #123743 52%, #071a1c 100%);
+    radial-gradient(circle at 12% 12%, rgba(0, 90, 252, .13), transparent 30%),
+    radial-gradient(circle at 88% 78%, rgba(124, 248, 3, .07), transparent 32%),
+    linear-gradient(145deg, #020811 0%, #061b2a 52%, #031611 100%);
 }
 body::before {
   content: '';
@@ -632,7 +632,27 @@ body::before {
   background-size: 7px 7px;
   mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
 }
-.nv-manager-root { min-height: 100vh; background: transparent; }
+.nv-manager-root {
+  min-height: 100vh;
+  background: transparent;
+
+  /* The manager uses the same official glass kernel as the shell, but with
+     the brand's dark surface tokens instead of LiquiGlass' light defaults. */
+  --lq-text: rgba(239, 250, 255, .92);
+  --lq-text-dim: rgba(190, 220, 232, .62);
+  --lq-tint: rgba(3, 18, 31, .66);
+  --lq-tint-deep: rgba(1, 10, 18, .46);
+  --lq-rim-hi: rgba(174, 233, 255, .42);
+  --lq-rim-lo: rgba(0, 11, 22, .62);
+  --lq-shadow: 0 24px 60px rgba(0, 4, 12, .62), 0 4px 14px rgba(0, 6, 14, .42);
+  --lq-highlight: rgba(188, 255, 214, .18);
+  --lq-control: rgba(3, 22, 37, .55);
+  --lq-control-rim: rgba(151, 224, 245, .18);
+  --lq-accent: #005afc;
+  --lq-danger: #ff4245;
+  --lq-danger-text: #ff777a;
+  --lq-scrim: rgba(0, 4, 12, .58);
+}
 .nv-manager-root > .chat-app { background: transparent; }
 .nv-app-backdrop { min-height: 100vh; background: transparent; }
 .nv-app-backdrop-scene {
@@ -640,10 +660,10 @@ body::before {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 12% 18%, rgba(34, 166, 230, .28), transparent 26%),
-    radial-gradient(circle at 88% 74%, rgba(92, 230, 174, .22), transparent 30%),
-    linear-gradient(118deg, transparent 0 27%, rgba(87, 214, 244, .12) 27.4% 29%, transparent 29.4% 58%, rgba(106, 232, 178, .10) 58.4% 60%, transparent 60.4%),
-    linear-gradient(145deg, #06121b 0%, #123743 52%, #071a1c 100%);
+    radial-gradient(circle at 12% 18%, rgba(0, 90, 252, .17), transparent 26%),
+    radial-gradient(circle at 88% 74%, rgba(124, 248, 3, .09), transparent 30%),
+    linear-gradient(118deg, transparent 0 27%, rgba(0, 90, 252, .07) 27.4% 29%, transparent 29.4% 58%, rgba(124, 248, 3, .05) 58.4% 60%, transparent 60.4%),
+    linear-gradient(145deg, #020811 0%, #061b2a 52%, #031611 100%);
 }
 .nv-app-layer { position: relative; z-index: 1; min-height: 100vh; }
 .chat-app { position: relative; isolation: isolate; }
@@ -699,7 +719,7 @@ button:focus-visible, a:focus-visible {
 .side-foot { border-top-color: rgba(194, 224, 255, .14); }
 .conversas { border-left-color: rgba(181, 218, 255, .18); }
 .chat-main { background: transparent; }
-.mensagens { background: radial-gradient(circle at 55% 0%, rgba(255, 70, 210, .035), transparent 40%); }
+.mensagens { background: radial-gradient(circle at 55% 0%, rgba(0, 90, 252, .045), transparent 40%); }
 .msg { border: 1px solid transparent; }
 .msg.ia {
   background: var(--panel);
@@ -711,7 +731,7 @@ button:focus-visible, a:focus-visible {
 .entrada { position: relative; z-index: 1; }
 .entrada textarea { border-radius: 18px; min-height: 46px; }
 .tab.active { color: var(--text); border-bottom-color: var(--accent); }
-.nv-manager-root .logo { display:block; object-fit:contain; filter: drop-shadow(0 0 10px rgba(83, 211, 235, .46)); }
+.nv-manager-root .logo { display:block; object-fit:contain; filter: drop-shadow(0 0 10px rgba(0, 90, 252, .52)) drop-shadow(0 0 14px rgba(124, 248, 3, .16)); }
 .nv-manager-root .marca-logo-glass { display:grid; place-items:center; width:calc(1em + 12px); height:calc(1em + 12px); border-radius:12px; }
 .nv-manager-root .marca-logo-glass .logo { width:calc(100% - 8px); height:calc(100% - 8px); }
 .nv-manager-root .marca { color: #effeff; }
