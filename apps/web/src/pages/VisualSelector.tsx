@@ -119,7 +119,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
     '--vs-gap':Math.max(4,d?.spacing.sm??8)+'px','--vs-control-h':(d?.controlMinHeight??40)+'px','--vs-heading':fontPreview(heading,fontStates).stack,'--vs-body':fontPreview(body,fontStates).stack,'--vs-mono':fontPreview(mono,fontStates).stack,
     '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-vs-scene-secondary':scene.secondary,'--nv-vs-scene-glow':scene.glow,
-    '--nv-glass-frost':String(optics.frost),'--nv-glass-blur':optics.blur+'px','--nv-glass-bezel':optics.bezel+'px','--nv-glass-specular':String(optics.specular??.72),'--nv-glass-dispersion':String(optics.dispersion??0),'--nv-glass-control-percent':`${Math.round(Math.min(.82,glassOpacity+.12)*100)}%`,'--nv-glass-control-deep-percent':`${Math.round(Math.min(.82,glassOpacity+.12)*.55*100)}%`,'--nv-glass-data-percent':`${Math.round(Math.min(.82,glassOpacity*.9)*100)}%`,
+    '--nv-glass-frost':String(optics.frost),'--nv-glass-blur':optics.blur+'px','--nv-glass-bezel':optics.bezel+'px','--nv-glass-specular':String(optics.specular??.72),'--nv-glass-dispersion':String(optics.dispersion??0),'--nv-glass-control-percent':`${Math.round(Math.min(.82,glassOpacity+.12)*100)}%`,'--nv-glass-control-deep-percent':`${Math.round(Math.min(.82,glassOpacity+.12)*.55*100)}%`,
   } as CSSProperties;
   const kit=composition?.componentKit;
   const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(kit?' nv-vs-kit-'+kit:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
