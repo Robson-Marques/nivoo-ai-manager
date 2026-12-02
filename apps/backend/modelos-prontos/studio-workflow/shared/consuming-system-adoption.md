@@ -5,7 +5,7 @@ kind: capability
 version: 1.1.0
 status: released
 title: Governar a adoção controlada de um artefato externo (DS, framework, biblioteca) por um sistema consumidor
-extends: workflow.system-change-base@2.1.0
+extends: workflow.system-change-base@2.2.0
 policy_refs:
   - project.rules
   - project.source-of-truth
@@ -26,7 +26,7 @@ reviewers:
   - project-owner
 reviewed_at: "2026-11-19"
 released_at: "2026-11-19"
-change_reason: "MINOR 1.0.0 -> 1.1.0. Adota `workflow.system-change-base@2.1.0` para que pilotos, adapters, bridges e migracoes de callsites sigam o perfil normativo de implementacao de codigo e revisao integral do diff."
+change_reason: "MINOR 1.0.0 -> 1.1.0. Adota `workflow.system-change-base@2.2.0` para que pilotos, adapters, bridges e migracoes de callsites sigam o perfil normativo de implementacao de codigo e revisao integral do diff."
 ---
 
 # Adoção de artefato externo por sistema consumidor
@@ -45,7 +45,7 @@ Governar a decisão, o mapeamento e o rollout faseado da adoção de um artefato
 
 - **Regras do repositório consumidor** (`project.rules`): `CLAUDE.md`/`AGENTS.md` do repo que adota — inclui regras de governança de mudança, uma frente por vez, checkpoint entre frentes, sweeps mecânicos 1 arquivo por vez.
 - **Regras do artefato externo** (`external-artifact.rules`): documentação e regras que o próprio artefato publica (ex.: um DS que proíbe modal-sobre-modal; um framework que exige tal padrão de importação). **Ler antes** de decidir o mapeamento.
-- **`workflow.system-change-base@2.1.0`**: capability base que este ativo estende — gate **Fazer**, fontes antes de editar, documentação viva, menor mudança coesa e perfil normativo de implementacao de codigo permanecem em vigor.
+- **`workflow.system-change-base@2.2.0`**: capability base que este ativo estende — gate **Fazer**, fontes antes de editar, documentação viva, menor mudança coesa e perfil normativo de implementacao de codigo permanecem em vigor.
 - **`contexto/base/COMO-INTERAGIR-COM-O-RESPONSAVEL.md`**: regras universais de interação.
 
 ## Responsabilidades

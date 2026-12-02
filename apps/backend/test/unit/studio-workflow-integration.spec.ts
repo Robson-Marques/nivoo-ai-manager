@@ -14,6 +14,9 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(t.baseFiles['shared/structural-documentation.md']).toContain('Registro-Mestre da Memória Estrutural');
     expect(t.baseFiles['validation/agent-validation-contract.md']).toContain('workflow.agent-validation');
     expect(t.baseFiles['validation/scenarios/03-evidence-before-completion.md']).toContain('Evidência antes da conclusão');
+    expect(t.baseFiles['shared/system-change-base.md']).toContain('Evidencia visual nao substitui evidencia estrutural');
+    expect(t.baseFiles['shared/system-change-base.md']).toContain('hipotese nao verificada');
+    expect(t.baseFiles['validation/scenarios/04-root-cause-and-no-guessing.md']).toContain('captura');
   });
   it('ativa requisitos e especificação no alinhamento e preserva as três orientações na capacidade',()=>{
     expect(studioAlignmentSkills().map(s=>s.id)).toEqual(expect.arrayContaining(['software-requisitos','software-especificacao']));
@@ -35,6 +38,9 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).toContain('shared/software-delivery-contract.md');
     expect(rules).toContain('shared/structural-documentation.md');
     expect(rules).toContain('validação comportamental em validation/');
+    expect(rules).toContain('REGRA DE NÃO-SUPOSIÇÃO VISUAL');
+    expect(rules).toContain('hipótese não verificada');
+    expect(rules).toContain('não diga “corrigido”');
     expect(rules).toContain('baseCommit');
     expect(rules).toContain('não invente SHA');
     expect(rules).not.toContain('ausência de catálogo de especialidades');

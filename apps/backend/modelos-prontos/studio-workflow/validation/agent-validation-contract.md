@@ -8,7 +8,7 @@ title: Contrato de validação comportamental do agente
 policy_refs:
   - workflow.framework-spec
   - workflow.structural-documentation@1.0.0
-  - workflow.system-change-base@2.1.0
+  - workflow.system-change-base@2.2.0
 owners:
   - project-owner
 reviewers:

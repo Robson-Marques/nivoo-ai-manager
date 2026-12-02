@@ -5,7 +5,7 @@ kind: capability
 version: 2.0.0
 status: released
 title: Modernizar interfaces e substituir legado visual por um modelo estrutural
-extends: workflow.system-change-base@2.1.0
+extends: workflow.system-change-base@2.2.0
 policy_refs:
   - project.rules
   - project.source-of-truth
@@ -72,7 +72,7 @@ nao deve copia-la nem e pre-requisito para reconhecer `replace-studio-x`.
 
 ## Conhecimento e referencias
 
-- `workflow.system-change-base@2.1.0`: gate, implementacao de codigo, menor
+- `workflow.system-change-base@2.2.0`: gate, implementacao de codigo, menor
   mudanca coesa, verificacao, diff e documentacao viva.
 - `workflow.consuming-system-adoption@1.1.0`: consultar somente quando o projeto
   decidir adotar um artefato externo; fornece piloto, coexistencia e rollback,

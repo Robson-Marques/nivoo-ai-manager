@@ -2,7 +2,7 @@
 schema: prompt-framework/v1
 id: workflow.system-change-base
 kind: capability
-version: 2.1.0
+version: 2.2.0
 status: released
 title: Base agnóstica para alterações em qualquer projeto
 policy_refs:
@@ -24,9 +24,9 @@ owners:
   - project-owner
 reviewers:
   - project-owner
-reviewed_at: "2026-11-19"
-released_at: "2026-11-19"
-change_reason: "MINOR 2.0.0 -> 2.1.0. Adiciona o perfil normativo de implementacao de codigo: evidencia antes de editar, aderencia a arquitetura e convencoes locais, reuso, contratos, erros, fronteiras de confianca, dependencias, codigo gerado, testes, revisao de diff e proibicao de placeholders/fallbacks silenciosos."
+reviewed_at: "2026-12-02"
+released_at: "2026-12-02"
+change_reason: "MINOR 2.1.0 -> 2.2.0. Torna obrigatoria a separacao entre observacao visual, hipotese e causa verificada: imagem nao substitui leitura do componente, hierarquia, estilos, consumidores e evidencia de runtime."
 ---
 
 # Base agnóstica para alterações em qualquer projeto
@@ -165,6 +165,25 @@ do projeto.
   preferencia do agente.
 - Identificar responsabilidade, fronteiras, contratos, invariantes, dados,
   permissoes e comportamento observavel que devem permanecer verdadeiros.
+
+### 1.1 Evidencia visual nao substitui evidencia estrutural
+
+- Screenshot, imagem, miniatura ou descricao visual e evidencia do que foi
+  observado; nunca e prova, sozinho, da arvore DOM, componente pai ou irmao,
+  stacking context, camada, `z-index`, `overflow`, filtro, `backdrop-filter`,
+  refração, token, prop, seletor CSS ou callsite que produziu o resultado.
+- Diante de um defeito visual ou interativo, antes de declarar a causa, ler o
+  componente renderizador, a composicao de wrappers/pais/irmaos, os estilos e
+  seletores efetivamente aplicados, as props/tokens e os consumidores/callsites
+  relevantes. Se a conclusao depender do navegador, confirmar tambem com uma
+  reproducao ou teste tecnico disponivel no runtime.
+- Registrar separadamente: **observacao**, **hipotese**, **evidencia de codigo**
+  (arquivos e linhas), **causa verificada**, **correcao** e **verificacao**.
+  Nao apresentar uma hipotese como fato e nao declarar "corrigido" sem a
+  evidencia correspondente.
+- Quando o codigo relevante nao estiver acessivel, declarar explicitamente
+  "hipotese nao verificada" e pedir ou realizar a inspeção necessaria antes de
+  afirmar causa-raiz, correcao ou conclusao visual.
 
 ### 2. Desenho da mudanca
 
@@ -324,11 +343,12 @@ contratos, erros/seguranca, dependencias ou gerados, testes e documentacao.
 | Mudança estrutural sem atualização do RMME/registro | Reprovado; documentação e código não estão vivos em conjunto |
 | Projeto de software sem contrato operacional aplicável | Reprovado ou bloqueado; declarar instalação, atualização, prévia e recuperação necessárias |
 | Regra do Workflow alterada sem cenário de pressão/regressão | Reprovada como mudança validada; criar rodada em `validation/` |
+| Causa visual inferida somente de screenshot | Reprovada; separar observação de hipótese e ler implementação, composição, estilos, consumidores e runtime aplicáveis |
 
 ## Como um projeto instancia esta capability
 
 Cada especialidade executora declara
-`extends: workflow.system-change-base@2.1.0`, usa namespace do projeto e aponta
+`extends: workflow.system-change-base@2.2.0`, usa namespace do projeto e aponta
 `policy_refs` para arquivos reais do repositório. Especialidades novas vivem em
 `docs/prompt-framework/especialidades/` do projeto.
 
@@ -340,3 +360,4 @@ Cada especialidade executora declara
 | 1.1.0 | released | Aprovado pelo responsável pelo projeto em 2026-09-15 | Introduz Progress Model persistente para execuções segmentadas. |
 | 2.0.0 | released | Aprovado pelo responsável pelo projeto em 2026-10-25 | A adaptação ao Nivoo mantém o método e torna o gate **Fazer** obrigatório, sem autorização integrada. |
 | 2.1.0 | released | Aprovado pelo responsavel pelo projeto em 2026-11-19 | MINOR. Refina criacao/alteracao de codigo com evidencia local, desenho coeso, reuso, contratos/tipos, erros observaveis, fronteiras de confianca, dependencias, arquivos gerados, testes em camadas e revisao integral do diff. |
+| 2.2.0 | released | Aprovado pelo responsavel pelo projeto em 2026-12-02 | MINOR. Exige que evidência visual seja tratada como observação, nunca como prova de causa estrutural; obriga leitura de implementação, composição, estilos, consumidores e runtime antes de afirmar causa ou correção. |
