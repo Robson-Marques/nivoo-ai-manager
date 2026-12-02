@@ -6,7 +6,7 @@ import { parseVisualProfile } from './visual-profile';
 import { findGlassVariant } from './visual-style-catalog';
 import { findGlassComposition } from './visual-glass-composition-catalog';
 import { findVisualPalette, resolveVisualPalette, STYLE_FOUNDATIONS, VISUAL_DENSITIES } from './visual-token-catalog';
-import { findVisualBackground, resolveVisualBackground } from './visual-background-catalog';
+import { findVisualBackground, resolveVisualBackground, resolveVisualScene } from './visual-background-catalog';
 import { findVisualFont } from './visual-typography-catalog';
 import { LIQUI_UPSTREAM_COMMIT, LIQUID_GLASS_TEMPLATE_VERSION, liquidGlassTemplateContext } from './liquid-glass-template';
 import { visualFontAssetsContext } from './visual-font-assets';
@@ -25,8 +25,8 @@ export function approvedDesign(value:unknown, revision:number) {
   const font=(id:string,role:'heading'|'body'|'mono')=>{const f=findVisualFont(id);return f&&f.roles.includes(role)?f:undefined;};
   const heading=font(p.fonts.heading,'heading'),body=font(p.fonts.body,'body'),mono=font(p.fonts.mono,'mono');
   if(!palette||!background||!variant||!composition||!density||!foundation||!heading||!body||!mono||!Number.isSafeInteger(revision)||revision<0)return null;
-  const colors=resolveVisualPalette(palette,p.accentColor);
-  const backgrounds=resolveVisualBackground(background,colors.light.accent);
+  const colors=resolveVisualPalette(palette,p.accentColor,p.colorOverrides);
+  const backgrounds=resolveVisualScene(resolveVisualBackground(background,palette.light.accent),p.colorOverrides?.scene);
   return {
     schemaVersion:1,revision,profile:p,
     engine:{name:'static-css-dom',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},

@@ -3,6 +3,7 @@
  * of any later glass effect. All lengths are CSS px. */
 export type ColorRole='background'|'surface'|'surfaceRaised'|'text'|'muted'|'border'|'controlBorder'|'accent'|'onAccent'|'focus'|'success'|'warning'|'danger'|'info';
 export type ColorTokens=Record<ColorRole,string>;
+export type VisualColorOverrides={scene?:string;surface?:string;control?:string;rim?:string};
 export interface VisualPalette {
   id:string; name:string; description:string;
   light:ColorTokens; dark:ColorTokens;
@@ -24,7 +25,26 @@ function hslHex([h,s,l]:Hsl):string{
 }
 function clamp(value:number,min:number,max:number):number{return Math.min(max,Math.max(min,value));}
 function familyColor(seed:string,lightness:number,saturation:number):string{const [h,s]=rgbHsl(seed);return hslHex([h,clamp(Math.max(s,saturation),.18,.9),clamp(lightness,0.04,.98)]);}
-export function resolveVisualPalette(palette:VisualPalette,accentColor?:string):VisualPalette{
+function validHex(value?:string):value is string{return !!value&&/^#[0-9A-F]{6}$/i.test(value);}
+function lightnessColor(seed:string,delta:number):string{const [h,s,l]=rgbHsl(seed);return hslHex([h,s,clamp(l+delta,.035,.965)]);}
+function readableOn(seed:string):string{return rgbHsl(seed)[2]>.58?'#160711':'#FFFFFF';}
+export function resolveVisualPalette(palette:VisualPalette,accentColor?:string,overrides?:VisualColorOverrides):VisualPalette{
+  const hasOverrides=!!overrides&&Object.values(overrides).some(validHex);
+  if(hasOverrides){
+    const control=validHex(overrides?.control)?overrides.control:accentColor&&validHex(accentColor)?accentColor:undefined;
+    const surface=validHex(overrides?.surface)?overrides.surface:undefined;
+    const scene=validHex(overrides?.scene)?overrides.scene:undefined;
+    const rim=validHex(overrides?.rim)?overrides.rim:undefined;
+    const light={...palette.light};
+    const dark={...palette.dark};
+    if(surface){light.surface=surface;dark.surface=surface;light.surfaceRaised=lightnessColor(surface,.06);dark.surfaceRaised=lightnessColor(surface,.06);}
+    if(scene){light.background=scene;dark.background=scene;}
+    if(rim){light.border=rim;dark.border=rim;light.controlBorder=rim;dark.controlBorder=rim;}
+    if(control){light.accent=control;dark.accent=control;light.focus=control;dark.focus=control;light.onAccent=readableOn(control);dark.onAccent=readableOn(control);}
+    const backgroundSeed=scene??surface;
+    if(backgroundSeed){const text=readableOn(backgroundSeed);light.text=text;dark.text=text;}
+    return {...palette,light,dark,description:palette.description+' · papéis de cor independentes'};
+  }
   if(!accentColor||!/^#[0-9A-F]{6}$/i.test(accentColor))return palette;
   const [h,s]=rgbHsl(accentColor);
   const lightAccent=hslHex([h,clamp(Math.max(s,.72),.5,.95),clamp(rgbHsl(accentColor)[2],.42,.60)]);

@@ -40,6 +40,16 @@ export function resolveVisualBackground(background:VisualBackground,accentColor?
   const [lb,ls,ll,lc,ls2,ll2,lg,ls3,ll3]=scene.light,[db,ds,dl,dc,ds2,dl2,dg,ds3,dl3]=scene.dark;
   return {...background,light:{base:sceneColor(accentColor,lb,ls,ll),secondary:sceneColor(accentColor,lc,ls2,ll2),glow:sceneColor(accentColor,lg,ls3,ll3)},dark:{base:sceneColor(accentColor,db,ds,dl),secondary:sceneColor(accentColor,dc,ds2,dl2),glow:sceneColor(accentColor,dg,ds3,dl3)},description:background.description+' A cena adapta-se à cor-base escolhida.'};
 }
+export function resolveVisualScene(background:VisualBackground,sceneSeed?:string):VisualBackground{
+  if(!sceneSeed||!/^#[0-9A-F]{6}$/i.test(sceneSeed))return background;
+  const [h,s,l]=rgbHsl(sceneSeed);
+  const neutral=Math.min(s,.2);
+  return {...background,
+    light:{base:sceneSeed,secondary:hslHex([h,neutral,clamp(l+.14,.08,.9)]),glow:hslHex([h,Math.min(s,.42),clamp(l+.32,.18,.95)])},
+    dark:{base:sceneSeed,secondary:hslHex([h,neutral,clamp(l+.09,.05,.38)]),glow:hslHex([h,Math.min(s,.42),clamp(l+.24,.10,.62)])},
+    description:background.description+' Fundo ajustado pelo papel de cena.'
+  };
+}
 
 export function findVisualBackground(id:string):VisualBackground|undefined{return VISUAL_BACKGROUNDS.find(x=>x.id===id);}
 export function visualBackgroundCatalog(){return {version:1,backgrounds:VISUAL_BACKGROUNDS};}

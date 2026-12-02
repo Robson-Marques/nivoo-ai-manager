@@ -7,6 +7,10 @@
 .nv-vs-question{gap:9px}
 .nv-vs-field select,.nv-vs-screen-select select{display:block;width:100%;min-width:0;max-width:100%;min-height:40px;box-sizing:border-box;font:inherit;border-radius:8px;padding:8px;color:inherit}
 .nv-vs-color-field input[type=color]{display:block;width:100%;height:40px;min-width:0;padding:3px;border:1px solid currentColor;border-radius:8px;background:transparent;cursor:pointer}
+.nv-vs-color-roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:10px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.nv-vs-color-role,.nv-vs-color-role label{display:grid;gap:4px;min-width:0}
+.nv-vs-color-role input[type=color]{display:block;width:100%;height:34px;min-width:0;padding:2px;border:1px solid currentColor;border-radius:7px;background:transparent;cursor:pointer}
+.nv-vs-color-role code{font:600 .7rem ui-monospace,SFMono-Regular,Consolas,monospace;opacity:.72}
 .nv-vs-field small,.nv-vs-live small{font-size:.79rem;line-height:1.35;overflow-wrap:anywhere}
 .nv-vs-field strong,.nv-vs-screen-select{font-size:.86rem}
 .nv-vs-swatches{display:flex;width:100%;height:10px;border:1px solid currentColor;border-radius:4px;overflow:hidden;box-sizing:border-box}

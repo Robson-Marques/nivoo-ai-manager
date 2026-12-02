@@ -3,14 +3,14 @@ import { LiquiBackdrop,LiquiGlass,LiquiThemeProvider,type LiquiTheme } from '@li
 import '@liqui-design/glass/tokens.css';
 import '@liqui-design/glass/styles.css';
 import { api } from '../api';
-import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition } from './visual-selection';
+import { buildVisualSelection,emptyChoices,resolveVisualPalette,resolveVisualBackground,resolveVisualScene,type Catalog,type Choices,type VisualProfile,type VisualQuestion,type Style,type Palette,type Font,type GlassVariant,type GlassComposition } from './visual-selection';
 import './VisualSelector.css';
 import './VisualFonts.css';
 import { LOCAL_FONTS,loadImportedVisualFont,loadVisualFont,previewGoogleVisualFont,type FontStates } from './visual-fonts';
 
 type Props={questions:VisualQuestion[];onConfirm:(profile:VisualProfile)=>Promise<void>};
 type GoogleFontEntry={id:string;name:string;license:string;source:string;installed:boolean};
-const VISUAL_CHOICES_SESSION_KEY='nivoo.visual-selector.choices.v3';
+const VISUAL_CHOICES_SESSION_KEY='nivoo.visual-selector.choices.v4';
 function readSessionChoices():Choices{
   if(typeof window==='undefined')return {...emptyChoices};
   try{
@@ -36,6 +36,9 @@ function InfoTip({text}:{text?:string}){
 function ChoiceField({label,value,options,onChange,children}:{label:string;value:string;options:SelectOption[];onChange:(id:string)=>void;children?:ReactNode}){
   const selected=options.find(o=>o.id===value);
   return <div className="nv-vs-field"><label><span className="nv-vs-label-row"><strong>{label}</strong><InfoTip text={selected?.description}/></span><select value={value} onChange={e=>onChange(e.target.value)}><option value="" disabled>Selecione…</option>{options.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}</select></label>{children}</div>;
+}
+function ColorRoleField({label,value,fallback,description,onChange}:{label:string;value:string;fallback:string;description:string;onChange:(value:string)=>void}){
+  return <div className="nv-vs-color-role"><label><span className="nv-vs-label-row"><strong>{label}</strong><InfoTip text={description}/></span><input type="color" value={value||fallback} onChange={e=>onChange(e.target.value)}/><code>{value||fallback}</code></label></div>;
 }
 const CLIENTS=[
   {id:'CLI-0024',name:'Mariana Costa',email:'mariana@example.test',status:'Ativo',date:'24/11/2026'},
@@ -77,8 +80,8 @@ function buildLiquiTheme(light:Palette['light'],dark:Palette['dark'],optics:Glas
     'rim-lo':`color-mix(in srgb, ${colors.border} 58%, black)`,
     shadow:`0 24px 60px color-mix(in srgb, ${colors.background} 58%, transparent), 0 4px 14px color-mix(in srgb, ${colors.accent} 18%, transparent)`,
     highlight:`color-mix(in srgb, ${colors.border} 66%, white)`,
-    control:`color-mix(in srgb, ${colors.surfaceRaised} 72%, transparent)`,
-    'control-rim':`color-mix(in srgb, ${colors.border} 54%, transparent)`,
+    control:`color-mix(in srgb, ${colors.accent} 42%, transparent)`,
+    'control-rim':`color-mix(in srgb, ${colors.controlBorder} 72%, transparent)`,
     accent:colors.accent,
     danger:'#ff383c',
     'danger-text':'#e0262b',
@@ -95,17 +98,17 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
   const d=catalog.densities.find(x=>x.id===density);
   const variantId=material?.id??'frosted-glass';
   let optics:GlassOptics=variantId==='crystal-glass'
-    ? {frost:.18,blur:2,refraction:146,bezel:24,specular:.96,dispersion:.04,finish:'classic'}
+    ? {frost:.18,blur:2,refraction:146,bezel:24,specular:.96,dispersion:0,finish:'classic'}
     : variantId==='frosted-glass'
       ? {frost:.72,blur:9,refraction:104,bezel:18,specular:.62,finish:'classic'}
       : variantId==='dark-glass'
         ? {frost:.54,blur:8,refraction:96,bezel:23,specular:.78,finish:'classic'}
-        : {frost:.22,blur:3,refraction:118,bezel:16,specular:.95,dispersion:.38,finish:'prism'};
-  if(composition?.id==='crystal-bubble')optics={...optics,refraction:176,bezel:30,dispersion:.68,finish:'prism'};
+      : {frost:.22,blur:3,refraction:118,bezel:16,specular:.95,dispersion:0,finish:'prism'};
+  if(composition?.id==='crystal-bubble')optics={...optics,refraction:176,bezel:30,dispersion:0,finish:'prism'};
   if(composition?.id==='glossy-dark')optics={...optics,frost:.42,blur:5,bezel:26,specular:1};
   if(composition?.id==='frosted-white')optics={...optics,frost:.82,blur:12,bezel:22,specular:.55,dispersion:0,finish:'classic'};
   if(composition?.id==='tinted-nature')optics={...optics,frost:.48,blur:7,bezel:28,specular:.88};
-  if(composition?.id==='aurora-navigation')optics={...optics,frost:.38,blur:6,bezel:26,specular:1,dispersion:.3,finish:'prism'};
+  if(composition?.id==='aurora-navigation')optics={...optics,frost:.38,blur:6,bezel:26,specular:1,dispersion:0,finish:'prism'};
   const vars={
     '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
@@ -200,9 +203,9 @@ export function VisualSelector({questions,onConfirm}:Props){
     setChoices(c=>{
       const next={...c,[key]:id};
       if(key==='style'&&id!=='liquid-glass')Object.assign(next,{glassVariant:'',glassComposition:''});
-      // A palette choice is the explicit color override, so discard a previous
-      // manual seed instead of letting an old color mask the new palette.
-      if(key==='palette')next.accentColor='';
+      // A palette is the starting token set. Explicit role colors are cleared
+      // when it changes so an old mix cannot silently mask the new palette.
+      if(key==='palette')Object.assign(next,{accentColor:'',sceneColor:'',surfaceColor:'',controlColor:'',rimColor:''});
       if(key==='palette'&&!c.background)next.background=autoBackground;
       return next;
     });
@@ -223,9 +226,9 @@ export function VisualSelector({questions,onConfirm}:Props){
   const missingFonts=profile?.fonts?Object.values(profile.fonts).filter(id=>id&&catalog.fonts.some(f=>f.id===id&&f.availability==='optional-local')&&fontStates[id]!=='ready'):[];
   const style=catalog.styles.find(s=>s.id===choices.style);
   const basePalette=catalog.palettes.find(p=>p.id===choices.palette)??catalog.palettes.find(p=>p.id==='ocean-blue')??catalog.palettes[0];
-  const palette=resolveVisualPalette(basePalette,choices.accentColor||undefined);
+  const palette=resolveVisualPalette(basePalette,choices.accentColor||undefined,{scene:choices.sceneColor||undefined,surface:choices.surfaceColor||undefined,control:choices.controlColor||undefined,rim:choices.rimColor||undefined});
   const backgroundPreset=catalog.backgrounds.find(b=>b.id===choices.background)??catalog.backgrounds.find(b=>b.id==='neutral-mineral')??catalog.backgrounds[0];
-  const background=resolveVisualBackground(backgroundPreset,palette.light.accent);
+  const background=resolveVisualScene(resolveVisualBackground(backgroundPreset,basePalette.light.accent),choices.sceneColor||undefined);
   const variant=catalog.glassVariants.find(v=>v.id===choices.glassVariant);
   const composition=catalog.glassCompositions.find(v=>v.id===choices.glassComposition);
   const selectedFont=catalog.fonts.find(f=>f.id===choices.typography);
@@ -251,7 +254,12 @@ export function VisualSelector({questions,onConfirm}:Props){
       </>}
       <div className="nv-vs-field nv-vs-google-field"><span className="nv-vs-label-row"><strong>Adicionar fonte do catálogo Google Fonts</strong><InfoTip text="Pesquise e veja um exemplo da família sem instalá-la. Só Instalar e usar grava a fonte e a licença no servidor."/></span><button type="button" className="secondary" onClick={()=>{setGoogleOpen(v=>!v);if(!googleOpen&&!googleFonts.length)void searchGoogle();}}>{googleOpen?'Fechar catálogo':'Abrir catálogo'}</button>{googleOpen&&<div className="nv-vs-google-catalog"><div className="nv-vs-google-search"><input value={googleQuery} onChange={e=>setGoogleQuery(e.target.value)} placeholder="Pesquisar família"/><button type="button" className="secondary" onClick={()=>void searchGoogle()} disabled={googleLoading}>{googleLoading?'Buscando…':'Pesquisar'}</button></div>{googleFontRows}</div>}</div>
       <ChoiceField label="Paleta de cores (padrão cromático)" value={choices.palette} options={catalog.palettes.map(p=>({id:p.id,label:p.name,description:p.description}))} onChange={id=>choose('palette',id)}><div className="nv-vs-swatches" aria-label="Cores da prévia">{[activeColors.background,activeColors.surface,activeColors.accent,activeColors.border].map((color,i)=><span key={i} style={{background:color}}/>)}</div></ChoiceField>
-      <div className="nv-vs-field nv-vs-color-field"><label><span className="nv-vs-label-row"><strong>Cor base ajustável</strong><InfoTip text="A cor escolhida gera automaticamente fundos, superfícies, bordas, texto, glow e contraste claro/escuro dentro do padrão selecionado."/></span><input type="color" value={choices.accentColor||activeColors.accent} onChange={e=>setChoices(c=>({...c,accentColor:e.target.value}))}/></label></div>
+      <div className="nv-vs-color-roles" aria-label="Papéis independentes de cor">
+        <ColorRoleField label="Fundo do app" value={choices.sceneColor} fallback={activeScene.base} description="Só altera a cena atrás do vidro. Não pinta botões nem cards." onChange={value=>setChoices(c=>({...c,sceneColor:value}))}/>
+        <ColorRoleField label="Superfícies e cards" value={choices.surfaceColor} fallback={activeColors.surface} description="Só altera a tonalidade do material das superfícies. O desfoque e a refração continuam sendo do LiquiGlass oficial." onChange={value=>setChoices(c=>({...c,surfaceColor:value}))}/>
+        <ColorRoleField label="Botões e ações" value={choices.controlColor} fallback={activeColors.accent} description="Só altera controles ativos, botões, barras e ações. Pode ser amarelo mesmo com fundo preto." onChange={value=>setChoices(c=>({...c,controlColor:value}))}/>
+        <ColorRoleField label="Bordas e reflexos" value={choices.rimColor} fallback={activeColors.border} description="Só altera o papel de contorno e reflexo; não força a mesma cor no fundo ou nos controles." onChange={value=>setChoices(c=>({...c,rimColor:value}))}/>
+      </div>
       <ChoiceField label="Fundo de cena" value={choices.background} options={catalog.backgrounds.map(b=>({id:b.id,label:b.name,description:b.description}))} onChange={id=>choose('background',id)}><div className="nv-vs-scene-swatch" style={{background:`linear-gradient(135deg,${activeScene.base},${activeScene.secondary},${activeScene.glow})`}} aria-label="Amostra do fundo escolhido"/></ChoiceField>
       <ChoiceField label="Densidade" value={choices.density} options={catalog.densities.map(d=>({id:d.id,label:d.name,description:'Controles: '+d.controlMinHeight+'px'}))} onChange={id=>choose('density',id)}/>
     </fieldset>

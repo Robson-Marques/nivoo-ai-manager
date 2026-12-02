@@ -23,7 +23,22 @@ export function NivooGlassBackdrop({className='',...props}:React.HTMLAttributes<
   return <div aria-hidden="true" {...props} className={join('nv-glass-backdrop',className)} />;
 }
 export function NivooGlassRoot({children,backdrop,className='',style,accent,textColor,mutedColor,variant:_variant,dark:_dark,...props}:NivooGlassRootProps){
-  const vars={...style,'--lq-accent':accent??'var(--nv-color-accent, #2f80ed)','--lq-text':textColor??'var(--nv-color-text, #152033)','--lq-text-dim':mutedColor??'var(--nv-color-muted, #667085)'} as StyleVars;
+  const vars={...style,
+    '--lq-accent':accent??'var(--nv-color-accent, #2f80ed)',
+    '--lq-text':textColor??'var(--nv-color-text, #152033)',
+    '--lq-text-dim':mutedColor??'var(--nv-color-muted, #667085)',
+    '--lq-tint':'var(--nv-color-surface, rgba(255,255,255,.48))',
+    '--lq-tint-deep':'var(--nv-color-surfaceRaised, rgba(255,255,255,.14))',
+    '--lq-rim-hi':'color-mix(in srgb, var(--nv-color-border, #fff) 74%, white)',
+    '--lq-rim-lo':'color-mix(in srgb, var(--nv-color-border, #334155) 58%, black)',
+    '--lq-shadow':'0 24px 60px color-mix(in srgb, var(--nv-scene-base, #10141c) 58%, transparent), 0 4px 14px color-mix(in srgb, var(--nv-color-controlBorder, #64748b) 18%, transparent)',
+    '--lq-highlight':'color-mix(in srgb, var(--nv-color-border, #fff) 66%, white)',
+    '--lq-control':'color-mix(in srgb, var(--nv-color-accent, #2f80ed) 42%, transparent)',
+    '--lq-control-rim':'color-mix(in srgb, var(--nv-color-controlBorder, #64748b) 72%, transparent)',
+    '--lq-danger':'var(--nv-color-danger, #ff383c)',
+    '--lq-danger-text':'var(--nv-color-danger, #e0262b)',
+    '--lq-scrim':'color-mix(in srgb, var(--nv-scene-base, #10141c) 48%, transparent)',
+  } as StyleVars;
   return <LiquiThemeProvider theme={{glass:{...defaultGlassTheme,material:'auto',profile:'squircle',finish:'classic',saturation:1.35}}}><LiquiBackdrop {...props} className={join('nv-glass-root',className)} style={vars} backdrop={backdrop??<NivooGlassBackdrop />}>
     {children}
   </LiquiBackdrop></LiquiThemeProvider>;

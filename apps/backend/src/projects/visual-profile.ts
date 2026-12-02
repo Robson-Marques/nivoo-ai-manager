@@ -18,6 +18,7 @@ export interface VisualProfileV1 {
   /** Optional user-selected seed. The catalog remains the structural pattern;
    * this color deterministically derives the complete light/dark family. */
   accentColor?: string;
+  colorOverrides?: { scene?: string; surface?: string; control?: string; rim?: string };
   backgroundId?: string;
   layoutId?: string;
   fonts?: { heading?: string; body?: string; mono?: string };
@@ -26,8 +27,9 @@ export interface VisualProfileV1 {
   usage?: 'desktop' | 'mobile' | 'both';
 }
 
-const FIELDS=['schemaVersion','mode','styleId','glassVariantId','glassCompositionId','glassReferenceId','paletteId','accentColor','backgroundId','layoutId','fonts','theme','density','usage'];
+const FIELDS=['schemaVersion','mode','styleId','glassVariantId','glassCompositionId','glassReferenceId','paletteId','accentColor','colorOverrides','backgroundId','layoutId','fonts','theme','density','usage'];
 const FONT_FIELDS=['heading','body','mono'];
+const COLOR_OVERRIDE_FIELDS=['scene','surface','control','rim'];
 function objectValue(value:unknown):Record<string,unknown>{
   if(!value||typeof value!=='object'||Array.isArray(value))throw Error('O perfil visual deve ser um objeto.');
   return value as Record<string,unknown>;
@@ -61,6 +63,14 @@ export function parseVisualProfile(value:unknown):VisualProfileV1|null{
   if('glassReferenceId' in v)out.glassReferenceId=idValue(v.glassReferenceId);
   if('paletteId' in v)out.paletteId=idValue(v.paletteId);
   if('accentColor' in v)out.accentColor=hexColor(v.accentColor);
+  if('colorOverrides' in v){
+    const raw=objectValue(v.colorOverrides);
+    onlyFields(raw,COLOR_OVERRIDE_FIELDS);
+    const colors:{scene?:string;surface?:string;control?:string;rim?:string}={};
+    for(const key of COLOR_OVERRIDE_FIELDS as Array<'scene'|'surface'|'control'|'rim'>)if(key in raw)colors[key]=hexColor(raw[key]);
+    if(!Object.keys(colors).length)throw Error('Informe ao menos um papel de cor ou omita colorOverrides.');
+    out.colorOverrides=colors;
+  }
   if('backgroundId' in v)out.backgroundId=idValue(v.backgroundId);
   if('layoutId' in v)out.layoutId=idValue(v.layoutId);
   if('theme' in v)out.theme=enumValue(v.theme,['light','dark','system'] as const);
@@ -120,6 +130,7 @@ export function visualProfileContext(value:unknown,revision:number):string[]{
     p.mode==='delegated'?'Perfil legado com escolhas delegadas: preserve a identidade já aprovada e não invente valores. Para reformular, reabra a seleção e escolha as opções explícitas do painel.':'Use as preferências explícitas abaixo; campos ausentes não representam escolhas aprovadas.',
     ...([
       ['Estilo',p.styleId],['Variação Liquid Glass',variant?.id],['Composição Liquid Glass',p.glassCompositionId],['Paleta',p.paletteId],['Cor escolhida',p.accentColor],['Fundo',p.backgroundId],['Layout',p.layoutId],
+      ['Papéis de cor',p.colorOverrides?Object.entries(p.colorOverrides).map(([role,color])=>role+'='+color).join(', '):undefined],
       ['Fonte de títulos',p.fonts?.heading],['Fonte de texto',p.fonts?.body],['Fonte monoespaçada',p.fonts?.mono],
       ['Tema',p.theme],['Densidade',p.density],['Uso',p.usage],
     ].filter(([,v])=>v!==undefined).map(([k,v])=>'- '+k+': '+v)),
