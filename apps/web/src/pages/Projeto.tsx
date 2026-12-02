@@ -1,5 +1,6 @@
 import { ClipboardEvent, createContext, FormEvent, KeyboardEvent, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { LiquiGlass } from '@liqui-design/glass';
+import { LiquiGlassButton } from '../LiquiGlassButton';
 import { BotaoDitado } from '../Ditado';
 import { IconeMais } from '../Icones';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -970,7 +971,7 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respo
           <p className="muted small">Ao terminar, o Nivoo entrega os arquivos para você analisar. Verificações técnicas indispensáveis não substituem sua aprovação visual ou editorial.</p>
           {podeFazer ? (
             <div className="row">
-              <button disabled={indo} onClick={() => { setIndo(true); onFazer().finally(() => setIndo(false)); }}>{indo ? 'Começando…' : 'Fazer'}</button>
+              <LiquiGlassButton glassClassName="fazer-acao" disabled={indo} onClick={() => { setIndo(true); onFazer().finally(() => setIndo(false)); }}>{indo ? 'Começando…' : 'Fazer'}</LiquiGlassButton>
               <span className="muted small">ou responda abaixo para ajustar o plano</span>
             </div>
           ) : (

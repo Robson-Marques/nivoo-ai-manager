@@ -929,6 +929,66 @@ button:focus-visible, a:focus-visible {
     background: transparent !important;
   }
 }
+
+/* Controles do shell: o botão não pode voltar ao background sólido global.
+   Os dois CTAs principais usam o componente LiquiGlassButton; os demais
+   controles recebem a mesma linguagem de superfície, brilho e estado. */
+.nv-manager-root button:not(.link):not(.lq-button-native):not(.clipe):not(.entrada-enviar):not(.microfone):not(.proj-acao):not(.lado-botao):not(.mais):not(.mobile-menu-trigger) {
+  color: var(--text);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .10), transparent 42%),
+    linear-gradient(135deg, rgba(3, 22, 37, .72), rgba(1, 11, 20, .54));
+  border: 1px solid rgba(174, 233, 255, .24);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(220, 250, 255, .18), 0 8px 22px rgba(0, 4, 12, .24);
+  backdrop-filter: blur(12px) saturate(1.18);
+  -webkit-backdrop-filter: blur(12px) saturate(1.18);
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+.nv-manager-root button:not(.link):not(.lq-button-native):not(:disabled):hover {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .15), transparent 44%),
+    linear-gradient(135deg, rgba(0, 90, 252, .34), rgba(2, 22, 37, .62));
+  border-color: rgba(174, 233, 255, .48);
+  box-shadow: inset 0 1px 0 rgba(230, 252, 255, .24), 0 10px 26px rgba(0, 4, 12, .34);
+  transform: translateY(-1px);
+}
+.nv-manager-root button:not(.link):not(.lq-button-native):not(:disabled):active { transform: translateY(0); }
+.nv-manager-root button.secondary:not(.lq-button-native) {
+  color: #b9d8ff;
+  background:
+    linear-gradient(135deg, rgba(0, 90, 252, .24), transparent 54%),
+    rgba(3, 19, 33, .48);
+}
+.nv-manager-root button.danger:not(.lq-button-native) {
+  color: var(--bad);
+  background: linear-gradient(135deg, rgba(255, 92, 116, .18), rgba(32, 10, 18, .42));
+}
+.nv-manager-root .lq-button-shell {
+  display: inline-flex;
+  flex: none;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.nv-manager-root .lq-button-shell.novo { width: 100%; --lq-tint: rgba(0, 90, 252, .72); --lq-tint-deep: rgba(0, 36, 132, .64); --lq-rim-hi: rgba(128, 221, 255, .62); }
+.nv-manager-root .lq-button-shell.fazer-acao { --lq-tint: rgba(0, 90, 252, .54); --lq-tint-deep: rgba(0, 32, 116, .48); }
+.nv-manager-root .lq-button-content { display: flex; width: 100%; min-width: 0; }
+.nv-manager-root .lq-button-content > .lq-button-native {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 14px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+  text-shadow: 0 1px 8px rgba(0, 4, 12, .42);
+}
+.nv-manager-root .lq-button-shell.novo .lq-button-native { padding: 10px; font-size: 14px; font-weight: 650; }
+.nv-manager-root .lq-button-native:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
+.nv-manager-root .lq-button-native:active:not(:disabled) { transform: scale(.98); }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .conversa-topo.liqui-glass,
   .msg.liqui-glass,

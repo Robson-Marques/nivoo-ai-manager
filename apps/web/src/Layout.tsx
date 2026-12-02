@@ -2,6 +2,7 @@ import { Marca } from './Marca';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { LiquiGlass } from '@liqui-design/glass';
+import { LiquiGlassButton } from './LiquiGlassButton';
 import { api } from './api';
 import { NovoProjeto } from './pages/NovoProjeto';
 import { IconeArquivo, IconeMais } from './Icones';
@@ -230,7 +231,7 @@ export function Layout() {
             <Link to="/" className="brand"><Marca tamanho={30} /></Link>
             <button className="lado-botao" title={mobile ? 'Fechar projetos' : 'Recolher para a esquerda'} aria-label={mobile ? 'Fechar projetos' : 'Recolher a lista de projetos'} onClick={() => mobile ? setMenuMobileAberto(false) : setRecolhido(true)}>‹</button>
           </div>
-          <button className="novo" onClick={() => setNovo(true)}>+ Novo projeto</button>
+          <LiquiGlassButton glassClassName="novo" onClick={() => setNovo(true)}>+ Novo projeto</LiquiGlassButton>
           <nav className="proj-list">
             {/* Projeto arquivado aberto (vindo de "Arquivados"): no topo enquanto estiver aberto. */}
             {abertoArquivado && (
