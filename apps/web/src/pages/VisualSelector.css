@@ -172,9 +172,12 @@
 /* Composition kits are catalogued component arrangements, not only color
  * names. Keep the sample data and shell fixed, but let the selected kit change
  * the control grammar it represents. */
-[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-nav-label{justify-content:center;font-size:0;width:30px;height:30px;padding:0}
-[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-nav-label>span{font-size:12px}
-[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-nav-control{width:auto;border-radius:50%!important}
+[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-sample-sidebar .nv-vs-nav-label{justify-content:center;font-size:0;width:30px;height:30px;padding:0}
+[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-sample-sidebar .nv-vs-nav-label>span{font-size:12px}
+[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-sample-sidebar .nv-vs-nav-control{width:auto;border-radius:50%!important}
+[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-sample-dock .nv-vs-nav-control{width:auto;flex:1 1 0;border-radius:999px!important}
+[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-sample-dock .nv-vs-nav-label{justify-content:center;font-size:inherit;width:100%;height:auto;padding:5px}
+[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-sample-dock .nv-vs-nav-label>span{font-size:inherit}
 [data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-action-shell,[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-brand-mark,[data-liqui-kernel="official"][data-nivoo-glass-kit="bubble-lens-controls"] .nv-vs-avatar-shell{border-radius:50%!important}
 [data-liqui-kernel="official"][data-nivoo-glass-kit="frosted-controls"] .nv-vs-glass-control{border-radius:999px!important}
 [data-liqui-kernel="official"][data-nivoo-glass-kit="glossy-dark-controls"] .nv-vs-glass-control{filter:drop-shadow(0 3px 6px color-mix(in srgb,var(--vs-bg) 42%,transparent))}
