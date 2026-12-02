@@ -38,6 +38,8 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).toContain('REGRA DE NÃO-SUPOSIÇÃO VISUAL');
     expect(rules).toContain('hipótese não verificada');
     expect(rules).toContain('não diga “corrigido”');
+    expect(rules).toContain('FONTES INDICADAS SÃO OBRIGATÓRIAS');
+    expect(rules).toContain('não preencha o espaço com comportamento inventado pela IA');
     expect(rules).toContain('baseCommit');
     expect(rules).toContain('não invente SHA');
     expect(rules).not.toContain('ausência de catálogo de especialidades');
