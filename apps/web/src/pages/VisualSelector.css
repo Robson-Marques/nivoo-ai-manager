@@ -162,4 +162,6 @@
 [data-liqui-kernel="official"] .nv-vs-demo-data-inner{background:transparent!important;border:0!important;box-shadow:none!important}
 [data-liqui-kernel="official"] .nv-vs-faux-input{background:transparent!important;border:0!important}
 [data-liqui-kernel="official"] .nv-vs-demo-side>.nv-vs-glass-control{width:100%}
-[data-liqui-kernel="official"] .nv-vs-demo-nav>.nv-vs-glass-control,[data-liqui-kernel="official"] .nv-vs-demo-dock>.nv-vs-glass-control{flex:none}
+[data-liqui-kernel="official"] .nv-vs-demo-nav>.nv-vs-glass-control{flex:none}
+[data-liqui-kernel="official"] .nv-vs-demo-dock>.nv-vs-glass-control{width:auto;flex:1 1 0;min-width:0}
+[data-liqui-kernel="official"] .nv-vs-demo-dock>.nv-vs-glass-control .nv-vs-nav-label{justify-content:center}
