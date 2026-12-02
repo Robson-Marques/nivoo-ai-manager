@@ -137,7 +137,7 @@ export function VerArquivo({ path, conteudo, onFechar }: { path: string; conteud
  * Modelo da IA do projeto (ex.: Claude → Opus; ChatGPT → GPT-6.1-Sol). A lista vem do programa oficial da
  * IA; "Outro…" permite digitar um nome. A escolha fica guardada por IA no projeto.
  */
-export function SeletorModelo({ projeto, onMudou, className, ia: iaFixa, rotulo = 'Modelo', mostrarAviso = false }: { projeto: any; onMudou: () => void; className?: string; ia?: string; rotulo?: string; mostrarAviso?: boolean }) {
+export function SeletorModelo({ projeto, onMudou, className, ia: iaFixa, mostrarAviso = false }: { projeto: any; onMudou: () => void; className?: string; ia?: string; mostrarAviso?: boolean }) {
   const ia = iaFixa ?? projeto.provider;
   const ehNvidia = ia === 'nvidia-api' || ia.startsWith('nvidia-api--');
   const [opcoes, setOpcoes] = useState<Array<{ id: string; nome: string; categoria?: string; descricao?: string }>>([]);

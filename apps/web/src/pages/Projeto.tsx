@@ -1753,25 +1753,6 @@ function Andamento({ job, feitas, atual }: { job: any; feitas: number; atual: an
   );
 }
 
-/** Vídeos do trabalho: o vídeo completo (cenas juntadas) primeiro; as cenas soltas ficam recolhidas. */
-function VideosDoTrabalho({ projetoId, steps }: { projetoId: string; steps: any[] }) {
-  const [abertas, setAbertas] = useState(false); // cenas só baixam se abrir
-  const completos = steps.filter((x) => x.provider === 'juntar-videos' && x.status === 'CONCLUIDO' && x.providerOptions?.arquivo);
-  const cenas = steps.filter((x) => x.provider === 'gemini-video' && x.providerOptions?.arquivo);
-  if (!completos.length) return <>{cenas.map((x) => <VideoDoProjeto key={x.id} projetoId={projetoId} caminho={x.providerOptions.arquivo} />)}</>;
-  return (
-    <>
-      {completos.map((x) => <VideoDoProjeto key={x.id} projetoId={projetoId} caminho={x.providerOptions.arquivo} />)}
-      {cenas.length > 0 && (
-        <details className="cenas-soltas" onToggle={(e) => setAbertas((e.target as HTMLDetailsElement).open)}>
-          <summary className="small">Ver as {cenas.length} cenas separadas</summary>
-          {abertas && cenas.map((x) => <VideoDoProjeto key={x.id} projetoId={projetoId} caminho={x.providerOptions.arquivo} />)}
-        </details>
-      )}
-    </>
-  );
-}
-
 /** Vídeo da pasta do projeto, com player (o arquivo vem pela API com o token, se houver). */
 export function VideoDoProjeto({ projetoId, caminho }: { projetoId: string; caminho: string }) {
   const [ativo, setAtivo] = useState(false);

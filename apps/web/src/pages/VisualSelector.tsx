@@ -53,7 +53,7 @@ const DARK_BACKGROUND_IDS=new Set(['ruby-nocturne','midnight-orbit','electric-az
 type GlassOptics={frost:number;blur:number;refraction:number;bezel:number;specular?:number;dispersion?:number;finish?:'classic'|'prism';tintFloor?:number};
 function liquiSurfaceProps(optics:GlassOptics,kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock',nested=false){
   const radiusBase={nav:18,side:18,metric:16,chart:18,data:18,form:18,dock:22}[kind];
-  return {material:nested?('frost' as const):('auto' as const),profile:'squircle' as const,corner:'squircle' as const,finish:optics.finish??'classic' as const,tintFloor:optics.tintFloor??.12,frost:nested?Math.min(.34,Math.max(.08,optics.frost)):optics.frost,blur:nested?1:optics.blur,refraction:nested?45:optics.refraction,bezel:nested?11:optics.bezel,dispersion:0,specular:optics.specular??.72,saturation:1.35,radius:nested?12:radiusBase,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
+  return {material:nested?('frost' as const):('auto' as const),profile:'squircle' as const,corner:'squircle' as const,finish:optics.finish??'classic' as const,tintFloor:optics.tintFloor??.12,frost:nested?Math.min(.34,Math.max(.08,optics.frost)):optics.frost,blur:nested?1:optics.blur,refraction:nested?45:optics.refraction,bezel:nested?11:optics.bezel,dispersion:optics.dispersion??0,specular:optics.specular??.72,saturation:1.35,radius:nested?12:radiusBase,elevated:kind==='nav'||kind==='side'||kind==='data'||kind==='form'};
 }
 function SampleSurface({glass,kind,children,optics}:{glass:boolean;kind:'nav'|'side'|'metric'|'chart'|'data'|'form'|'dock';children:ReactNode;optics?:GlassOptics}){
   const content='nv-vs-surface-content nv-vs-demo-'+kind;
@@ -65,10 +65,9 @@ function GlassControl({children,className='',optics}:{children:ReactNode;classNa
   const crystal=optics.frost<=.03?'nv-vs-crystal-control':'';
   return <LiquiGlass {...liquiSurfaceProps(optics,'metric',true)} className={["nv-vs-glass-control",crystal,className].filter(Boolean).join(' ')} contentClassName="nv-vs-glass-control-content">{children}</LiquiGlass>;
 }
-function GlassFaux({children,optics,className=''}:{children:ReactNode;optics:GlassOptics;className?:string}){
-  // The handbook explicitly forbids a lens inside another lens for fields.
-  // Keep the field on the parent surface; this is only the transparent control.
-  return <span className={['nv-vs-faux-input-shell','nv-vs-flat-control',className].filter(Boolean).join(' ')}><span className="nv-vs-faux-input">{children}</span></span>;
+function GlassFaux({children}:{children:ReactNode;optics?:GlassOptics}){
+  // Fields stay on the parent surface; a field is not a second glass lens.
+  return <span className="nv-vs-faux-input-shell"><span className="nv-vs-faux-input">{children}</span></span>;
 }
 function SampleStatus({status}:{status:string}){
   return <span className="nv-vs-sample-status" data-status={status}>{status}</span>;
@@ -124,8 +123,8 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
     '--vs-bg':colors.background,'--vs-surface':colors.surface,'--vs-raised':colors.surfaceRaised,'--vs-text':colors.text,'--vs-muted':colors.muted,'--vs-border':colors.border,'--vs-accent':colors.accent,'--vs-on-accent':colors.onAccent,'--vs-success':colors.success,
     '--vs-radius':(f?.radius.panel??10)+'px','--vs-control-radius':(f?.radius.control??6)+'px','--vs-shadow':f?.shadow.panel??'none',
     '--vs-gap':Math.max(4,d?.spacing.sm??8)+'px','--vs-control-h':(d?.controlMinHeight??40)+'px','--vs-heading':fontPreview(heading,fontStates).stack,'--vs-body':fontPreview(body,fontStates).stack,'--vs-mono':fontPreview(mono,fontStates).stack,
-    '--nv-liqui-solid':colors.surface,'--nv-liqui-text':colors.text,'--nv-vs-scene':scene.base,'--nv-vs-scene-secondary':scene.secondary,'--nv-vs-scene-glow':scene.glow,
-    '--nv-glass-frost':String(optics.frost),'--nv-glass-blur':optics.blur+'px','--nv-glass-bezel':optics.bezel+'px','--nv-glass-specular':String(optics.specular??.72),'--nv-glass-dispersion':String(optics.dispersion??0),'--nv-glass-control-percent':`${Math.round(Math.min(.52,.08+glassOpacity*.55)*100)}%`,'--nv-glass-control-deep-percent':`${Math.round(Math.min(.34,.05+glassOpacity*.30)*100)}%`,
+    '--nv-vs-scene':scene.base,'--nv-vs-scene-secondary':scene.secondary,'--nv-vs-scene-glow':scene.glow,
+    '--nv-glass-control-percent':`${Math.round(Math.min(.52,.08+glassOpacity*.55)*100)}%`,'--nv-glass-control-deep-percent':`${Math.round(Math.min(.34,.05+glassOpacity*.30)*100)}%`,
   } as CSSProperties;
   const kit=composition?.componentKit;
   const className='nv-vs-preview nv-vs-sample'+(glass?' nv-vs-finance-glass':'')+(composition?' nv-vs-composition-'+composition.id:'')+(kit?' nv-vs-kit-'+kit:'')+(mobile?' nv-vs-mobile':' nv-vs-desktop');
