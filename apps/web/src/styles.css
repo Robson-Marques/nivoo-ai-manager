@@ -192,18 +192,6 @@ textarea { resize: vertical; line-height: 1.5; }
 .tipo span { font-size: 11px; color: var(--muted); }
 .tipo.on { border-color: var(--accent); background: var(--accent-soft); }
 .row.fim { justify-content: flex-end; }
-@media (max-width: 900px) {
-  .chat-app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .chat-side { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px; }
-  .proj-list { display: flex; gap: 4px; overflow-x: auto; flex-basis: 100%; }
-  .proj-list .grupo { display: none; }
-  .side-foot { flex-direction: row; border: 0; padding: 0; }
-  .conversa.com-painel { grid-template-columns: 1fr; grid-template-rows: 1fr 40vh; }
-  .painel { border-left: 0; border-top: 1px solid var(--line); }
-  .chat-app.lado-recolhido { grid-template-columns: 1fr; }
-  .chat-side.recolhida { flex-direction: row; justify-content: flex-start; }
-}
-
 /* ---------- Páginas simples (Modelos, Conexões) ---------- */
 .pagina { flex: 1; overflow: auto; }
 .cartoes { padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; max-width: 1000px; margin: 0 auto; }
@@ -416,9 +404,6 @@ button.ativo { border-color: var(--accent); color: var(--accent); }
 .previa-moldura.t-celular { padding: 12px 0; }
 .previa-moldura.t-celular iframe { width: 390px; max-width: 100%; border-radius: 12px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15); }
 .previa-info { padding: 18px; max-width: 640px; }
-@media (max-width: 900px) {
-  .conversa.com-previa, .conversa.com-previa.com-painel { grid-template-columns: 1fr; grid-template-rows: 1fr 60vh; }
-}
 .conversa-topo { flex-wrap: wrap; row-gap: 6px; }
 .conversa-topo > div:first-child { min-width: 0; }
 .abas-topo { flex-wrap: wrap; }
@@ -998,6 +983,134 @@ button:focus-visible, a:focus-visible {
 .nv-manager-root .lq-button-shell.novo .lq-button-native { padding: 10px; font-size: 14px; font-weight: 650; }
 .nv-manager-root .lq-button-native:hover:not(:disabled) { background: rgba(255, 255, 255, .08); }
 .nv-manager-root .lq-button-native:active:not(:disabled) { transform: scale(.98); }
+
+/* Layout mobile definitivo.
+   O shell não usa elementos fixos para a conversa: topo, mensagens e composer
+   são irmãos no mesmo flex-column. Isso evita que uma camada visual cubra o
+   fim da lista ou que o cabeçalho flutue sobre uma mensagem. */
+html, body, #root { min-width: 0; }
+.nv-app-backdrop,
+.nv-app-layer,
+.nv-manager-root { min-width: 0; }
+.chat-main { width: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+
+.conversa,
+.conversa-col,
+.mensagens,
+.entrada { min-width: 0; }
+.msg,
+.msg-glass-content,
+.texto-ia,
+.plano,
+.entrega { max-width: 100%; min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  html, body, #root,
+  .nv-app-backdrop,
+  .nv-app-layer,
+  .nv-manager-root {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .chat-app,
+  .chat-app.lado-recolhido {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .chat-main {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .conversa,
+  .conversa.com-painel,
+  .conversa.com-previa,
+  .conversa.com-previa.com-painel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .conversa-col {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .conversa-topo {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .conversa-topo-content,
+  .conversa-identidade,
+  .acoes-topo {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .conversa-identidade { flex: 1 1 auto; }
+  .acoes-topo { flex: 0 0 auto; }
+
+  .mensagens {
+    display: flex;
+    flex: 1 1 0;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mensagens > *,
+  .mensagens > .msg.eu {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .entrada {
+    position: relative;
+    z-index: 4;
+    flex: 0 0 auto;
+    width: calc(100% - 18px);
+    max-width: none;
+    min-height: 0;
+    margin: 0 auto max(7px, env(safe-area-inset-bottom));
+  }
+
+  .entrada-glass-shell,
+  .entrada-lens-content { max-width: 100%; }
+  .entrada-lens-content textarea { min-width: 0; max-width: 100%; }
+}
+
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .conversa-topo.liqui-glass,
   .msg.liqui-glass,
