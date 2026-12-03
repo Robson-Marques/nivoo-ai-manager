@@ -17,6 +17,27 @@ import { TelaDeEntrada } from './TelaDeEntrada';
 import { PreviaEmNovaAba } from './pages/PreviaRemota';
 
 function App() {
+  React.useEffect(() => {
+    const media = window.matchMedia('(max-width: 900px)');
+    const viewport = window.visualViewport;
+    const atualizarAltura = () => {
+      if (media.matches) {
+        // O teclado do celular reduz o visualViewport mesmo quando 100dvh
+        // continua medindo a área escondida atrás dele.
+        document.documentElement.style.setProperty('--nivoo-visual-height', `${Math.round(viewport?.height ?? window.innerHeight)}px`);
+      } else document.documentElement.style.removeProperty('--nivoo-visual-height');
+    };
+    atualizarAltura();
+    media.addEventListener('change', atualizarAltura);
+    viewport?.addEventListener('resize', atualizarAltura);
+    window.addEventListener('resize', atualizarAltura);
+    return () => {
+      media.removeEventListener('change', atualizarAltura);
+      viewport?.removeEventListener('resize', atualizarAltura);
+      window.removeEventListener('resize', atualizarAltura);
+      document.documentElement.style.removeProperty('--nivoo-visual-height');
+    };
+  }, []);
   return (
     <BrowserRouter>
       <LiquiBackdrop className="nv-app-backdrop" backdrop={<div className="nv-app-backdrop-scene" aria-hidden="true" />}>

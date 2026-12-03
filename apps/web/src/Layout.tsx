@@ -49,24 +49,15 @@ export function Layout() {
   }, []);
   useEffect(() => {
     if (!mobile) return;
-    const viewport = window.visualViewport;
-    const atualizarAltura = () => {
-      // No Chrome Android, o teclado pode reduzir apenas o visualViewport.
-      // 100dvh continua medindo a área atrás dele e corta o formulário.
-      document.documentElement.style.setProperty('--nivoo-visual-height', `${Math.round(viewport?.height ?? window.innerHeight)}px`);
-    };
     const atualizarFoco = () => setDigitandoNoChat(document.activeElement?.matches('.entrada textarea') ?? false);
-    atualizarAltura();
-    viewport?.addEventListener('resize', atualizarAltura);
-    window.addEventListener('resize', atualizarAltura);
+    const aoSairDoCampo = (event: FocusEvent) => {
+      if ((event.target as Element)?.matches?.('.entrada textarea')) setDigitandoNoChat(false);
+    };
     document.addEventListener('focusin', atualizarFoco);
-    document.addEventListener('focusout', atualizarFoco);
+    document.addEventListener('focusout', aoSairDoCampo);
     return () => {
-      viewport?.removeEventListener('resize', atualizarAltura);
-      window.removeEventListener('resize', atualizarAltura);
       document.removeEventListener('focusin', atualizarFoco);
-      document.removeEventListener('focusout', atualizarFoco);
-      document.documentElement.style.removeProperty('--nivoo-visual-height');
+      document.removeEventListener('focusout', aoSairDoCampo);
     };
   }, [mobile]);
   useEffect(() => { setMenuMobileAberto(false); }, [location.pathname]);
