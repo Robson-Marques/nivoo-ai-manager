@@ -361,6 +361,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
   const [opcoesMobile, setOpcoesMobile] = useState(false);
   // Prévia do projeto ao lado da conversa (tela dividida); lembrado neste navegador.
   const [previa, setPreviaBruta] = useState(() => lerPreferencia('nivoo_previa', '0') === '1');
+  const [previewJobId, setPreviewJobId] = useState<string | null>(null);
   const setPrevia = (v: boolean) => {
     setPreviaBruta(v);
     gravarPreferencia('nivoo_previa', v ? '1' : '0');
@@ -731,7 +732,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
                 ))}
               </div>
             )}
-            <button className={previa ? 'secondary ativo' : 'secondary'} onClick={() => setPrevia(!previa)} title="Ver o site ou sistema do projeto rodando, ao lado da conversa"><span className="desktop-label">{previa ? 'Fechar prévia' : 'Ver o projeto'}</span><span className="mobile-label">{previa ? 'Fechar' : 'Prévia'}</span></button>
+            <button className={previa ? 'secondary ativo' : 'secondary'} onClick={() => { setPreviewJobId(null); setPrevia(!previa); }} title="Ver o site ou sistema do projeto rodando, ao lado da conversa"><span className="desktop-label">{previa ? 'Fechar prévia' : 'Ver o projeto'}</span><span className="mobile-label">{previa ? 'Fechar' : 'Prévia'}</span></button>
             <button className="secondary" onClick={onPainel} title={painel ? 'Recolher o painel' : 'Abrir o painel'} aria-expanded={painel}><span className="desktop-label">{painel ? 'Recolher painel ›' : '‹ Painel'}</span><span className="mobile-label">{painel ? 'Fechar painel' : 'Painel'}</span></button>
           </div>
         </div>
@@ -755,6 +756,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
               podeFazer={m === ultimaIa}
               onFazer={() => fazer(m)}
               onMudou={trabalhoMudou}
+              onAbrirPrevia={(jobId) => { setPreviewJobId(jobId); setPrevia(true); }}
               onReenviar={m === ultimaIa ? reenviar : undefined}
               respondida={mensagens.some((x: any) => x.role === 'USUARIO' && new Date(x.createdAt) > new Date(m.createdAt))}
               onResponder={responderPerguntas}
@@ -853,7 +855,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
         </>
         )}
       </div>
-      {previa && <PreviaDoProjeto projetoId={projeto.id} onFechar={() => setPrevia(false)} onPedirIa={responderPerguntas} />}
+      {previa && <PreviaDoProjeto key={previewJobId ?? 'principal'} projetoId={projeto.id} initialJobId={previewJobId} onFechar={() => { setPreviewJobId(null); setPrevia(false); }} onPedirIa={responderPerguntas} />}
       {painel && <button type="button" className="painel-mobile-backdrop" aria-label="Fechar painel e voltar à conversa" onClick={onPainel} />}
       {painel && <Painel projeto={projeto} versao={versaoPainel} onProjetoMudou={onProjetoMudou} aba={aba} onAba={onAba} onFechar={onPainel} />}
     </div>
@@ -903,7 +905,7 @@ function TempoMensagem({ m, tipo }: { m: any; tipo: 'enviada' | 'resposta' | 'pe
   );
 }
 
-function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respondida = false, onResponder,onVisualConfirm }: { m: any; projetoId: string; podeFazer: boolean; onFazer: () => Promise<void>; onMudou: () => void; onReenviar?: () => Promise<void>; respondida?: boolean; onResponder?: (texto: string) => Promise<void>; onVisualConfirm?:(profile:VisualProfile)=>Promise<void> }) {
+function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onAbrirPrevia, onReenviar, respondida = false, onResponder,onVisualConfirm }: { m: any; projetoId: string; podeFazer: boolean; onFazer: () => Promise<void>; onMudou: () => void; onAbrirPrevia: (jobId: string) => void; onReenviar?: () => Promise<void>; respondida?: boolean; onResponder?: (texto: string) => Promise<void>; onVisualConfirm?:(profile:VisualProfile)=>Promise<void> }) {
   const [indo, setIndo] = useState(false);
   if (m.kind === 'sistema') return <div className="aviso-sistema">{m.content}<TempoMensagem m={m} tipo="sistema" /></div>;
   if (m.role === 'USUARIO') {
@@ -963,7 +965,7 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onReenviar, respo
       {m.kind === 'plano' && m.plan && m.jobId && (
         <div className="plano">
           <span className="muted small">✓ Plano aprovado</span>
-          <Progresso projetoId={projetoId} jobId={m.jobId} onMudou={onMudou} />
+          <Progresso projetoId={projetoId} jobId={m.jobId} onMudou={onMudou} onAbrirPrevia={onAbrirPrevia} />
         </div>
       )}
       {m.kind === 'plano' && m.plan && !m.jobId && (
@@ -1182,7 +1184,7 @@ function Pensando({ desde, andamento, projetoId, conversaId, onMudou }: { desde:
   );
 }
 
-function Progresso({ projetoId, jobId, onMudou }: { projetoId: string; jobId: string; onMudou: () => void }) {
+function Progresso({ projetoId, jobId, onMudou, onAbrirPrevia }: { projetoId: string; jobId: string; onMudou: () => void; onAbrirPrevia: (jobId: string) => void }) {
   const [job, setJob] = useState<any>(null);
   const [erro, setErro] = useState<string | null>(null);
   const carregar = useCallback(async () => setJob(await api(`/projects/${projetoId}/jobs/${jobId}`)), [projetoId, jobId]);
@@ -1270,8 +1272,8 @@ function Progresso({ projetoId, jobId, onMudou }: { projetoId: string; jobId: st
       {job.status === 'AGUARDANDO_APROVACAO' && (
         <div>
           <p>Preciso da sua confirmação{aprovacao ? `: ${aprovacao.description}` : ''}.</p>
-          {aprovacao?.kind==='CRITERIO_SUBJETIVO'&&!aprovacaoVisual&&!aprovacaoAplicacao&&job.steps?.every((s:any)=>s.status==='CONCLUIDO')&&<p className="muted small">Se for um software, abra a prévia do projeto e selecione “Avaliar: {job.title}” antes de decidir. A versão ainda não incorporada fica disponível para teste.</p>}
-          {aprovacaoAplicacao&&<div><p className="muted small">Avalie a aplicação interativa, não imagens. Abra a versão “Avaliar: {job.title}” na prévia e confira seu funcionamento.</p>{!aplicacaoPronta&&<p className="error">{estadoAplicacao?.sourceJobId===jobId&&estadoAplicacao?.estado==='erro'?'A aplicação não iniciou. Confira o registro da prévia.':'Aguardando a aplicação em avaliação ficar no ar.'}</p>}</div>}
+           {aprovacao?.kind==='CRITERIO_SUBJETIVO'&&!aprovacaoVisual&&job.steps?.every((s:any)=>s.status==='CONCLUIDO')&&<div><button type="button" className="secondary" onClick={() => onAbrirPrevia(jobId)}>Abrir este resultado na prévia</button>{aprovacaoAplicacao&&<p className="muted small">Confira a aplicação interativa antes de decidir.</p>}</div>}
+           {aprovacaoAplicacao&&!aplicacaoPronta&&<p className="error">{estadoAplicacao?.sourceJobId===jobId&&estadoAplicacao?.estado==='erro'?'A aplicação não iniciou. Confira o registro da prévia.':'Aguardando a aplicação em avaliação ficar no ar.'}</p>}
           {aprovacaoVisual && (
             <div>
               <p className="muted small">Prévia para avaliação — é obrigatório apresentar as imagens antes da aprovação.</p>
@@ -1310,6 +1312,7 @@ function Progresso({ projetoId, jobId, onMudou }: { projetoId: string; jobId: st
           {!conferenciaFalhou(job) && <span className="muted small">Execução encerrada. O progresso está preservado; nenhuma nova tentativa será iniciada automaticamente.</span>}
           {conferenciaFalhou(job) && job.status === 'BLOQUEADO' && <RevisaoParada projetoId={projetoId} jobId={jobId} onMudou={carregar} />}
           <DetalhesDaParada job={job} />
+           {job.status==='BLOQUEADO'&&job.blockedReason==='CRITERIOS_NAO_ATENDIDOS'&&job.steps?.some((s:any)=>s.status==='CONCLUIDO')&&job.steps?.every((s:any)=>s.status==='CONCLUIDO')&&job.approvals?.some((a:any)=>a.kind==='CRITERIO_SUBJETIVO')&&<button type="button" className="secondary" onClick={() => onAbrirPrevia(jobId)}>Inspecionar resultado na prévia</button>}
           <div style={{ marginTop: 12 }}>
             <button onClick={() => acao(() => api(`/projects/${projetoId}/jobs/${jobId}/resume`, 'POST', { by: nomeUsuario() }))}>
               Retomar trabalho
@@ -1332,7 +1335,7 @@ function Progresso({ projetoId, jobId, onMudou }: { projetoId: string; jobId: st
  * Prévia do projeto (site ou sistema rodando no servidor do Nivoo), ao lado da conversa. Liga sob pedido; o endereço
  * é próprio (previa-<domínio>), então o sistema roda inteiro: rotas, telas, chamadas à API e conexões ao vivo.
  */
-function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string; onFechar: () => void; onPedirIa: (texto: string) => Promise<void> }) {
+function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { projetoId: string; initialJobId: string | null; onFechar: () => void; onPedirIa: (texto: string) => Promise<void> }) {
   const [e, setE] = useState<any | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [tamanho, setTamanho] = useState<'computador' | 'celular'>(() => (lerPreferencia('nivoo_previa_tamanho', 'computador') as 'computador' | 'celular'));
@@ -1343,12 +1346,17 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
   const [avisoVersao,setAvisoVersao]=useState('');
   const trocandoFonte=useRef(false);
   const escolhaManual=useRef(false);
+  const abriuFonteInicial=useRef(false);
   const carregar = useCallback(async () => {
     try {
       const [estado,opcoes]=await Promise.all([api<any>(`/projects/${projetoId}/previa`),api<Array<{id:string;title:string;status?:string}>>(`/projects/${projetoId}/previa/fontes`)]);
       setFontes(opcoes);
       if(estado.sourceJobId && !opcoes.some(f=>f.id===estado.sourceJobId)){
         const job=await api<any>(`/projects/${projetoId}/jobs/${estado.sourceJobId}`);
+        if(escolhaManual.current&&['AGUARDANDO_APROVACAO','BLOQUEADO'].includes(job.status)){
+          setE(estado);setFonte(estado.sourceJobId);setErro(null);
+          return;
+        }
         const proxima=opcoes[0]?.id??null;
         if(proxima||!['PENDENTE','EXECUTANDO','AGUARDANDO_RECURSO','AGUARDANDO_APROVACAO'].includes(job.status)){
           if(trocandoFonte.current)return;
@@ -1376,8 +1384,15 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
     }
   }, [projetoId]);
   useEffect(() => {
-    carregar();
-  }, [carregar]);
+    if(!initialJobId){void carregar();return;}
+    if(abriuFonteInicial.current)return;
+    abriuFonteInicial.current=true;
+    escolhaManual.current=true;
+    setFonte(initialJobId);
+    void api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:initialJobId})
+      .then(estado=>{setE(estado);void carregar();})
+      .catch((x:Error)=>setErro(x.message));
+  }, [carregar,initialJobId,projetoId]);
   useEffect(() => {
     const t = setInterval(carregar, e?.estado === 'ligando' ? 1500 : 15000);
     return () => clearInterval(t);
@@ -1404,7 +1419,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
     gravarPreferencia('nivoo_previa_tamanho', t);
   };
   const estado = e?.estado ?? 'parada';
-  const incorporando=!!e?.sourceJobId&&!fontes.some(f=>f.id===e.sourceJobId);
+  const incorporando=!!e?.sourceJobId&&!fontes.some(f=>f.id===e.sourceJobId)&&!escolhaManual.current;
   const semEndereco = e && !e.enderecoConfigurado && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
   const rotulo: Record<string, string> = { parada: 'Desligada', ligando: 'Ligando…', 'no-ar': 'No ar', erro: 'Com erro' };
   return (
@@ -1416,7 +1431,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
           {fontes.length>0&&<select aria-label="Versão a visualizar" value={fonte} onChange={x=>void selecionarFonte(x.target.value)} disabled={estado==='ligando'}>
             <option value="">Versão atual aprovada</option>
             {fontes.map(f=><option key={f.id} value={f.id}>Atualização para avaliar: {f.title}</option>)}
-            {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Finalizando avaliação…</option>}
+             {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Resultado aberto para inspeção</option>}
           </select>}
           {(estado === 'parada' || estado === 'erro') && <button onClick={() => acao('ligar')}>Ligar a prévia</button>}
           {estado === 'no-ar' && (

@@ -41,5 +41,7 @@ export const AGENT_RULES = [
   'Não altere a branch main. Trabalhe apenas na branch atual.',
   'Você NÃO decide se o trabalho está concluído: o backend verifica critérios e evidências.',
   'Relatórios e evidências vão no diretório indicado em NIVOO_OUTPUT_DIR (out/); o trabalho em si vai nos caminhos normais do projeto.',
+  'BUSCA NÃO É LEITURA: rg/grep/find/ls servem somente para localizar. Antes de alterar ou afirmar uma causa, leia integralmente cada arquivo relevante, do início ao fim; head, tail, sed parcial, saída truncada e índice de arquivos não são evidência suficiente. Se a leitura não couber, pagine em sequência até EOF ou registre a lacuna e não conclua.',
+  'NÃO SUPONHA A PARTIR DE UM TRECHO: trace imports/exports, wrappers, contratos, props/tokens, consumidores/callsites, configuração e testes afetados. Diferencie observado, inferido e comprovado; nunca diga que corrigiu algo cuja implementação e verificação não foram lidas.',
   'Quando pedir que o usuário execute ou copie comandos, coloque TODA a sequência relacionada em UM ÚNICO bloco Markdown cercado por ```bash e ```, um comando por linha e na ordem de execução, para copiar e colar o conjunto de uma vez. Nunca esconda comandos entre aspas ou no meio de um parágrafo e nunca faça uma caixa separada para cada passo.',
 ];

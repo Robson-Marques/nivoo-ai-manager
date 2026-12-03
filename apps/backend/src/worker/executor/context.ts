@@ -301,6 +301,14 @@ export async function buildExecutionContext(prisma:PrismaService,workspace:Works
       '',
       `Resultados e evidências: grave em out/ (${'$'}NIVOO_OUTPUT_DIR). Você não decide se o trabalho terminou.`,
     ]);
+    if(worktree&&skillIds.includes('codigo'))add('leitura-estrutural-obrigatoria',[
+      '## Protocolo obrigatório de compreensão antes da edição',
+      'Fase 1 — localização: rg/grep/find/ls podem localizar candidatos, mas não provam que o arquivo foi lido.',
+      'Fase 2 — leitura: abra cada componente, contrato, configuração e consumidor relevante do início ao fim. Se a ferramenta paginar ou truncar, repita em intervalos consecutivos até EOF; head, tail, sed parcial e um índice não contam como leitura integral.',
+      'Fase 3 — rastreamento: confirme imports/exports, wrappers, props/tokens, estados, callsites, scripts e testes afetados. Não declare uma causa que dependa de DOM, CSS, runtime ou navegador sem ler o renderer e reproduzir/verificar o comportamento correspondente.',
+      'Antes de alterar código, grave out/leitura-estrutural.json com exatamente: {"versao":1,"status":"leitura-integral-concluida-antes-da-edicao","arquivos":[{"caminho":"src/...","papel":"componente|contrato|consumidor|configuração|teste","totalCaracteres":123,"intervalos":[{"inicio":0,"fim":123}],"sha256":"<sha256 do texto lido>","sha256Atual":"<somente se mudou depois>","consumidores":["src/..."]}]}. Os intervalos cobrem o tamanho ANTES da edição; sha256Atual corresponde ao conteúdo DEPOIS da edição. O backend confere a coerência do recibo quando há mudança de código, mas o recibo declarado por você não prova leitura ou compreensão: a verificação do comportamento permanece obrigatória.',
+      'Só depois do recibo você pode editar. Ao concluir, releia o diff e as áreas afetadas, execute a verificação da etapa e relate separadamente leitura, hipótese, evidência, alteração e verificação. Não use o relatório para encobrir uma fonte que não foi lida.',
+    ]);
     if (checkpoint) {
       add('checkpoint', [`## Último checkpoint #${checkpoint.seq} (${checkpoint.label}; commit ${checkpoint.gitCommit ?? '-'})`, JSON.stringify(checkpoint.state).slice(0, 4000)], priorAttempts.length>0);
     }

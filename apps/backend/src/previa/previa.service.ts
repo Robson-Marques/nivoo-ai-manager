@@ -280,8 +280,7 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
     const job=await this.prisma.job.findFirst({
       where:{id:raw,projectId,steps:{some:{},every:{status:'CONCLUIDO'}},OR:[
         {status:'AGUARDANDO_APROVACAO',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
-        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'REJEITADO',kind:'CRITERIO_SUBJETIVO'}}},
-        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
+        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{kind:'CRITERIO_SUBJETIVO'}}},
       ]},
       select:{id:true},
     });

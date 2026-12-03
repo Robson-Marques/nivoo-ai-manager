@@ -40,6 +40,7 @@ import { prepareExecutionWorkspace } from './executor/workspace';
 import { dispatchExecution,executionTimeoutMs } from './executor/dispatch';
 import { verifyExecution } from './executor/verification';
 import { prepareExecutionPrompt } from './executor/prompt';
+import { hasCodeChanges,validateStructuralReadManifest } from './executor/source-reading';
 import { normalizeSessionResult,classifyExecutionResult } from './executor/outcome';
 import { hasMotionCommand,readMotionInvocations } from '../jobs/motion/command';
 import { ArtifactStoreService } from '../storage/artifact-store.service';
@@ -682,6 +683,14 @@ export class StepExecutorService {
     }
     const {falhaTecnicaDaMidia,faltaPrograma,ambiente,credencialFaltando}=verification;
     if(signal.aborted)return 'INTERROMPIDO';
+    if(isAi&&contextStats?.skillIds?.includes('codigo')&&hasCodeChanges(worktree)){
+      const reading=validateStructuralReadManifest(worktree);
+      if(!reading.ok){
+        verified=false;
+        result={...result,exitCode:1,sessionEnded:false,error:`PROTOCOLO DE LEITURA: ${reading.reason}`};
+        await L(result.error!,'WARN',attempt.id);
+      }else await L('Recibo de leitura estrutural consistente; a compreensão e o comportamento dependem da conferência: '+reading.files.join(', '),'INFO',attempt.id);
+    }
     const lease={task,workerId};
     const elapsedSec = Math.ceil((Date.now() - started) / 1000);
     let plan:FinalizationPlan;

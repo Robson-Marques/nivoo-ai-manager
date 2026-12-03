@@ -148,7 +148,7 @@ export const AGENT_FILE_TOOLS: Array<Record<string, unknown>> = [
     parameters: { type: 'object', properties: { pasta: { type: 'string', description: 'Pasta relativa, ou "."' }, inicio:{type:'integer'},limite:{type:'integer'} }, required: ['pasta'] },
   } },
   { type: 'function', function: {
-    name: 'ler_arquivo', description: 'Leia texto UTF-8 do trabalho ou contexto autorizado; use proximo para continuar. Retorna sha256 para edições.',
+    name: 'ler_arquivo', description: 'Leia texto UTF-8 do trabalho ou contexto autorizado. Para uma fonte relevante, comece em inicio=0 e repita usando proximo até temMais=false; uma página, head/tail ou trecho encontrado por busca não é leitura integral. Retorna sha256 para edições.',
     parameters: { type: 'object', properties: { caminho: { type: 'string' }, inicio: { type: 'integer', description: 'Posição inicial em caracteres (padrão 0)' }, limite: { type: 'integer', description: 'Máximo de caracteres (padrão 18000)' } }, required: ['caminho'] },
   } },
   { type: 'function', function: {

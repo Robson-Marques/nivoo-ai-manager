@@ -29,6 +29,7 @@ Um documento por assunto. Leia na ordem indicada para o seu papel.
 | [`ESTADO.md`](ESTADO.md) | Situação atual com evidências; ponto de retomada para quem continua o trabalho. |
 | [`ARQUITETURA.md`](ARQUITETURA.md) | Como o sistema funciona por dentro. |
 | [`architecture-baseline.md`](architecture-baseline.md) | Recuperação estrutural e lacunas reais. |
+| [`architecture/index.md`](architecture/index.md) | Registro-Mestre da Memória Estrutural: módulos, fontes autoritativas e trabalhos ativos. |
 | [`architecture/modules/motion.md`](architecture/modules/motion.md) | Blueprint, contratos, dependências e UML do Motion. |
 | [`GUIA-DESENVOLVEDOR.md`](GUIA-DESENVOLVEDOR.md) | Onde fica cada coisa no código e como trabalhar nele. |
 | [`API.md`](API.md) | Referência das rotas HTTP. |

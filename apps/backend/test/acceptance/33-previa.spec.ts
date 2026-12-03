@@ -198,6 +198,10 @@ describe('Prévia do projeto', () => {
     const e=await noAr(p.id);
     expect(e).toMatchObject({estado:'no-ar',sourceJobId:j.id});
     await h.http().post(base+'/previa/desligar').expect(201);
+    await h.prisma.approval.updateMany({where:{jobId:j.id},data:{status:'APROVADO'}});
+    await h.http().post(base+'/previa/ligar').send({jobId:j.id}).expect(201);
+    expect(await noAr(p.id)).toMatchObject({estado:'no-ar',sourceJobId:j.id});
+    await h.http().post(base+'/previa/desligar').expect(201);
   });
 
   it('permite inspecionar um resultado rejeitado sem reabrir a aprovação ou iniciar nova tentativa',async()=>{
