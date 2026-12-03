@@ -1179,40 +1179,39 @@ html, body, #root { min-width: 0; }
 
   .conversa.com-previa,
   .conversa.com-previa.com-painel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(240px, 42dvh);
-  }
-
-  .conversa.com-previa:has(> .previa.previa-parada) {
-    grid-template-rows: minmax(0, 1fr) auto;
+    display: flex;
+    flex-direction: column;
   }
 
   .conversa.com-previa > .conversa-col {
-    grid-column: 1;
-    grid-row: 1;
-    min-height: 0;
+    display: none;
   }
 
   .conversa.com-previa > .previa {
     position: relative;
     inset: auto;
-    grid-column: 1;
-    grid-row: 2;
+    flex: 1 1 0%;
     z-index: 5;
     width: 100%;
-    height: auto;
+    height: 100%;
     max-height: none;
     min-height: 0;
-    border-top: 1px solid var(--line);
+    border: 0;
     isolation: isolate;
     background: #071924;
   }
 
   .conversa.com-previa > .previa.previa-parada {
-    flex: 0 0 auto;
-    height: auto;
+    height: 100%;
   }
+
+  .conversa.com-previa > .previa .previa-barra { padding: 6px; gap: 4px; }
+  .conversa.com-previa > .previa .previa-origem { display: none; }
+  .conversa.com-previa > .previa .previa-acoes { width: 100%; margin: 0; justify-content: flex-start; }
+  .conversa.com-previa > .previa .previa-acoes select { flex: 1 1 100%; min-width: 0; }
+  .conversa.com-previa > .previa .previa-corpo { overflow: hidden; }
+  .conversa.com-previa > .previa .previa-acoes a[href] { display: none; }
+  .conversa.com-previa > .previa .aviso-sistema:not(.previa-credenciais) { display: none; }
 
   .conversa.com-previa > .previa .previa-barra,
   .conversa.com-previa > .previa .previa-acoes,
@@ -1236,10 +1235,9 @@ html, body, #root { min-width: 0; }
   .previa-fechar .mobile-label { display: inline; }
   .previa-fechar .desktop-label { display: none; }
 
-  .nv-manager-root.chat-typing .conversa.com-previa {
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .nv-manager-root.chat-typing .conversa.com-previa > .previa {
-    display: none;
-  }
+  .previa-pagina > .previa-barra { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
+  .previa-pagina > .previa-barra a { margin-right: auto; white-space: nowrap; }
+  .previa-pagina > .previa-barra button { padding: 6px 7px; white-space: nowrap; }
+  .previa-pagina > .previa-versao { flex: 0 0 auto; padding: 4px 8px; font-size: 12px; }
+  .previa-remota-ajuda { display: none; }
 }

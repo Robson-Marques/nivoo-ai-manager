@@ -363,6 +363,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
   const [previa, setPreviaBruta] = useState(() => lerPreferencia('nivoo_previa', '0') === '1');
   const [previewJobId, setPreviewJobId] = useState<string | null>(null);
   const setPrevia = (v: boolean) => {
+    if (v && document.activeElement instanceof HTMLElement) document.activeElement.blur();
     setPreviaBruta(v);
     gravarPreferencia('nivoo_previa', v ? '1' : '0');
     if (v && painel) onPainel(); // tela dividida: o painel recolhe para a barra de cima
@@ -1338,7 +1339,8 @@ function Progresso({ projetoId, jobId, onMudou, onAbrirPrevia }: { projetoId: st
 function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { projetoId: string; initialJobId: string | null; onFechar: () => void; onPedirIa: (texto: string) => Promise<void> }) {
   const [e, setE] = useState<any | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  const [tamanho, setTamanho] = useState<'computador' | 'celular'>(() => (lerPreferencia('nivoo_previa_tamanho', 'computador') as 'computador' | 'celular'));
+  const [tamanho, setTamanho] = useState<'computador' | 'celular'>(() =>
+    window.matchMedia('(max-width: 900px)').matches ? 'celular' : lerPreferencia('nivoo_previa_tamanho', 'computador') as 'computador' | 'celular');
   const [recarga, setRecarga] = useState(0);
   const [verLog, setVerLog] = useState(false);
   const [fontes,setFontes]=useState<Array<{id:string;title:string;status?:string}>>([]);
@@ -1357,15 +1359,14 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
           setE(estado);setFonte(estado.sourceJobId);setErro(null);
           return;
         }
-        const proxima=opcoes[0]?.id??null;
-        if(proxima||!['PENDENTE','EXECUTANDO','AGUARDANDO_RECURSO','AGUARDANDO_APROVACAO'].includes(job.status)){
+        if(!['PENDENTE','EXECUTANDO','AGUARDANDO_RECURSO','AGUARDANDO_APROVACAO'].includes(job.status)){
           if(trocandoFonte.current)return;
           trocandoFonte.current=true;
           try{
-            const atual=await api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:proxima});
-            setE(atual);setFonte(proxima??'');
+            const atual=await api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:null});
+            setE(atual);setFonte('');
             escolhaManual.current=false;
-            setAvisoVersao(proxima||job.status==='CONCLUIDO'?'':`O trabalho terminou como ${job.status.toLowerCase()} e não foi incorporado. A prévia voltou à versão atual.`);
+            setAvisoVersao(job.status==='CONCLUIDO'?'':`O trabalho terminou como ${job.status.toLowerCase()} e não foi incorporado. A prévia voltou à versão atual.`);
           }finally{trocandoFonte.current=false;}
           setErro(null);
           return;
@@ -1375,7 +1376,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
       if(estado.estado==='parada')setFonte(atual=>{
         if(escolhaManual.current&&(atual===''||opcoes.some(f=>f.id===atual)))return atual;
         escolhaManual.current=false;
-        return opcoes[0]?.id??'';
+        return '';
       });
       else setFonte(estado.sourceJobId??'');
       setErro(null);
@@ -1384,9 +1385,17 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
     }
   }, [projetoId]);
   useEffect(() => {
-    if(!initialJobId){void carregar();return;}
     if(abriuFonteInicial.current)return;
     abriuFonteInicial.current=true;
+    if(!initialJobId){
+      void api<any>(`/projects/${projetoId}/previa`)
+        .then(estado=>estado.estado==='parada'||estado.sourceJobId
+          ?api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:null})
+          :estado)
+        .then(estado=>{setE(estado);setFonte('');void carregar();})
+        .catch((x:Error)=>setErro(x.message));
+      return;
+    }
     escolhaManual.current=true;
     setFonte(initialJobId);
     void api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:initialJobId})

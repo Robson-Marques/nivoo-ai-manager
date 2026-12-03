@@ -158,7 +158,7 @@ export function PreviaEmNovaAba() {
   const {pid=''}=useParams();
   const [estado,setEstado]=useState<any>(null);
   const [erro,setErro]=useState('');
-  const [tamanho,setTamanho]=useState<Tamanho>('computador');
+  const [tamanho,setTamanho]=useState<Tamanho>(()=>window.matchMedia('(max-width: 900px)').matches?'celular':'computador');
   const [recarga,setRecarga]=useState(0);
   useEffect(()=>{
     let viva=true;
@@ -168,13 +168,13 @@ export function PreviaEmNovaAba() {
   },[pid]);
   return <main className="previa-pagina">
     <div className="previa-barra">
-      <Link to={'/p/'+pid}>Voltar ao projeto</Link>
-      <button className="secondary" onClick={()=>setTamanho('computador')}>Computador</button>
-      <button className="secondary" onClick={()=>setTamanho('celular')}>Celular</button>
+      <Link to={'/p/'+pid}><span className="desktop-label">Voltar ao projeto</span><span className="mobile-label">Voltar</span></Link>
+      <button className={tamanho==='computador'?'secondary ativo':'secondary'} aria-pressed={tamanho==='computador'} onClick={()=>setTamanho('computador')}>Computador</button>
+      <button className={tamanho==='celular'?'secondary ativo':'secondary'} aria-pressed={tamanho==='celular'} onClick={()=>setTamanho('celular')}>Celular</button>
       <button className="secondary" onClick={()=>setRecarga(x=>x+1)}>Recarregar</button>
       {estado?.estado==='parada'&&<button onClick={()=>void api('/projects/'+pid+'/previa/ligar','POST').then(setEstado).catch(e=>setErro(e.message))}>Ligar prévia</button>}
     </div>
-    {estado?.sourceJobId&&<div className="aviso-sistema">Cópia selecionada para avaliação · {String(estado.sourceCommit??'').slice(0,8)}. A prévia não aprova o trabalho.</div>}
+    {estado?.sourceJobId&&<div className="aviso-sistema previa-versao"><span className="desktop-label">Cópia selecionada para avaliação · {String(estado.sourceCommit??'').slice(0,8)}. A prévia não aprova o trabalho.</span><span className="mobile-label">Resultado em avaliação · {String(estado.sourceCommit??'').slice(0,8)}</span></div>}
     {estado?.credenciais&&<div className="aviso-sistema previa-credenciais" role="status"><strong>Acesso de teste da prévia</strong><pre className="texto-arquivo">{estado.credenciais}</pre><span className="muted small">Use somente nesta prévia; os dados são sintéticos.</span></div>}
     {erro&&<div className="error">{erro}</div>}
     {estado?.estado==='no-ar'&&estado.visualizador?<PreviaRemota projetoId={pid} tamanho={tamanho} geracao={String(estado.ligadaEm)} recarga={recarga}/>:<p className="previa-info">{estado?.mensagem||'Aguardando a prévia do projeto.'}</p>}

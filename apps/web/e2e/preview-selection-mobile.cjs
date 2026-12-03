@@ -23,6 +23,7 @@ async function run() {
       const page = await context.newPage();
       let state = { estado: 'parada', sourceJobId: null, url: null, enderecoConfigurado: true };
       const starts = [];
+      const frameSizes = [];
       const errors = [];
       page.on('pageerror', error => errors.push(error.stack || error.message));
       await page.route('**/api/**', async route => {
@@ -40,6 +41,10 @@ async function run() {
           starts.push(jobId);
           state = { estado: 'no-ar', sourceJobId: jobId, sourceCommit: 'a'.repeat(40), url: '/mock-preview', visualizador: false, enderecoConfigurado: true };
           data = state;
+        } else if (path === `/projects/${projectId}/previa/visualizador/quadro`) {
+          frameSizes.push(request.postDataJSON().tamanho);
+          await route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=', 'base64') });
+          return;
         } else if (path === `/projects/${projectId}/previa`) data = state;
         else if (path === '/system/workers') data = [{ online: true }];
         else if (path === '/accounts/codex-cli/models') data = { opcoes: [] };
@@ -57,7 +62,20 @@ async function run() {
       await page.waitForTimeout(1800);
       assert.deepEqual(starts, [oldJobId], 'a atualização automática não pode trocar o trabalho escolhido');
       if (mobile) {
-        await page.locator('.entrada textarea').waitFor();
+        const preview = await page.locator('.conversa > .previa').boundingBox();
+        assert.ok(preview && preview.height >= 700 && preview.width >= 390, `prévia deveria ocupar a tela: ${JSON.stringify(preview)}`);
+        assert.equal(await page.locator('.conversa-col').isVisible(), false, 'o chat não deve ocupar metade da tela');
+        assert.equal(await page.locator('.previa-moldura iframe').isVisible(), true);
+      }
+      await page.getByRole('button', { name: 'Fechar a prévia' }).click();
+      const abrirPrincipal = page.waitForResponse(response => response.url().endsWith(`/projects/${projectId}/previa/ligar`) && response.request().postDataJSON()?.jobId === null);
+      await page.locator('button[title="Ver o site ou sistema do projeto rodando, ao lado da conversa"]').click();
+      await abrirPrincipal;
+      assert.deepEqual(starts, [oldJobId, null], 'a prévia geral deve abrir a versão principal');
+      assert.equal(await page.getByLabel('Versão a visualizar').inputValue(), '');
+      if (mobile) {
+        await page.getByRole('button', { name: 'Fechar a prévia' }).click();
+        await page.locator('.entrada textarea').waitFor({ state: 'visible' });
         await page.evaluate(() => document.documentElement.style.setProperty('--nivoo-visual-height', '560px'));
         const geometry = await page.evaluate(() => {
           const composer = document.querySelector('.entrada').getBoundingClientRect();
@@ -68,6 +86,16 @@ async function run() {
         assert.ok(geometry.width <= geometry.viewportWidth, `rolagem lateral: ${JSON.stringify(geometry)}`);
         await page.locator('.entrada textarea').fill('Mensagem de teste');
         await page.getByRole('button', { name: 'Enviar mensagem' }).waitFor();
+        state = { ...state, visualizador: true, url: `/previa/${projectId}` };
+        await page.goto(`http://127.0.0.1:5173/previa/${projectId}`);
+        await page.getByRole('button', { name: 'Celular' }).waitFor();
+        assert.equal(await page.getByRole('button', { name: 'Celular' }).getAttribute('aria-pressed'), 'true');
+        await page.waitForTimeout(250);
+        assert.equal(frameSizes[0], 'celular', 'a nova aba deve iniciar com viewport móvel');
+        const fullPage = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewportWidth: innerWidth,
+          previewHeight: document.querySelector('.previa-remota')?.getBoundingClientRect().height }));
+        assert.ok(fullPage.width <= fullPage.viewportWidth && fullPage.previewHeight > 700,
+          `nova aba móvel deve caber na tela: ${JSON.stringify(fullPage)}`);
       }
       assert.deepEqual(errors, [], `erros da interface: ${errors.join('; ')}`);
       console.log(`ok: prévia histórica e layout ${mobile ? 'móvel' : 'desktop'}`);
