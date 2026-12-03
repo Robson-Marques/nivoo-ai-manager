@@ -27,7 +27,7 @@ export async function collectPlannerContext(prisma:PrismaService,workspace:Works
       orderBy: { createdAt: 'desc' },
       take: 12,
       select: {
-        id: true, title: true, status: true, blockedReason: true,
+        id: true, title: true, status: true, blockedReason: true, mergedCommit: true, finishedAt: true,
         createdAt: true, steps: {
           orderBy: { order: 'asc' },
           select: { key: true, title: true, status: true, provider: true, instructions:true },
@@ -39,7 +39,7 @@ export async function collectPlannerContext(prisma:PrismaService,workspace:Works
         const op=e.provider==='local-shell'?readMotionInvocation(e.instructions):null;
         return `${e.key}:${e.status}${op?.output?' [Motion: '+JSON.stringify(op)+']':''}`;
       }).join(', ');
-      return `- ${j.title} [${j.id}] ${j.status}${j.blockedReason ? ` (${j.blockedReason})` : ''}; etapas: ${etapas}`;
+      return `- ${j.title} [${j.id}] ${j.status}${j.blockedReason ? ` (${j.blockedReason})` : ''}${j.mergedCommit ? `; commit incorporado: ${j.mergedCommit}` : ''}${j.finishedAt ? `; finalizado: ${j.finishedAt.toISOString()}` : ''}; etapas: ${etapas}`;
     });
     let memTxt = '';
     let omitted=0;

@@ -87,8 +87,10 @@ export class JobsService {
     requireAdoptionContract({title,objective,steps:brutas,criteria},area,visualProfile,request);
     const limits = plan.limits && typeof plan.limits === 'object' ? plan.limits : {};
     const baseCommit = optString(plan, 'baseCommit', 64);
+    const correctionOfJobId = optString(plan, 'correctionOfJobId', 60);
     if (baseCommit && !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i.test(baseCommit)) throw new BadRequestException('baseCommit deve ser um commit Git SHA-1 ou SHA-256');
-    return { title, objective, defaultProvider, steps: brutas, criteria, limits, ...(baseCommit ? { baseCommit } : {}) };
+    if (correctionOfJobId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(correctionOfJobId)) throw new BadRequestException('correctionOfJobId inválido');
+    return { title, objective, defaultProvider, steps: brutas, criteria, limits, ...(baseCommit ? { baseCommit } : {}), ...(correctionOfJobId ? { correctionOfJobId } : {}) };
   }
 
   async create(projectId: string, body: any, approvedScope?: import('./approved-scope').ApprovedScope) {
@@ -98,8 +100,17 @@ export class JobsService {
     const objective = reqString(body, 'objective', 50000);
     const defaultProvider = optString(body, 'defaultProvider', 60) ?? 'local-shell';
     const baseCommit = optString(body, 'baseCommit', 64);
+    const correctionOfJobId = optString(body, 'correctionOfJobId', 60);
     if (baseCommit && !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i.test(baseCommit)) throw new BadRequestException('baseCommit deve ser um commit Git SHA-1 ou SHA-256');
+    if (correctionOfJobId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(correctionOfJobId)) throw new BadRequestException('correctionOfJobId inválido');
     if (!this.registry.has(defaultProvider)) throw new BadRequestException(`Conector desconhecido: ${defaultProvider}`);
+    if (correctionOfJobId) {
+      const parent = await this.prisma.job.findFirst({ where: { id: correctionOfJobId, projectId }, select: { id: true, status: true } });
+      if (!parent) throw new ConflictException('O trabalho-base da correção não pertence a este projeto.');
+      if (['PENDENTE', 'EXECUTANDO', 'AGUARDANDO_RECURSO', 'AGUARDANDO_APROVACAO'].includes(parent.status)) {
+        throw new ConflictException('O trabalho-base ainda está em andamento; continue o trabalho existente em vez de abrir uma correção concorrente.');
+      }
+    }
     const compiled = compileWorkflowDefinition(body.steps??[],body.criteria,defaultProvider,objective,project.area);
     const steps = parseSteps(this.registry,compiled.steps,defaultProvider);
     assertAcyclic(steps);
@@ -138,6 +149,7 @@ export class JobsService {
     const job = await this.prisma.job.create({
       data: {
         projectId,
+        ...(correctionOfJobId ? { parentJobId: correctionOfJobId } : {}),
         title,
         defaultProvider,
         ...(approvedScope?{approvedScope:approvedScope as unknown as Prisma.InputJsonValue}:{}),
@@ -194,6 +206,7 @@ export class JobsService {
         artifacts: { orderBy: { createdAt: 'asc' } },
         approvals: { orderBy: { requestedAt: 'asc' } },
         project: { select: { id: true, name: true, slug: true, area: { select: { template: true, slug: true } } } },
+        parentJob: { select: { id: true, title: true, status: true, mergedCommit: true } },
       },
     });
     if (!job) throw new NotFoundException('Job não encontrado neste projeto');
@@ -257,6 +270,69 @@ export class JobsService {
       return additions;
     });
     await this.logs.log(jobId, `Etapas adicionadas: ${steps.map((s) => s.key).join(', ')}`);
+    await this.orchestrator.scheduleReady(jobId);
+    return this.get(projectId, jobId);
+  }
+
+  /**
+   * Continua um trabalho que parou com um delta de correção aprovado.
+   * Trabalhos CONCLUIDOS continuam imutáveis e viram um job-filho; somente
+   * trabalhos que ainda não chegaram ao estado terminal podem receber etapas
+   * no próprio histórico.
+   */
+  async continueWithCorrection(projectId: string, jobId: string, body: any) {
+    const before = await this.get(projectId, jobId);
+    if (before.status === 'CONCLUIDO') throw new ConflictException('Job concluído: a correção deve ser uma revisão incremental vinculada ao trabalho entregue.');
+    if (['PENDENTE', 'EXECUTANDO', 'AGUARDANDO_RECURSO', 'AGUARDANDO_APROVACAO'].includes(before.status)) {
+      throw new ConflictException('O trabalho-base ainda está em execução; acrescente a correção depois que a etapa atual parar.');
+    }
+    const objective = reqString(body, 'objective', 50000);
+    await this.newObjectiveVersion(projectId, jobId, {
+      text: objective,
+      reason: optString(body, 'reason', 2000) ?? 'correção incremental solicitada pelo usuário',
+      author: optString(body, 'author', 100) ?? 'operador',
+    });
+
+    // Critérios já existentes continuam válidos; só entram critérios novos.
+    const existingCriteria = new Set(before.criteria.map((c) => c.key));
+    const added = await this.addSteps(projectId, jobId, { steps: body.steps ?? [] });
+    const addedKeys = new Set(added.steps.filter((s) => !before.steps.some((old) => old.key === s.key)).map((s) => s.key));
+    const criteria = Array.isArray(body.criteria)
+      ? body.criteria.filter((c: any) => !existingCriteria.has(String(c?.key ?? '')))
+      : [];
+    if (criteria.length) await this.addCriteria(projectId, jobId, { criteria });
+    await this.prisma.$transaction(async (tx) => {
+      await OrchestratorService.lockJob(tx, jobId);
+      const current = await tx.job.findUniqueOrThrow({ where: { id: jobId }, include: { steps: true } });
+      if (current.status === 'CONCLUIDO') throw new ConflictException('O trabalho foi concluído enquanto a correção era preparada.');
+      // A correção vem primeiro: etapas antigas que falharam só podem ser
+      // reexecutadas depois que o delta que corrige a causa terminar.
+      for (const step of current.steps) {
+        if (addedKeys.has(step.key) || step.status === 'CONCLUIDO' || step.status === 'AGUARDANDO_APROVACAO') continue;
+        await tx.step.update({
+          where: { id: step.id },
+          data: {
+            status: 'PENDENTE',
+            statusDetail: 'aguarda a correção incremental aprovada',
+            resumeFromAttempt: step.attemptCount,
+            dependsOn: [...new Set([...step.dependsOn, ...addedKeys])],
+          },
+        });
+      }
+      await tx.job.update({
+        where: { id: jobId },
+        data: {
+          status: 'EXECUTANDO',
+          blockedReason: null,
+          statusDetail: 'aplicando correção incremental aprovada',
+          finishedAt: null,
+          mergedCommit: null,
+          mergeStatus: null,
+          completionState: Prisma.JsonNull,
+        },
+      });
+    });
+    await this.logs.log(jobId, `Correção incremental aprovada no mesmo trabalho: ${[...addedKeys].join(', ')}`);
     await this.orchestrator.scheduleReady(jobId);
     return this.get(projectId, jobId);
   }

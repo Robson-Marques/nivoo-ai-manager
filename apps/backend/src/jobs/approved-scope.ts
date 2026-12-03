@@ -19,6 +19,8 @@ export interface ApprovedScope {
   alignment:string;
   request:{id:string;content:string;kind:string|null}|null;
   visual:{revision:number;profile:unknown};
+  /** Revisão incremental de um trabalho já entregue; não é um novo produto. */
+  correctionOfJobId?:string;
   egmResolution?:ApprovedGoldfishResolution;
   egmLiteSpec?:{reviewMessageId:string;originalPlanId:string;revision:string;decisions:import('../specialties/software/egm/lite-resolution').SpecDecision[]};
 }
@@ -39,7 +41,7 @@ export function readPlanningSource(plan:unknown):PlanningSource|null {
 }
 export function readApprovedScope(value:unknown,projectId:string):ApprovedScope|null {
   const s=obj(value),v=obj(s?.visual),r=s?.request===null?null:obj(s?.request);
-  if(!s||s.version!==1||s.projectId!==projectId||typeof s.conversationId!=='string'||typeof s.planMessageId!=='string'||!date(s.cutoff)||!date(s.approvedAt)||typeof s.approvedBy!=='string'||typeof s.areaTemplate!=='string'||typeof s.alignment!=='string'||!v||!revision(v.revision)||!Object.prototype.hasOwnProperty.call(v,'profile')||(s.request!==null&&(!r||typeof r.id!=='string'||typeof r.content!=='string'||!(r.kind===null||typeof r.kind==='string'))))return null;
+  if(!s||s.version!==1||s.projectId!==projectId||typeof s.conversationId!=='string'||typeof s.planMessageId!=='string'||!date(s.cutoff)||!date(s.approvedAt)||typeof s.approvedBy!=='string'||typeof s.areaTemplate!=='string'||typeof s.alignment!=='string'||!v||!revision(v.revision)||!Object.prototype.hasOwnProperty.call(v,'profile')||(s.correctionOfJobId!==undefined&&typeof s.correctionOfJobId!=='string')||(s.request!==null&&(!r||typeof r.id!=='string'||typeof r.content!=='string'||!(r.kind===null||typeof r.kind==='string'))))return null;
   try{approvedGoldfish(s);}catch{return null;}
   return s as unknown as ApprovedScope;
 }
@@ -52,6 +54,7 @@ export function approvedScopeDocument(scope:ApprovedScope):string {
     'Plano '+scope.planMessageId+'; aprovação '+scope.approvedAt+' por '+scope.approvedBy,
     'Base no momento da aprovação: '+scope.areaTemplate,
     'Perfil visual aprovado: revisão '+scope.visual.revision,
+    ...(scope.correctionOfJobId?['Tipo: correção incremental do trabalho '+scope.correctionOfJobId,'A alteração deve preservar o que já está funcionando e mudar somente o delta aprovado.']:[]),
     'Limite do histórico considerado no plano: '+scope.cutoff,
     '', '## Pedido do usuário vinculado ao plano',
     scope.request?.content??'(mensagem de origem indisponível; não inventar)',

@@ -376,13 +376,45 @@ export class ConversationsService {
     if (!msg) throw new NotFoundException('Mensagem não encontrada');
     if (msg.kind !== 'plano' || msg.status !== 'PRONTA' || !msg.plan) throw new BadRequestException('Esta mensagem não contém um plano para aprovar');
     if (msg.jobId || msg.approvedAt) throw new ConflictException('Este plano já foi aprovado');
-    const project = await this.prisma.project.findUniqueOrThrow({ where: { id: projectId }, select: { areaId:true,visualProfile:true,visualProfileRevision:true,area: { select: { template: true, slug: true } } } });
+    const project = await this.prisma.project.findUniqueOrThrow({ where: { id: projectId }, select: { dirKey:true, areaId:true,visualProfile:true,visualProfileRevision:true,area: { select: { template: true, slug: true } } } });
     if(automatic&&project.area.template==='studio-workflow')throw new ConflictException('Studio Workflow: este plano exige o gate Fazer.');
     const source=readPlanningSource(msg.plan);
     if(source&&(source.projectId!==projectId||source.areaId!==project.areaId||source.visualRevision!==project.visualProfileRevision))throw new ConflictException('O projeto, a base ou o perfil visual mudou desde este plano. Peça o plano atualizado antes de aprovar.');
     const cutoff=new Date(Math.min(msg.createdAt.getTime(),source?Date.parse(source.cutoff):msg.createdAt.getTime()));
     const request=await this.prisma.conversationMessage.findFirst({where:{conversationId,role:'USUARIO',createdAt:{lte:cutoff}},orderBy:[{createdAt:'desc'},{id:'desc'}],select:{id:true,content:true,kind:true}});
-    const plan = this.jobs.validatePlan(msg.plan, project.area);
+    let plan = this.jobs.validatePlan(msg.plan, project.area);
+    let correctionOfJobId = typeof (plan as Record<string, unknown>).correctionOfJobId === 'string'
+      ? String((plan as Record<string, unknown>).correctionOfJobId)
+      : undefined;
+    let correctionBaseCommit: string | undefined;
+    let continuedSameJob = false;
+    // O vínculo vem do planner, mas um pedido explícito de correção não pode
+    // virar uma reconstrução só porque a IA esqueceu um campo do contrato.
+    if (!correctionOfJobId && /(?:corrig|consert|ajust|bug|erro|n[aã]o funciona|fora do padr[aã]o|continua.*(?:errad|falh|quebr)|refazer|alterar|mudar)/i.test(String(request?.content ?? ''))) {
+      const ultimoTrabalho = await this.prisma.job.findFirst({
+        where: { projectId, status: { in: ['CONCLUIDO', 'BLOQUEADO', 'FALHOU'] } },
+        orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
+        select: { id: true },
+      });
+      if (ultimoTrabalho) {
+        correctionOfJobId = ultimoTrabalho.id;
+        plan = { ...plan, correctionOfJobId };
+      }
+    }
+    if (correctionOfJobId) {
+      const parent = await this.prisma.job.findFirst({
+        where: { id: correctionOfJobId, projectId },
+        select: { id: true, title: true, status: true },
+      });
+      if (!parent) throw new ConflictException('A correção aponta para um trabalho que não pertence a este projeto.');
+      if (['PENDENTE', 'EXECUTANDO', 'AGUARDANDO_RECURSO', 'AGUARDANDO_APROVACAO'].includes(parent.status)) {
+        throw new ConflictException('Esse trabalho ainda está em execução. Continue o trabalho existente; não abra uma correção concorrente.');
+      }
+      if (parent.status === 'CONCLUIDO') {
+        correctionBaseCommit = await this.workspace.headCommit(this.workspace.projectDirs(project.dirKey).repo) ?? undefined;
+        if (!correctionBaseCommit) throw new ConflictException('Não consegui fixar a versão atual do projeto para iniciar a correção.');
+      }
+    }
     const egm=(msg.plan as Record<string,unknown>).egmResolution;
     let egmApproved:ApprovedGoldfishResolution|undefined;
     if(egm!==undefined){
@@ -426,7 +458,7 @@ export class ConversationsService {
       }catch(e){throw new ConflictException('Triagem Lite inválida: '+(e as Error).message);}
     }
     const approvedAt=new Date();
-    const scope:ApprovedScope={version:1,projectId,conversationId,planMessageId:msg.id,cutoff:cutoff.toISOString(),approvedAt:approvedAt.toISOString(),approvedBy:decidedBy,areaTemplate:project.area.template??project.area.slug,alignment:msg.content,request,visual:{revision:project.visualProfileRevision,profile:project.visualProfile},...(egmApproved?{egmResolution:egmApproved}:{}),...(egmLiteSpec?{egmLiteSpec}:{})};
+    const scope:ApprovedScope={version:1,projectId,conversationId,planMessageId:msg.id,cutoff:cutoff.toISOString(),approvedAt:approvedAt.toISOString(),approvedBy:decidedBy,areaTemplate:project.area.template??project.area.slug,alignment:msg.content,request,visual:{revision:project.visualProfileRevision,profile:project.visualProfile},...(correctionOfJobId?{correctionOfJobId}:{}),...(egmApproved?{egmResolution:egmApproved}:{}),...(egmLiteSpec?{egmLiteSpec}:{})};
     // Reserva o plano antes de criar o job: dois cliques em "Fazer" nunca criam dois trabalhos.
     const reserva = await this.prisma.conversationMessage.updateMany({ where: { id: msg.id, jobId: null, approvedAt: null }, data: { approvedAt, approvedBy: decidedBy } });
     if (!reserva.count) throw new ConflictException('Este plano já foi aprovado');
@@ -437,16 +469,26 @@ export class ConversationsService {
       // REGRAS do projeto (a "trava": se a revisão apontar violação das regras, o
       // trabalho não fica pronto). É distinta da revisão artística/visual, que
       // continua sendo decisão do usuário. Um plano pode sobrepor explicitamente.
-      job = await this.jobs.create(projectId, { conferencia: true, ...plan, limits: undefined, semLimites: true, author: decidedBy },scope);
+      if (correctionOfJobId && !correctionBaseCommit) {
+        continuedSameJob = true;
+        job = await this.jobs.continueWithCorrection(projectId, correctionOfJobId, {
+          ...plan,
+          objective: plan.objective,
+          reason: `correção aprovada na mensagem ${msg.id}`,
+          author: decidedBy,
+        });
+      } else {
+        job = await this.jobs.create(projectId, { conferencia: true, ...plan, ...(correctionBaseCommit ? { baseCommit: correctionBaseCommit } : {}), limits: undefined, semLimites: true, author: decidedBy },scope);
+      }
     } catch (e) {
       await this.prisma.conversationMessage.update({ where: { id: msg.id }, data: { approvedAt: null, approvedBy: null } });
       throw e;
     }
     await this.prisma.conversationMessage.update({ where: { id: msg.id }, data: { jobId: job.id } });
     await this.copiarAnexosParaOProjeto(projectId, conversationId, job.id, (msg.plan as any)?.anexosNoProjeto, job.baseCommit);
-    if (body?.start !== false) await this.jobs.start(projectId, job.id);
+    if (!continuedSameJob && body?.start !== false) await this.jobs.start(projectId, job.id);
     await this.prisma.conversationMessage.create({
-      data: { conversationId, role: 'ASSISTENTE', status: 'PRONTA', kind: 'sistema', content: `Plano aprovado por ${decidedBy}. Job "${plan.title}" criado${body?.start !== false ? ' e iniciado' : ''}.`, jobId: job.id },
+      data: { conversationId, role: 'ASSISTENTE', status: 'PRONTA', kind: 'sistema', content: `Plano aprovado por ${decidedBy}. ${continuedSameJob ? 'Correção incremental aplicada ao trabalho existente' : correctionOfJobId ? 'Correção incremental vinculada ao trabalho existente; job-filho criado' : `Job "${plan.title}" criado`}${body?.start !== false && !continuedSameJob ? ' e iniciado' : ''}.`, jobId: job.id },
     });
     return this.get(projectId, conversationId);
   }

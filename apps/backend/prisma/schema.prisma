@@ -245,6 +245,9 @@ model Job {
   id                 String     @id @default(uuid())
   projectId          String
   project            Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parentJobId        String?
+  parentJob          Job?       @relation("jobCorrections", fields: [parentJobId], references: [id], onDelete: SetNull)
+  corrections        Job[]      @relation("jobCorrections")
   title              String
   status             ExecStatus @default(PENDENTE)
   blockedReason      String?

@@ -1256,6 +1256,7 @@ function Progresso({ projetoId, jobId, onMudou }: { projetoId: string; jobId: st
   return (
     <div className={`progresso p-${job.status}${job.blockedReason === 'PAUSADO' ? ' pausado' : ''}`}>
       {job.status === 'CONCLUIDO' && <span className="muted small">Concluído. Entrega abaixo.</span>}
+      {job.parentJob && <span className="muted small" style={{ display: 'block' }}>Correção incremental de “{job.parentJob.title}”. O trabalho original foi preservado.</span>}
       {['EXECUTANDO', 'PENDENTE'].includes(job.status) && <Andamento job={job} feitas={feitas} atual={atual} />}
       {job.status === 'AGUARDANDO_RECURSO' && (
         <span>
