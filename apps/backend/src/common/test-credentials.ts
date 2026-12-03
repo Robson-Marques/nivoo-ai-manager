@@ -7,7 +7,7 @@ export const CREDENCIAIS_DE_TESTE_OUTPUT = 'credenciais-de-teste.md';
 
 export const TEXTO_CREDENCIAIS_DE_TESTE = [
   '- ACESSO DE TESTE DA PRÉVIA: se o software tiver login, cadastro ou rotas protegidas, crie uma conta sintética e funcional no banco descartável da conferência.',
-  '  Use valores determinísticos próprios da prévia (por exemplo, usuário/e-mail de teste e senha de teste), nunca credenciais de produção, tokens ou segredos do operador.',
+  '  Use exatamente as credenciais simples e determinísticas da prévia: Usuário: previa e Senha: previa. Nunca use credenciais de produção, tokens ou segredos do operador.',
   `  Grave em out/${CREDENCIAIS_DE_TESTE_OUTPUT} somente: Ambiente: prévia; Origem: sintética; Usuário ou E-mail; Senha; e, se necessário, Perfil e URL inicial.`,
   '  O arquivo é obrigatório quando houver autenticação e precisa ser entregue para o operador antes de ele abrir a tela protegida. Teste o login com essa conta; não diga apenas “abra a tela de login”.',
 ].join('\n');

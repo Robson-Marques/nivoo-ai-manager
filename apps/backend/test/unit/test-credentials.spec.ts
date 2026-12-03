@@ -23,6 +23,7 @@ describe('credenciais sintéticas da prévia', () => {
   it('mantém o contrato textual entregue ao executor', () => {
     expect(TEXTO_CREDENCIAIS_DE_TESTE).toContain('out/credenciais-de-teste.md');
     expect(TEXTO_CREDENCIAIS_DE_TESTE).toContain('nunca credenciais de produção');
+    expect(TEXTO_CREDENCIAIS_DE_TESTE).toContain('Usuário: previa e Senha: previa');
   });
 
   it('não transforma a conferência visual em portão automático e limpa o sufixo legado ao retomar', () => {

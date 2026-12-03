@@ -11,11 +11,10 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
   const caminho = '/projects/'+projetoId+'/previa/visualizador';
   const [imagem,setImagem] = useState('');
   const [erro,setErro] = useState('');
-  const [texto,setTexto] = useState('');
   const [tentativa,setTentativa] = useState(0);
   const atual = useRef<{id:string; ativa:boolean; pronta:boolean; url:string; fila:Promise<unknown>; pendentes:number} | null>(null);
   const img = useRef<HTMLImageElement>(null);
-  const foco = useRef<HTMLDivElement>(null);
+  const entrada = useRef<HTMLInputElement>(null);
   const toque = useRef<{x:number;y:number;px:number;py:number} | null>(null);
   const scroll = useRef({x:0,y:0,dx:0,dy:0,timer:0});
   const ultimaRecarga = useRef(recarga);
@@ -71,7 +70,11 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
   }
   function down(e:PointerEvent<HTMLImageElement>) {
     if(e.button!==0)return;
-    e.preventDefault(); foco.current?.focus();
+    e.preventDefault();
+    // The preview is rendered as a screenshot for isolation. Focus a real
+    // local input so a phone opens its native keyboard; the click itself is
+    // still sent to the isolated Chromium page below.
+    entrada.current?.focus({ preventScroll: true });
     const p=posicao(e.clientX,e.clientY);
     if(p){toque.current={...p,px:e.clientX,py:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}
   }
@@ -112,17 +115,40 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
       e.preventDefault();enviar({tipo:'tecla',tecla:[...mods,e.key].join('+')});
     }
   }
+  function teclaEntrada(e:KeyboardEvent<HTMLInputElement>) {
+    if(e.key==='Enter'||e.key==='Backspace'||e.key==='Delete'||e.key==='Tab'||e.key==='Escape'||e.key==='ArrowLeft'||e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='ArrowDown'||e.key==='Home'||e.key==='End'||e.key==='PageUp'||e.key==='PageDown'){
+      e.preventDefault();enviar({tipo:'tecla',tecla:e.key});
+    }
+  }
   return <div className={'previa-remota t-'+tamanho}>
     <div className="previa-remota-barra">
-      <span className="small muted" title="Clique na tela para focar. Teclado e colagem são enviados ao Chromium isolado do servidor.">{imagem?'Prévia interativa remota':'Conectando prévia…'}</span>
+      <span className="small muted" title="Toque na tela para interagir e usar o teclado do celular.">{imagem?'Prévia':'Conectando…'}</span>
       <button type="button" className="secondary" disabled={!imagem} onClick={()=>enviar({tipo:'voltar'})}>Voltar</button>
-      <input aria-label="Texto para o campo selecionado no software" placeholder="Digite no campo selecionado" value={texto} onChange={e=>setTexto(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&texto){enviar({tipo:'texto',texto});setTexto('');}}} />
-      <button type="button" className="secondary" disabled={!imagem||!texto} onClick={()=>{enviar({tipo:'texto',texto});setTexto('');}}>Digitar</button>
-      <button type="button" className="secondary" disabled={!imagem} onClick={()=>enviar({tipo:'tecla',tecla:'Enter'})}>Enter</button>
+      <button type="button" className="secondary previa-remota-teclado" disabled={!imagem} onClick={()=>entrada.current?.focus({ preventScroll: true })}>Teclado</button>
+      <input
+        ref={entrada}
+        className="previa-remota-entrada"
+        aria-label="Teclado da prévia"
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        inputMode="text"
+        onKeyDown={teclaEntrada}
+        onPaste={e=>{
+          e.preventDefault();
+          const valor=e.clipboardData.getData('text').slice(0,4000);
+          if(valor) enviar({tipo:'texto',texto:valor});
+        }}
+        onChange={e=>{
+          const valor=e.currentTarget.value;
+          if(valor) enviar({tipo:'texto',texto:valor});
+          e.currentTarget.value='';
+        }}
+      />
     </div>
-    {imagem&&<div className="previa-remota-ajuda small muted">Clique dentro da tela para focar; digite, cole e use o teclado normalmente. Para uma aba de interação dedicada, use “Interagir em nova aba”.</div>}
+    {imagem&&<div className="previa-remota-ajuda small muted">Toque no campo da tela para digitar. Enter e o teclado do celular funcionam diretamente.</div>}
     {erro&&<div className="error small previa-remota-erro">{erro} <button type="button" className="secondary" onClick={()=>setTentativa(x=>x+1)}>Reconectar</button></div>}
-    <div ref={foco} className="previa-remota-tela" tabIndex={0} aria-label="Tela interativa do software" onKeyDown={tecla} onPaste={e=>{e.preventDefault();enviar({tipo:'texto',texto:e.clipboardData.getData('text').slice(0,4000)});}}>
+    <div className="previa-remota-tela" tabIndex={0} aria-label="Tela interativa do software" onKeyDown={tecla} onPaste={e=>{e.preventDefault();enviar({tipo:'texto',texto:e.clipboardData.getData('text').slice(0,4000)});}}>
       {imagem?<img ref={img} draggable={false} alt="Tela do software em execução" src={imagem} onPointerDown={down} onPointerUp={up} onPointerCancel={()=>{toque.current=null;}}/>:<div className="previa-info">{erro?'A conexão falhou.':'Abrindo o software no Chromium do servidor…'}</div>}
     </div>
   </div>;
