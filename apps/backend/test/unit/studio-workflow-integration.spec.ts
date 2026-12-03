@@ -7,13 +7,14 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(AREAS_INSTALADAS).toContain('software');
     expect(AREAS_INSTALADAS).toContain('studio-workflow');
     expect(STUDIO_WORKFLOW_VERSION).toBe('4.2.2');
-    expect(Object.keys(t.baseFiles)).toHaveLength(37);
+    expect(Object.keys(t.baseFiles)).toHaveLength(38);
     expect(t.baseFiles['capability-contract.md']).toContain('Capability Acceptance');
     expect(t.baseFiles['architecture-baseline.md']).toContain('Architecture Recovery');
     expect(t.baseFiles['shared/software-delivery-contract.md']).toContain('software instalável, atualizável e conferível');
     expect(t.baseFiles['shared/structural-documentation.md']).toContain('Registro-Mestre da Memória Estrutural');
     expect(t.baseFiles['validation/agent-validation-contract.md']).toContain('workflow.agent-validation');
     expect(t.baseFiles['validation/scenarios/03-evidence-before-completion.md']).toContain('Evidência antes da conclusão');
+    expect(t.baseFiles['validation/scenarios/07-interface-regression.md']).toContain('Regressão de interface móvel');
   });
   it('ativa requisitos e especificação no alinhamento e preserva as três orientações na capacidade',()=>{
     expect(studioAlignmentSkills().map(s=>s.id)).toEqual(expect.arrayContaining(['software-requisitos','software-especificacao']));
@@ -40,6 +41,11 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).toContain('não diga “corrigido”');
     expect(rules).toContain('FONTES INDICADAS SÃO OBRIGATÓRIAS');
     expect(rules).toContain('não preencha o espaço com comportamento inventado pela IA');
+    expect(rules).toContain('build e typecheck não comprovam layout ou interação');
+    expect(rules).toContain('asserções objetivas sobre o comportamento alterado e os fluxos adjacentes');
+    expect(rules).toContain('Playwright/Chromium e nivoo-roteiros existentes podem ser usados');
+    expect(rules).toContain('aprovação estética final pertence ao USUÁRIO');
+    expect(rules).not.toContain('NÃO gere etapa cuja verifyCommand abra navegador');
     expect(rules).toContain('baseCommit');
     expect(rules).toContain('não invente SHA');
     expect(rules).not.toContain('ausência de catálogo de especialidades');

@@ -362,7 +362,9 @@ textarea { resize: vertical; line-height: 1.5; }
 .pedido-ssh pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: var(--panel); }
 
 .diagnostico { max-height: 65vh; overflow: auto; white-space: pre-wrap; font-size: 12px; }
-.mem-interna { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 6px; }
+.mem-interna { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.mem-interna .mem-cabeca { width: 100%; margin: 0 0 6px; padding: 6px 2px; }
+.mem-interna .mem-dica { padding: 0 2px; }
 .mem-item.interna .mem-corpo { display: flex; flex-direction: column; gap: 2px; cursor: default; }
 .perguntas-ia { margin-top: 10px; display: flex; flex-direction: column; gap: 12px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: 10px; background: var(--panel); }
 .perguntas-ia.respondida { border-color: var(--line); opacity: 0.85; }
@@ -809,10 +811,7 @@ button:focus-visible, a:focus-visible {
   transform: none;
   transition: transform .16s ease, color .16s ease, background-color .16s ease, border-color .16s ease;
 }
-.entrada-lens-content > .entrada-enviar {
-  font-size: 0;
-}
-.entrada-lens-content > .entrada-enviar::after { content: '↑'; display: block; font-size: 19px; line-height: 1; }
+.entrada-lens-content > .entrada-enviar svg { display: block; width: 18px; height: 18px; }
 .entrada-lens-content > .clipe svg { display: block; width: 17px; height: 17px; }
 .entrada-lens-content > .clipe:hover:not(:disabled),
 .entrada-lens-content > .microfone:hover:not(:disabled),
@@ -920,7 +919,7 @@ button:focus-visible, a:focus-visible {
 /* Controles do shell: o botão não pode voltar ao background sólido global.
    Os dois CTAs principais usam o componente LiquiGlassButton; os demais
    controles recebem a mesma linguagem de superfície, brilho e estado. */
-.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(.clipe):not(.entrada-enviar):not(.microfone):not(.proj-acao):not(.lado-botao):not(.mais):not(.mobile-menu-trigger) {
+.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(.clipe):not(.entrada-enviar):not(.microfone):not(.proj-acao):not(.lado-botao):not(.mais):not(.mobile-menu-trigger):not(.mem-cabeca) {
   color: var(--text);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .10), transparent 42%),
@@ -932,7 +931,7 @@ button:focus-visible, a:focus-visible {
   -webkit-backdrop-filter: blur(12px) saturate(1.18);
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
 }
-.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(:disabled):hover {
+.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(.mem-cabeca):not(:disabled):hover {
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .15), transparent 44%),
     linear-gradient(135deg, rgba(0, 90, 252, .34), rgba(2, 22, 37, .62));
@@ -940,7 +939,7 @@ button:focus-visible, a:focus-visible {
   box-shadow: inset 0 1px 0 rgba(230, 252, 255, .24), 0 10px 26px rgba(0, 4, 12, .34);
   transform: translateY(-1px);
 }
-.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(:disabled):active { transform: translateY(0); }
+.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(.mem-cabeca):not(:disabled):active { transform: translateY(0); }
 .nv-manager-root button.secondary:not(.lq-button-native) {
   color: #b9d8ff;
   background:

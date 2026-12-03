@@ -846,7 +846,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             aria-label={midiaSubindo ? 'Anexando' : ocupado ? 'Enviando' : 'Enviar mensagem'}
             disabled={ocupado || pensando || midiaSubindo || (!texto.trim() && !anexos.length && !temMidiaEnviada)}
           >
-              {midiaSubindo ? 'Anexando…' : ocupado ? 'Enviando…' : 'Enviar'}
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           </LiquiGlass>
         </form>
@@ -1341,26 +1341,35 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
   const [fontes,setFontes]=useState<Array<{id:string;title:string;status?:string}>>([]);
   const [fonte,setFonte]=useState('');
   const [avisoVersao,setAvisoVersao]=useState('');
-  const trocandoParaAtual=useRef(false);
+  const trocandoFonte=useRef(false);
+  const escolhaManual=useRef(false);
   const carregar = useCallback(async () => {
     try {
       const [estado,opcoes]=await Promise.all([api<any>(`/projects/${projetoId}/previa`),api<Array<{id:string;title:string;status?:string}>>(`/projects/${projetoId}/previa/fontes`)]);
       setFontes(opcoes);
       if(estado.sourceJobId && !opcoes.some(f=>f.id===estado.sourceJobId)){
         const job=await api<any>(`/projects/${projetoId}/jobs/${estado.sourceJobId}`);
-        if(!['PENDENTE','EXECUTANDO','AGUARDANDO_RECURSO','AGUARDANDO_APROVACAO'].includes(job.status)){
-          if(trocandoParaAtual.current)return;
-          trocandoParaAtual.current=true;
+        const proxima=opcoes[0]?.id??null;
+        if(proxima||!['PENDENTE','EXECUTANDO','AGUARDANDO_RECURSO','AGUARDANDO_APROVACAO'].includes(job.status)){
+          if(trocandoFonte.current)return;
+          trocandoFonte.current=true;
           try{
-            const atual=await api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:null});
-            setE(atual);setFonte('');
-            setAvisoVersao(job.status==='CONCLUIDO'?'':`O trabalho terminou como ${job.status.toLowerCase()} e não foi incorporado. A prévia voltou à versão atual.`);
-          }finally{trocandoParaAtual.current=false;}
+            const atual=await api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:proxima});
+            setE(atual);setFonte(proxima??'');
+            escolhaManual.current=false;
+            setAvisoVersao(proxima||job.status==='CONCLUIDO'?'':`O trabalho terminou como ${job.status.toLowerCase()} e não foi incorporado. A prévia voltou à versão atual.`);
+          }finally{trocandoFonte.current=false;}
           setErro(null);
           return;
         }
       }
-      setE(estado);setFonte(estado.sourceJobId??'');
+      setE(estado);
+      if(estado.estado==='parada')setFonte(atual=>{
+        if(escolhaManual.current&&(atual===''||opcoes.some(f=>f.id===atual)))return atual;
+        escolhaManual.current=false;
+        return opcoes[0]?.id??'';
+      });
+      else setFonte(estado.sourceJobId??'');
       setErro(null);
     } catch (x: any) {
       setErro(x.message);
@@ -1383,6 +1392,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
     }
   };
   const selecionarFonte = async (id: string) => {
+    escolhaManual.current=true;
     setFonte(id);
     // A escolha precisa controlar a cópia que está sendo exibida. Antes, o
     // select mudava só o estado local e exigia um segundo clique que ficava
@@ -1404,8 +1414,8 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
         {estado === 'no-ar' && e?.mensagem && <span className="muted small previa-origem">{e.mensagem}</span>}
         <span className="previa-acoes">
           {fontes.length>0&&<select aria-label="Versão a visualizar" value={fonte} onChange={x=>void selecionarFonte(x.target.value)} disabled={estado==='ligando'}>
-            <option value="">Versão atual do projeto</option>
-            {fontes.map(f=><option key={f.id} value={f.id}>Avaliar: {f.title}</option>)}
+            <option value="">Versão atual aprovada</option>
+            {fontes.map(f=><option key={f.id} value={f.id}>Atualização para avaliar: {f.title}</option>)}
             {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Finalizando avaliação…</option>}
           </select>}
           {(estado === 'parada' || estado === 'erro') && <button onClick={() => acao('ligar')}>Ligar a prévia</button>}

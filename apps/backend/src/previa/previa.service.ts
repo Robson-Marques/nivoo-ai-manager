@@ -259,12 +259,12 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
     return r.finally(()=>{if(this.operacoes.get(projectId)===r)this.operacoes.delete(projectId);});
   }
 
-  /** O menu contém somente decisões que ainda aguardam avaliação.
-   * Resultados antigos continuam no histórico do trabalho, fora do seletor. */
+  /** A prévia geral apresenta apenas a decisão pendente mais recente.
+   * As demais continuam no histórico dos trabalhos, fora do seletor. */
   async fontes(projectId: string) {
     return this.prisma.job.findMany({
       where:{projectId,status:'AGUARDANDO_APROVACAO',steps:{some:{},every:{status:'CONCLUIDO'}},approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
-      select:{id:true,title:true,updatedAt:true,status:true},orderBy:{updatedAt:'desc'},take:50,
+      select:{id:true,title:true,updatedAt:true,status:true},orderBy:{updatedAt:'desc'},take:1,
     });
   }
 
