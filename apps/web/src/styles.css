@@ -1030,6 +1030,7 @@ html, body, #root { min-width: 0; }
   .chat-main {
     display: flex;
     flex-direction: column;
+    flex: 1 1 0%;
     width: 100%;
     height: 100%;
     min-height: 0;
@@ -1041,7 +1042,7 @@ html, body, #root { min-width: 0; }
   .conversa.com-previa,
   .conversa.com-previa.com-painel {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     flex-direction: column;
     width: 100%;
     height: 100%;
@@ -1051,7 +1052,7 @@ html, body, #root { min-width: 0; }
 
   .conversa-col {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     flex-direction: column;
     width: 100%;
     height: 100%;
@@ -1079,9 +1080,10 @@ html, body, #root { min-width: 0; }
 
   .mensagens {
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 0%;
     width: 100%;
     max-width: 100%;
+    height: 0;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -1105,6 +1107,8 @@ html, body, #root { min-width: 0; }
     min-height: 0;
     margin: 0 auto max(7px, env(safe-area-inset-bottom));
   }
+
+  .conversa-col > .pedidos-ssh { flex: 0 0 auto; width: 100%; max-width: 100%; }
 
   .entrada-glass-shell,
   .entrada-lens-content { max-width: 100%; }
