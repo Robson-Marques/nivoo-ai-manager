@@ -1338,12 +1338,27 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
   const [verLog, setVerLog] = useState(false);
   const [fontes,setFontes]=useState<Array<{id:string;title:string;status?:string}>>([]);
   const [fonte,setFonte]=useState('');
-  const fonteInicial=useRef(false);
+  const [avisoVersao,setAvisoVersao]=useState('');
+  const trocandoParaAtual=useRef(false);
   const carregar = useCallback(async () => {
     try {
       const [estado,opcoes]=await Promise.all([api<any>(`/projects/${projetoId}/previa`),api<Array<{id:string;title:string;status?:string}>>(`/projects/${projetoId}/previa/fontes`)]);
-      setE(estado);setFontes(opcoes);
-      if(!fonteInicial.current){fonteInicial.current=true;setFonte(estado.sourceJobId??(opcoes.length===1?opcoes[0].id:''));}
+      setFontes(opcoes);
+      if(estado.sourceJobId && !opcoes.some(f=>f.id===estado.sourceJobId)){
+        const job=await api<any>(`/projects/${projetoId}/jobs/${estado.sourceJobId}`);
+        if(!['PENDENTE','EXECUTANDO','AGUARDANDO_RECURSO','AGUARDANDO_APROVACAO'].includes(job.status)){
+          if(trocandoParaAtual.current)return;
+          trocandoParaAtual.current=true;
+          try{
+            const atual=await api<any>(`/projects/${projetoId}/previa/ligar`,'POST',{jobId:null});
+            setE(atual);setFonte('');
+            setAvisoVersao(job.status==='CONCLUIDO'?'':`O trabalho terminou como ${job.status.toLowerCase()} e não foi incorporado. A prévia voltou à versão atual.`);
+          }finally{trocandoParaAtual.current=false;}
+          setErro(null);
+          return;
+        }
+      }
+      setE(estado);setFonte(estado.sourceJobId??'');
       setErro(null);
     } catch (x: any) {
       setErro(x.message);
@@ -1358,6 +1373,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
   }, [carregar, e?.estado]);
   const acao = async (qual: 'ligar' | 'desligar', fonteEscolhida?: string) => {
     setErro(null);
+    if(qual==='ligar')setAvisoVersao('');
     try {
       setE(await api(`/projects/${projetoId}/previa/${qual}`, 'POST',qual==='ligar'?{jobId:fonteEscolhida ?? fonte ?? null}:undefined));
     } catch (x: any) {
@@ -1376,6 +1392,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
     gravarPreferencia('nivoo_previa_tamanho', t);
   };
   const estado = e?.estado ?? 'parada';
+  const incorporando=!!e?.sourceJobId&&!fontes.some(f=>f.id===e.sourceJobId);
   const semEndereco = e && !e.enderecoConfigurado && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
   const rotulo: Record<string, string> = { parada: 'Desligada', ligando: 'Ligando…', 'no-ar': 'No ar', erro: 'Com erro' };
   return (
@@ -1384,16 +1401,16 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
         <span className={`previa-estado e-${estado}`}>● {estado==='no-ar'&&e?.visualizador?'Servidor iniciado':rotulo[estado] ?? estado}</span>
         {estado === 'no-ar' && e?.mensagem && <span className="muted small previa-origem">{e.mensagem}</span>}
         <span className="previa-acoes">
-          <select aria-label="Versão a visualizar" value={fonte} onChange={x=>void selecionarFonte(x.target.value)} disabled={estado==='ligando'}>
-            <option value="">Versão principal</option>
-            {fontes.map(f=><option key={f.id} value={f.id}>{f.status==='BLOQUEADO'?'Inspecionar (bloqueado):':'Avaliar:'} {f.title}</option>)}
-            {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Resultado não está mais disponível para inspeção</option>}
-          </select>
+          {fontes.length>0&&<select aria-label="Versão a visualizar" value={fonte} onChange={x=>void selecionarFonte(x.target.value)} disabled={estado==='ligando'}>
+            <option value="">Versão atual do projeto</option>
+            {fontes.map(f=><option key={f.id} value={f.id}>Avaliar: {f.title}</option>)}
+            {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Finalizando avaliação…</option>}
+          </select>}
           {(estado === 'parada' || estado === 'erro') && <button onClick={() => acao('ligar')}>Ligar a prévia</button>}
           {estado === 'no-ar' && (
             <>
               <button className="secondary" title="Recarregar a página" onClick={() => setRecarga((n) => n + 1)}>Recarregar</button>
-              <button className="secondary" title="Abre a versão selecionada e religa" onClick={() => acao('ligar')}>{fonte!==(e?.sourceJobId??'')?'Abrir versão selecionada':'Atualizar versão'}</button>
+              <button className="secondary" title="Abre a versão selecionada e religa" disabled={incorporando} onClick={() => acao('ligar')}>{incorporando?'Atualizando prévia…':fonte!==(e?.sourceJobId??'')?'Abrir versão selecionada':'Atualizar versão'}</button>
               <span className="tamanhos">
                 <button className={tamanho === 'computador' ? 'secondary ativo' : 'secondary'} onClick={() => mudarTamanho('computador')}>Computador</button>
                 <button className={tamanho === 'celular' ? 'secondary ativo' : 'secondary'} onClick={() => mudarTamanho('celular')}>Celular</button>
@@ -1411,6 +1428,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
       {semEndereco && (
         <div className="aviso-sistema">A prévia ainda não tem endereço público configurado. Para usar o domínio atual, execute <code>nivoo previa</code>.</div>
       )}
+      {avisoVersao&&<div className="aviso-sistema" role="status">{avisoVersao}</div>}
       {e?.sourceJobId&&<div className="aviso-sistema">Exibindo a cópia selecionada para avaliação · {String(e.sourceCommit??'').slice(0,8)}. Teste com dados descartáveis; a prévia não altera a versão principal nem aprova o trabalho.</div>}
       {e?.credenciais&&<div className="aviso-sistema previa-credenciais" role="status"><strong>Acesso de teste da prévia</strong><pre className="texto-arquivo">{e.credenciais}</pre><span className="muted small">Use somente nesta prévia; os dados são sintéticos.</span></div>}
       {erro && <div className="error small">{erro}</div>}

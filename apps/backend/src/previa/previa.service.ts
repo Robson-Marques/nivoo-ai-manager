@@ -259,19 +259,11 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
     return r.finally(()=>{if(this.operacoes.get(projectId)===r)this.operacoes.delete(projectId);});
   }
 
-  /**
-   * Completed snapshots can be inspected without changing a decision, opening
-   * an executing worktree or switching main. A technical block must not hide a
-   * still-pending manual approval: that snapshot is inspection-only;
-   * confirmarAvaliacao() still requires AGUARDANDO_APROVACAO before accepting it.
-   */
+  /** O menu contém somente decisões que ainda aguardam avaliação.
+   * Resultados antigos continuam no histórico do trabalho, fora do seletor. */
   async fontes(projectId: string) {
     return this.prisma.job.findMany({
-      where:{projectId,steps:{some:{},every:{status:'CONCLUIDO'}},OR:[
-        {status:'AGUARDANDO_APROVACAO',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
-        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'REJEITADO',kind:'CRITERIO_SUBJETIVO'}}},
-        {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
-      ]},
+      where:{projectId,status:'AGUARDANDO_APROVACAO',steps:{some:{},every:{status:'CONCLUIDO'}},approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
       select:{id:true,title:true,updatedAt:true,status:true},orderBy:{updatedAt:'desc'},take:50,
     });
   }

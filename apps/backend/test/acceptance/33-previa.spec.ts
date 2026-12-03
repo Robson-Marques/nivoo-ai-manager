@@ -171,6 +171,8 @@ describe('Prévia do projeto', () => {
     expect(selected.estado).toBe('no-ar');
     await h.http().post(decide).send({decision:'APROVADO',decidedBy:'operador'}).expect(201);
     await waitFor(async()=>{const done=(await h.http().get(base+'/jobs/'+j.id).expect(200)).body;return done.status==='CONCLUIDO'?done:null;},60000);
+    expect((await h.http().get(base+'/previa/fontes').expect(200)).body).toEqual([]);
+    expect(fs.readFileSync(path.join(p.workspacePath,'repo','index.html'),'utf8')).toContain('Resultado em avaliação');
     await h.http().post(base+'/previa/desligar').expect(201);
   });
 
@@ -191,7 +193,7 @@ describe('Prévia do projeto', () => {
     },60000);
     expect(waiting.approvals.some((a:any)=>a.status==='PENDENTE')).toBe(true);
     await h.prisma.job.update({where:{id:j.id},data:{status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',statusDetail:'critério técnico aguardando correção'}});
-    expect((await h.http().get(base+'/previa/fontes').expect(200)).body).toEqual(expect.arrayContaining([expect.objectContaining({id:j.id,status:'BLOQUEADO'})]));
+    expect((await h.http().get(base+'/previa/fontes').expect(200)).body).toEqual([]);
     await h.http().post(base+'/previa/ligar').send({jobId:j.id}).expect(201);
     const e=await noAr(p.id);
     expect(e).toMatchObject({estado:'no-ar',sourceJobId:j.id});
@@ -217,7 +219,7 @@ describe('Prévia do projeto', () => {
     const approval=waiting.approvals.find((a:any)=>a.status==='PENDENTE');
     await h.http().post('/api/approvals/'+approval.id+'/decide').send({decision:'REJEITADO',decidedBy:'operador'}).expect(201);
     const rejected=await state('BLOQUEADO');
-    expect((await h.http().get(base+'/previa/fontes').expect(200)).body).toEqual(expect.arrayContaining([expect.objectContaining({id:j.id,status:'BLOQUEADO'})]));
+    expect((await h.http().get(base+'/previa/fontes').expect(200)).body).toEqual([]);
     await h.http().post(base+'/previa/ligar').send({jobId:j.id}).expect(201);
     const e=await noAr(p.id);
     expect(e).toMatchObject({estado:'no-ar',sourceJobId:j.id});
