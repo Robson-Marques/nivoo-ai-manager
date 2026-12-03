@@ -858,12 +858,15 @@ button:focus-visible, a:focus-visible {
 /* Conversa: as superfícies abaixo usam o mesmo LiquiGlass oficial do menu
    lateral e do composer. O conteúdo fica na camada interna do kernel; o
    elemento externo não recebe uma segunda pintura opaca. */
-.conversa-topo.liqui-glass {
+.conversa-toolbar {
   padding: 0;
-  background: transparent;
+  background: linear-gradient(110deg, rgba(9, 34, 51, .88), rgba(7, 29, 36, .76));
   border: 0;
-  box-shadow: none;
-  overflow: hidden;
+  border-bottom: 1px solid rgba(174, 233, 255, .24);
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 rgba(220, 250, 255, .13);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
 }
 .conversa-topo-content {
   display: flex;
@@ -897,36 +900,27 @@ button:focus-visible, a:focus-visible {
 }
 .msg.liqui-glass.ia.erro { color: var(--bad); }
 .msg.liqui-glass.ia.entrega { border-left: 3px solid var(--ok); }
-.painel-glass {
-  padding: 0;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  overflow: hidden;
-}
-.painel-glass-content {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  box-sizing: border-box;
+.painel-integrado {
+  min-width: 0;
+  background: linear-gradient(160deg, rgba(8, 31, 44, .88), rgba(4, 27, 27, .8));
+  border: 0;
+  border-left: 1px solid rgba(174, 233, 255, .22);
+  border-radius: 0;
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
 }
 @media (max-width: 900px) {
   .conversa-topo-content {
     gap: 4px 8px;
-    padding: 7px 10px;
+    padding: 7px 10px 7px 49px;
     flex-wrap: nowrap;
-  }
-  .conversa > .painel-glass {
-    background: transparent !important;
   }
 }
 
 /* Controles do shell: o botão não pode voltar ao background sólido global.
    Os dois CTAs principais usam o componente LiquiGlassButton; os demais
    controles recebem a mesma linguagem de superfície, brilho e estado. */
-.nv-manager-root button:not(.link):not(.lq-button-native):not(.clipe):not(.entrada-enviar):not(.microfone):not(.proj-acao):not(.lado-botao):not(.mais):not(.mobile-menu-trigger) {
+.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(.clipe):not(.entrada-enviar):not(.microfone):not(.proj-acao):not(.lado-botao):not(.mais):not(.mobile-menu-trigger) {
   color: var(--text);
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .10), transparent 42%),
@@ -938,7 +932,7 @@ button:focus-visible, a:focus-visible {
   -webkit-backdrop-filter: blur(12px) saturate(1.18);
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background .16s ease;
 }
-.nv-manager-root button:not(.link):not(.lq-button-native):not(:disabled):hover {
+.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(:disabled):hover {
   background:
     linear-gradient(135deg, rgba(255, 255, 255, .15), transparent 44%),
     linear-gradient(135deg, rgba(0, 90, 252, .34), rgba(2, 22, 37, .62));
@@ -946,7 +940,7 @@ button:focus-visible, a:focus-visible {
   box-shadow: inset 0 1px 0 rgba(230, 252, 255, .24), 0 10px 26px rgba(0, 4, 12, .34);
   transform: translateY(-1px);
 }
-.nv-manager-root button:not(.link):not(.lq-button-native):not(:disabled):active { transform: translateY(0); }
+.nv-manager-root button:not(.link):not(.tab):not(.lq-button-native):not(:disabled):active { transform: translateY(0); }
 .nv-manager-root button.secondary:not(.lq-button-native) {
   color: #b9d8ff;
   background:
@@ -957,6 +951,55 @@ button:focus-visible, a:focus-visible {
   color: var(--bad);
   background: linear-gradient(135deg, rgba(255, 92, 116, .18), rgba(32, 10, 18, .42));
 }
+.conversa-toolbar .seletor-ia {
+  color: #d6eaff;
+  background: linear-gradient(135deg, rgba(105, 179, 228, .17), rgba(3, 22, 37, .42));
+  border: 1px solid rgba(174, 233, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(220, 250, 255, .14);
+}
+.conversa-toolbar .seletor-ia option { color: #effaff; background: #0b2331; }
+.painel-integrado .abas {
+  gap: 0;
+  padding: 0 8px;
+  background: rgba(2, 15, 25, .34);
+  border-bottom: 1px solid rgba(174, 233, 255, .2);
+}
+.painel-integrado .abas .tab {
+  min-width: 0;
+  color: #9db5c3;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-weight: 500;
+}
+.painel-integrado .abas .tab:hover { color: #effaff; background: rgba(135, 203, 235, .1); }
+.painel-integrado .abas .tab.active {
+  color: #effaff;
+  background: linear-gradient(180deg, rgba(0, 90, 252, .22), rgba(0, 90, 252, .06));
+  border-bottom-color: #7cf803;
+  font-weight: 700;
+}
+.botao-arquivo,
+.botao-arquivo.secundario {
+  color: #effaff;
+  background: linear-gradient(135deg, rgba(151, 222, 255, .18), transparent 48%), rgba(3, 22, 37, .56);
+  border: 1px solid rgba(174, 233, 255, .3);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(220, 250, 255, .2), 0 8px 22px rgba(0, 4, 12, .2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+.botao-arquivo:hover { border-color: rgba(174, 233, 255, .56); background-color: rgba(0, 90, 252, .2); }
+.painel-integrado :is(input:not([type=checkbox]), select, textarea) {
+  background: rgba(2, 15, 25, .64);
+  border-color: rgba(174, 233, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(220, 250, 255, .1);
+}
+.painel-integrado select option { background: #0b2331; }
 .nv-manager-root .lq-button-shell {
   display: inline-flex;
   flex: none;
@@ -1115,9 +1158,8 @@ html, body, #root { min-width: 0; }
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  .conversa-topo.liqui-glass,
   .msg.liqui-glass,
-  .painel-glass {
+  .painel-integrado {
     background: var(--panel) !important;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -1136,12 +1178,19 @@ html, body, #root { min-width: 0; }
   }
   .previa-pagina { height: var(--nivoo-visual-height, 100dvh); }
 
-  .conversa.com-previa {
+  .conversa.com-previa,
+  .conversa.com-previa.com-painel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) minmax(240px, 42dvh);
   }
 
+  .conversa.com-previa:has(> .previa.previa-parada) {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
   .conversa.com-previa > .conversa-col {
+    grid-column: 1;
     grid-row: 1;
     min-height: 0;
   }
@@ -1149,6 +1198,7 @@ html, body, #root { min-width: 0; }
   .conversa.com-previa > .previa {
     position: relative;
     inset: auto;
+    grid-column: 1;
     grid-row: 2;
     z-index: 5;
     width: 100%;
@@ -1158,6 +1208,11 @@ html, body, #root { min-width: 0; }
     border-top: 1px solid var(--line);
     isolation: isolate;
     background: #071924;
+  }
+
+  .conversa.com-previa > .previa.previa-parada {
+    flex: 0 0 auto;
+    height: auto;
   }
 
   .conversa.com-previa > .previa .previa-barra,

@@ -690,7 +690,8 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
     <IaContexto.Provider value={{ contas, atual: projeto.provider, trocar }}>
     <div className={`conversa${painel ? ' com-painel' : ''}${previa ? ' com-previa' : ''}`}>
       <div className="conversa-col">
-        <ConversaGlass className="conversa-topo" contentClassName="conversa-topo-content">
+        <header className="conversa-topo conversa-toolbar">
+        <div className="conversa-topo-content">
           <div className="conversa-identidade">
             <h1 title={projeto.name}>{projeto.name}</h1>
             <button type="button" className="mobile-config-toggle secondary" aria-expanded={opcoesMobile} aria-controls="configuracoes-projeto" onClick={() => setOpcoesMobile(v => !v)}>
@@ -733,7 +734,8 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             <button className={previa ? 'secondary ativo' : 'secondary'} onClick={() => setPrevia(!previa)} title="Ver o site ou sistema do projeto rodando, ao lado da conversa"><span className="desktop-label">{previa ? 'Fechar prévia' : 'Ver o projeto'}</span><span className="mobile-label">{previa ? 'Fechar' : 'Prévia'}</span></button>
             <button className="secondary" onClick={onPainel} title={painel ? 'Recolher o painel' : 'Abrir o painel'} aria-expanded={painel}><span className="desktop-label">{painel ? 'Recolher painel ›' : '‹ Painel'}</span><span className="mobile-label">{painel ? 'Fechar painel' : 'Painel'}</span></button>
           </div>
-        </ConversaGlass>
+        </div>
+        </header>
 
         <div className="mensagens" ref={lista} onScroll={aoRolar} onWheel={usuarioQuerRolar} onTouchStart={usuarioQuerRolar} onPointerDown={usuarioQuerRolar}>
           {mensagens.length === 0 && (
@@ -1396,7 +1398,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
   const semEndereco = e && !e.enderecoConfigurado && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
   const rotulo: Record<string, string> = { parada: 'Desligada', ligando: 'Ligando…', 'no-ar': 'No ar', erro: 'Com erro' };
   return (
-    <section className="previa">
+    <section className={estado==='parada'?'previa previa-parada':'previa'}>
       <div className="previa-barra">
         <span className={`previa-estado e-${estado}`}>● {estado==='no-ar'&&e?.visualizador?'Servidor iniciado':rotulo[estado] ?? estado}</span>
         {estado === 'no-ar' && e?.mensagem && <span className="muted small previa-origem">{e.mensagem}</span>}
@@ -1432,7 +1434,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
       {e?.sourceJobId&&<div className="aviso-sistema">Exibindo a cópia selecionada para avaliação · {String(e.sourceCommit??'').slice(0,8)}. Teste com dados descartáveis; a prévia não altera a versão principal nem aprova o trabalho.</div>}
       {e?.credenciais&&<div className="aviso-sistema previa-credenciais" role="status"><strong>Acesso de teste da prévia</strong><pre className="texto-arquivo">{e.credenciais}</pre><span className="muted small">Use somente nesta prévia; os dados são sintéticos.</span></div>}
       {erro && <div className="error small">{erro}</div>}
-      <div className="previa-corpo">
+      {estado!=='parada'&&<div className="previa-corpo">
         {estado === 'no-ar' && e?.url ? (
           e.visualizador ? <PreviaRemota projetoId={projetoId} tamanho={tamanho} geracao={String(e.ligadaEm)} recarga={recarga}/> : <div className={`previa-moldura t-${tamanho}`}>
             <iframe key={`${e.url}-${recarga}`} src={e.url} title="Prévia do projeto" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-modals allow-downloads" />
@@ -1463,14 +1465,8 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
             </div>
             {verLog && <pre className="texto-arquivo">{e.log.slice(-6000)}</pre>}
           </div>
-        ) : (
-          <div className="previa-info">
-            <p>Veja o site ou o sistema deste projeto funcionando, aqui do lado da conversa.</p>
-            <p className="muted small">Selecione a versão principal ou um resultado aguardando aprovação. O sistema roda em uma cópia com banco de teste próprio.</p>
-            <button onClick={() => acao('ligar')}>Ligar a prévia</button>
-          </div>
-        )}
-      </div>
+        ) : null}
+      </div>}
     </section>
   );
 }
@@ -1523,14 +1519,10 @@ function Painel({ projeto, versao, onProjetoMudou, aba, onAba, onFechar }: { pro
   const abrir = async (path: string) =>
     setAberto({ path, conteudo: /\.(mp4|webm|mov)$/i.test(path) ? '' : await lerArquivo(`/projects/${projetoId}/files/content?path=${encodeURIComponent(path)}`) });
   return (
-    <LiquiGlass material="auto" profile="squircle" finish="classic" radius={24} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className="painel painel-glass" contentClassName="painel-glass-content">
+    <aside className="painel painel-integrado">
       <div className="painel-mobile-barra"><strong>Painel do projeto</strong><button type="button" className="secondary" onClick={onFechar}>Voltar à conversa</button></div>
       <div className="abas">
-        <button className={aba === 'memoria' ? 'tab active' : 'tab'} onClick={() => setAba('memoria')}>Memória</button>
-        <button className={aba === 'arquivos' ? 'tab active' : 'tab'} onClick={() => setAba('arquivos')}>Arquivos</button>
-        <button className={aba === 'midia' ? 'tab active' : 'tab'} onClick={() => setAba('midia')}>Mídia</button>
-        <button className={aba === 'git' ? 'tab active' : 'tab'} onClick={() => setAba('git')}>Git</button>
-        <button className={aba === 'ajustes' ? 'tab active' : 'tab'} onClick={() => setAba('ajustes')}>Ajustes</button>
+        {ABAS_PAINEL.map(a=><button key={a.chave} type="button" className={aba===a.chave?'tab active':'tab'} aria-pressed={aba===a.chave} onClick={()=>setAba(a.chave)}>{a.titulo}</button>)}
       </div>
       {aba === 'git' && <GitDoProjeto projeto={projeto} onMudou={onProjetoMudou} />}
       {aba === 'ajustes' && <Ajustes projeto={projeto} onMudou={onProjetoMudou} />}
@@ -1575,7 +1567,7 @@ function Painel({ projeto, versao, onProjetoMudou, aba, onAba, onFechar }: { pro
           </div>
         </div>
       )}
-    </LiquiGlass>
+    </aside>
   );
 }
 
