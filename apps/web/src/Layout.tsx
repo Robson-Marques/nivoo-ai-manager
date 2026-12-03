@@ -39,6 +39,7 @@ export function Layout() {
   const location = useLocation();
   const [menuMobileAberto, setMenuMobileAberto] = useState(false);
   const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches);
+  const [digitandoNoChat, setDigitandoNoChat] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 900px)');
     const atualizar = () => setMobile(mq.matches);
@@ -46,6 +47,28 @@ export function Layout() {
     mq.addEventListener('change', atualizar);
     return () => mq.removeEventListener('change', atualizar);
   }, []);
+  useEffect(() => {
+    if (!mobile) return;
+    const viewport = window.visualViewport;
+    const atualizarAltura = () => {
+      // No Chrome Android, o teclado pode reduzir apenas o visualViewport.
+      // 100dvh continua medindo a área atrás dele e corta o formulário.
+      document.documentElement.style.setProperty('--nivoo-visual-height', `${Math.round(viewport?.height ?? window.innerHeight)}px`);
+    };
+    const atualizarFoco = () => setDigitandoNoChat(document.activeElement?.matches('.entrada textarea') ?? false);
+    atualizarAltura();
+    viewport?.addEventListener('resize', atualizarAltura);
+    window.addEventListener('resize', atualizarAltura);
+    document.addEventListener('focusin', atualizarFoco);
+    document.addEventListener('focusout', atualizarFoco);
+    return () => {
+      viewport?.removeEventListener('resize', atualizarAltura);
+      window.removeEventListener('resize', atualizarAltura);
+      document.removeEventListener('focusin', atualizarFoco);
+      document.removeEventListener('focusout', atualizarFoco);
+      document.documentElement.style.removeProperty('--nivoo-visual-height');
+    };
+  }, [mobile]);
   useEffect(() => { setMenuMobileAberto(false); }, [location.pathname]);
   useEffect(() => {
     if (!menuMobileAberto || !mobile) return;
@@ -212,7 +235,7 @@ export function Layout() {
   );
 
   return (
-    <div className="nv-manager-root">
+    <div className={`nv-manager-root${digitandoNoChat ? ' chat-typing' : ''}`}>
       <ProjetosCtx.Provider value={{ projetos, recarregar, novoProjeto: () => setNovo(true), conversas, recarregarConversas }}>
       <div className={recolhido ? 'chat-app lado-recolhido' : 'chat-app'} data-nivoo-interface="finance-frosted-glass">
         <button type="button" className="mobile-menu-trigger" aria-label={menuMobileAberto ? 'Fechar menu de projetos' : 'Abrir menu de projetos'} aria-expanded={menuMobileAberto} aria-controls="menu-projetos" onClick={() => setMenuMobileAberto(x => !x)}>☰</button>

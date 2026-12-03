@@ -71,10 +71,6 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
   function down(e:PointerEvent<HTMLImageElement>) {
     if(e.button!==0)return;
     e.preventDefault();
-    // The preview is rendered as a screenshot for isolation. Focus a real
-    // local input so a phone opens its native keyboard; the click itself is
-    // still sent to the isolated Chromium page below.
-    entrada.current?.focus({ preventScroll: true });
     const p=posicao(e.clientX,e.clientY);
     if(p){toque.current={...p,px:e.clientX,py:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}
   }
@@ -87,7 +83,12 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
       const r=img.current?.getBoundingClientRect();
       const escala=r?.width?(tamanho==='celular'?390:1366)/r.width:1;
       enviar({tipo:'rolar',x:inicio.x,y:inicio.y,dx:Math.max(-2000,Math.min(2000,dx*escala)),dy:Math.max(-2000,Math.min(2000,dy*escala))});
-    }else enviar({tipo:'clique',...p});
+    }else {
+      // A geometria da imagem muda quando o teclado abre. Use a posição
+      // capturada antes dessa mudança para focar o campo remoto correto.
+      enviar({tipo:'clique',x:inicio.x,y:inicio.y});
+      entrada.current?.focus({ preventScroll: true });
+    }
   }
   useEffect(()=>{
     const el=img.current;if(!el)return;
@@ -124,7 +125,6 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
     <div className="previa-remota-barra">
       <span className="small muted" title="Toque na tela para interagir e usar o teclado do celular.">{imagem?'Prévia':'Conectando…'}</span>
       <button type="button" className="secondary" disabled={!imagem} onClick={()=>enviar({tipo:'voltar'})}>Voltar</button>
-      <button type="button" className="secondary previa-remota-teclado" disabled={!imagem} onClick={()=>entrada.current?.focus({ preventScroll: true })}>Teclado</button>
       <input
         ref={entrada}
         className="previa-remota-entrada"

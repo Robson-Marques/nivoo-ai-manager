@@ -851,6 +851,7 @@ button:focus-visible, a:focus-visible {
   .conversa-topo { background: transparent; }
   .conversa > .painel { box-shadow: none; }
 }
+
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   body { background: var(--bg); }
   .chat-side, .conversa-topo, .painel, .previa-remota, .modal, .cartao, .conta, .editor-modelo > *, .conexao, .msg.ia { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--panel); }
@@ -1122,5 +1123,70 @@ html, body, #root { min-width: 0; }
     background: var(--panel) !important;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
+  }
+}
+
+/* Final mobile layout rule: this must come after the legacy mobile blocks
+   above, otherwise their full-screen preview layer hides the composer. */
+@media (max-width: 900px) {
+  html, body, #root,
+  .nv-app-backdrop,
+  .nv-app-layer,
+  .nv-manager-root {
+    height: var(--nivoo-visual-height, 100dvh);
+    min-height: var(--nivoo-visual-height, 100dvh);
+  }
+
+  .conversa.com-previa {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(240px, 42dvh);
+  }
+
+  .conversa.com-previa > .conversa-col {
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  .conversa.com-previa > .previa {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    z-index: 5;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    border-top: 1px solid var(--line);
+    isolation: isolate;
+    background: #071924;
+  }
+
+  .conversa.com-previa > .previa .previa-barra,
+  .conversa.com-previa > .previa .previa-acoes,
+  .conversa.com-previa > .previa .aviso-sistema {
+    background: #071924;
+  }
+  .conversa.com-previa > .previa select {
+    background: #0b2331;
+    color: #effaff;
+  }
+  .conversa.com-previa > .previa select option {
+    background: #0b2331;
+    color: #effaff;
+  }
+
+  .conversa.com-previa > .previa .previa-corpo,
+  .conversa.com-previa > .previa .previa-remota {
+    min-height: 0;
+  }
+
+  .previa-fechar .mobile-label { display: inline; }
+  .previa-fechar .desktop-label { display: none; }
+
+  .nv-manager-root.chat-typing .conversa.com-previa {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .nv-manager-root.chat-typing .conversa.com-previa > .previa {
+    display: none;
   }
 }

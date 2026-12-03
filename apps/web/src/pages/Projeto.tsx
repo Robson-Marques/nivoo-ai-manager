@@ -1356,13 +1356,20 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
     const t = setInterval(carregar, e?.estado === 'ligando' ? 1500 : 15000);
     return () => clearInterval(t);
   }, [carregar, e?.estado]);
-  const acao = async (qual: 'ligar' | 'desligar') => {
+  const acao = async (qual: 'ligar' | 'desligar', fonteEscolhida?: string) => {
     setErro(null);
     try {
-      setE(await api(`/projects/${projetoId}/previa/${qual}`, 'POST',qual==='ligar'?{jobId:fonte||null}:undefined));
+      setE(await api(`/projects/${projetoId}/previa/${qual}`, 'POST',qual==='ligar'?{jobId:fonteEscolhida ?? fonte ?? null}:undefined));
     } catch (x: any) {
       setErro(x.message);
     }
+  };
+  const selecionarFonte = async (id: string) => {
+    setFonte(id);
+    // A escolha precisa controlar a cópia que está sendo exibida. Antes, o
+    // select mudava só o estado local e exigia um segundo clique que ficava
+    // escondido no conjunto de controles do celular.
+    if (e?.estado === 'no-ar' && id !== (e.sourceJobId ?? '')) await acao('ligar', id);
   };
   const mudarTamanho = (t: 'computador' | 'celular') => {
     setTamanho(t);
@@ -1377,7 +1384,7 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
         <span className={`previa-estado e-${estado}`}>● {estado==='no-ar'&&e?.visualizador?'Servidor iniciado':rotulo[estado] ?? estado}</span>
         {estado === 'no-ar' && e?.mensagem && <span className="muted small previa-origem">{e.mensagem}</span>}
         <span className="previa-acoes">
-          <select aria-label="Versão a visualizar" value={fonte} onChange={x=>setFonte(x.target.value)} disabled={estado==='ligando'}>
+          <select aria-label="Versão a visualizar" value={fonte} onChange={x=>void selecionarFonte(x.target.value)} disabled={estado==='ligando'}>
             <option value="">Versão principal</option>
             {fontes.map(f=><option key={f.id} value={f.id}>{f.status==='BLOQUEADO'?'Inspecionar (bloqueado):':'Avaliar:'} {f.title}</option>)}
             {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Resultado não está mais disponível para inspeção</option>}
@@ -1395,7 +1402,10 @@ function PreviaDoProjeto({ projetoId, onFechar, onPedirIa }: { projetoId: string
             </>
           )}
           {(estado === 'no-ar' || estado === 'ligando') && <button className="secondary" onClick={() => acao('desligar')}>Desligar</button>}
-          <button className="secondary" aria-label="Fechar a prévia" title="Fechar a prévia" onClick={onFechar}>×</button>
+          <button className="secondary previa-fechar" aria-label="Fechar a prévia" title="Fechar a prévia" onClick={onFechar}>
+            <span className="desktop-label">×</span>
+            <span className="mobile-label">Fechar prévia</span>
+          </button>
         </span>
       </div>
       {semEndereco && (
