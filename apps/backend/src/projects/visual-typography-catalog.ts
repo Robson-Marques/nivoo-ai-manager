@@ -68,7 +68,7 @@ export const VISUAL_FONTS:readonly VisualFont[]=[
     "stack": "Inter, system-ui, sans-serif",
     "description": "Leitura de interfaces, formulários e dados.",
     "license": "OFL-1.1",
-    "source": "https://github.com/rsms/inter",
+    "source": "https://github.com/google/fonts/tree/main/ofl/inter",
     "availability": "optional-local"
   },
   {
@@ -96,7 +96,7 @@ export const VISUAL_FONTS:readonly VisualFont[]=[
     "stack": "'IBM Plex Sans', system-ui, sans-serif",
     "description": "Linguagem técnica e profissional.",
     "license": "OFL-1.1",
-    "source": "https://github.com/IBM/plex",
+    "source": "https://github.com/google/fonts/tree/main/ofl/ibmplexsans",
     "availability": "optional-local"
   },
   {
@@ -110,7 +110,7 @@ export const VISUAL_FONTS:readonly VisualFont[]=[
     "stack": "'IBM Plex Serif', Georgia, serif",
     "description": "Hierarquia editorial e institucional.",
     "license": "OFL-1.1",
-    "source": "https://github.com/IBM/plex",
+    "source": "https://github.com/google/fonts/tree/main/ofl/ibmplexserif",
     "availability": "optional-local"
   },
   {
@@ -123,13 +123,18 @@ export const VISUAL_FONTS:readonly VisualFont[]=[
     "stack": "'IBM Plex Mono', ui-monospace, monospace",
     "description": "Código e dados de largura fixa.",
     "license": "OFL-1.1",
-    "source": "https://github.com/IBM/plex",
+    "source": "https://github.com/google/fonts/tree/main/ofl/ibmplexmono",
     "availability": "optional-local"
   }
 ];
 export function installedVisualFonts():VisualFont[]{
   const extra=importedGoogleFonts().map(f=>({id:f.id,name:f.name,category:f.category,roles:f.category==='mono'?['mono'] as const:['heading','body'] as const,stack:f.stack,description:'Família do catálogo Google Fonts instalada localmente.',license:f.license,source:f.source,availability:'optional-local' as const}));
   return [...VISUAL_FONTS,...extra.filter(x=>!VISUAL_FONTS.some(base=>base.id===x.id))];
+}
+/** Google Fonts that can be chosen for a new profile; system stacks remain
+ * valid only as legacy/fallback values and are intentionally omitted here. */
+export function selectableGoogleFonts():VisualFont[]{
+  return installedVisualFonts().filter(font=>font.availability==='optional-local'&&font.source?.startsWith('https://github.com/google/fonts/'));
 }
 export function findVisualFont(id:string):VisualFont|undefined{
   return installedVisualFonts().find(f=>f.id===id);
@@ -138,7 +143,7 @@ export function visualFontSupports(id:string,role:FontRole):boolean{
   return findVisualFont(id)?.roles.includes(role)??false;
 }
 export function visualTypographyCatalog(){
-  return {version:VISUAL_TYPOGRAPHY_CATALOG_VERSION,fonts:installedVisualFonts()};
+  return {version:VISUAL_TYPOGRAPHY_CATALOG_VERSION,fonts:selectableGoogleFonts()};
 }
 /** Somente famílias selecionadas, deduplicadas, sem alternativas ou URLs. */
 export function selectedTypographyContext(fonts:Partial<Record<FontRole,string>>|undefined):string[]{

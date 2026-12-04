@@ -46,7 +46,8 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; ba
 .lg-body { display: grid; grid-template-columns: 220px 1fr; gap: 14px; flex: 1; align-items: start; }
 .lg-side { position: sticky; top: 86px; z-index: 20; }
 .lg-side-inner { display: flex; flex-direction: column; gap: 4px; padding: 14px; }
-.lg-side-inner a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; color: var(--lg-text); text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+.lg-side-inner a, .lg-side-inner button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--lg-text); text-decoration: none; text-align: left; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.lg-side-inner button svg { flex: none; }
 .lg-nav-control { width: 100%; }
 .lg-nav-control .lg-control-inner { padding: 0; }
 .lg-nav-control.active { border-color: color-mix(in srgb, var(--lg-accent) 58%, transparent); background: color-mix(in srgb, var(--lg-accent) 22%, transparent); }

@@ -5,7 +5,7 @@ import { LiquiGlass } from '@liqui-design/glass';
 import { LiquiGlassButton } from './LiquiGlassButton';
 import { api } from './api';
 import { NovoProjeto } from './pages/NovoProjeto';
-import { IconeArquivo, IconeMais } from './Icones';
+import { IconeAnimado, IconeArquivo, IconeMais } from './Icones';
 
 interface Ctx {
   projetos: any[] | null;
@@ -215,11 +215,11 @@ export function Layout() {
         onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDragDestino(null)}}
         onDrop={e=>{e.preventDefault();setDragDestino(null);if(p.id===pid||p.archivedAt)return;try{const data=JSON.parse(e.dataTransfer.getData('application/x-nivoo-conversation'));if(data.projectId===pid&&data.id){const c=conversas?.find(x=>x.id===data.id);if(c)void moverConversa(c,p.id)}}catch{setErroMover('Não foi possível ler a conversa arrastada')}}}>
         <Link to={`/p/${p.id}`} className="proj">{p.name}</Link>
-        <Link to={`/p/${p.id}/studio`} title="Abrir Nivoo Studio — editor de vídeo" aria-label={`Abrir editor de vídeo do projeto ${p.name}`} className="proj-acao">🎬</Link>
+        <Link to={`/p/${p.id}/studio`} title="Abrir Nivoo Studio — editor de vídeo" aria-label={`Abrir editor de vídeo do projeto ${p.name}`} className="proj-acao"><IconeAnimado nome="clapperboard" /></Link>
         <button className="proj-acao" title="Nova conversa" aria-label={`Nova conversa em ${p.name}`} onClick={() => novaConversa(p.id)}>
           <IconeMais />
         </button>
-        <button type="button" className="proj-acao proj-excluir" title="Excluir projeto" aria-label={`Excluir projeto ${p.name}`} onClick={()=>iniciarExclusao(p)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+        <button type="button" className="proj-acao proj-excluir" title="Excluir projeto" aria-label={`Excluir projeto ${p.name}`} onClick={()=>iniciarExclusao(p)}><IconeAnimado nome="trash" tamanho={18} /></button>
       </div>
       {p.id === pid && listaConversas(p.id)}
     </div>
@@ -229,12 +229,12 @@ export function Layout() {
     <div className={`nv-manager-root${digitandoNoChat ? ' chat-typing' : ''}`}>
       <ProjetosCtx.Provider value={{ projetos, recarregar, novoProjeto: () => setNovo(true), conversas, recarregarConversas }}>
       <div className={recolhido ? 'chat-app lado-recolhido' : 'chat-app'} data-nivoo-interface="finance-frosted-glass">
-        <button type="button" className="mobile-menu-trigger" aria-label={menuMobileAberto ? 'Fechar menu de projetos' : 'Abrir menu de projetos'} aria-expanded={menuMobileAberto} aria-controls="menu-projetos" onClick={() => setMenuMobileAberto(x => !x)}>☰</button>
+        <button type="button" className="mobile-menu-trigger" aria-label={menuMobileAberto ? 'Fechar menu de projetos' : 'Abrir menu de projetos'} aria-expanded={menuMobileAberto} aria-controls="menu-projetos" onClick={() => setMenuMobileAberto(x => !x)}><IconeAnimado nome={menuMobileAberto ? 'x' : 'menu'} tamanho={22} /></button>
         {mobile && menuMobileAberto && <button type="button" className="mobile-menu-backdrop" aria-label="Fechar menu de projetos" onClick={() => setMenuMobileAberto(false)} />}
         {recolhido && !mobile ? (
           <LiquiGlass material="auto" profile="squircle" finish="classic" radius={0} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className="chat-side nv-manager-side-glass recolhida" contentClassName="chat-side-content" role="complementary">
-            <button className="lado-botao" title="Mostrar os projetos" aria-label="Mostrar os projetos" onClick={() => setRecolhido(false)}>☰</button>
-            <button className="lado-botao" title="Novo projeto" aria-label="Novo projeto" onClick={() => setNovo(true)}>+</button>
+            <button className="lado-botao" title="Mostrar os projetos" aria-label="Mostrar os projetos" onClick={() => setRecolhido(false)}><IconeAnimado nome="menu" tamanho={18} /></button>
+            <button className="lado-botao" title="Novo projeto" aria-label="Novo projeto" onClick={() => setNovo(true)}><IconeMais /></button>
           </LiquiGlass>
         ) : (
         <LiquiGlass material="auto" profile="squircle" finish="classic" radius={0} frost={0.58} blur={2} refraction={54} bezel={12} dispersion={0} specular={0.66} elevated className={`chat-side nv-manager-side-glass${mobile ? ' mobile-drawer' : ''}${menuMobileAberto ? ' mobile-drawer-aberto' : ''}`} contentClassName="chat-side-content" id="menu-projetos" aria-label="Projetos e conversas" role="complementary" onClick={(e) => {
@@ -243,7 +243,7 @@ export function Layout() {
         }}>
           <div className="lado-topo">
             <Link to="/" className="brand"><Marca tamanho={30} /></Link>
-            <button className="lado-botao" title={mobile ? 'Fechar projetos' : 'Recolher para a esquerda'} aria-label={mobile ? 'Fechar projetos' : 'Recolher a lista de projetos'} onClick={() => mobile ? setMenuMobileAberto(false) : setRecolhido(true)}>‹</button>
+            <button className="lado-botao" title={mobile ? 'Fechar projetos' : 'Recolher para a esquerda'} aria-label={mobile ? 'Fechar projetos' : 'Recolher a lista de projetos'} onClick={() => mobile ? setMenuMobileAberto(false) : setRecolhido(true)}><IconeAnimado nome="chevron-left" /></button>
           </div>
           <LiquiGlassButton glassClassName="novo" onClick={() => setNovo(true)}>+ Novo projeto</LiquiGlassButton>
           <nav className="proj-list">
@@ -265,7 +265,7 @@ export function Layout() {
             <button className="side-botao" onClick={() => setVerArquivados(true)}>
               <IconeArquivo /> Arquivados
             </button>
-            <NavLink to="/studio">🎬 Nivoo Studio</NavLink>
+            <NavLink to="/studio"><IconeAnimado nome="clapperboard" /> Nivoo Studio</NavLink>
             <NavLink to="/agentes">Agentes</NavLink>
             <NavLink to="/contas">Conexões</NavLink>
             <NavLink to="/diagnostico">Diagnóstico</NavLink>
@@ -347,7 +347,7 @@ function ItemConversa({ c, pid, ativa, onAcao, onMover }: { c: any; pid: string;
   return (
     <div className={`conversa-item${ativa ? ' on' : ''}`} draggable onDragStart={e=>{e.dataTransfer.setData('application/x-nivoo-conversation',JSON.stringify({id:c.id,projectId:pid}));e.dataTransfer.setData('text/plain',c.title);e.dataTransfer.effectAllowed='move'}} title="Arraste para outro projeto ou use ⋯ → Mover para projeto">
       <Link to={`/p/${pid}/c/${c.id}`} title={c.title}>{c.title}</Link>
-      <button className="mais" aria-label={`Opções da conversa ${c.title}`} onClick={() => setMenu(!menu)}>⋯</button>
+      <button className="mais" aria-label={`Opções da conversa ${c.title}`} onClick={() => setMenu(!menu)}><IconeAnimado nome="ellipsis" /></button>
       {menu && (
         <div className="menu-conversa" onMouseLeave={() => setMenu(false)}>
           <button onClick={() => { setMenu(false); onAcao(c, 'renomear'); }}>Renomear</button>

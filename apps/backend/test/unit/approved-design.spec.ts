@@ -9,6 +9,8 @@ describe('Módulo de design aprovado',()=>{
     const d=approvedDesign(profile,7)!;
     expect(d.profile.glassVariantId).toBe('crystal-glass');
     expect(d.material.id).toBe('crystal-glass');
+    expect(d.engine.name).toBe('liqui-official-kernel');
+    expect(d.material.optics.frost).toBeGreaterThan(0);
     expect(d.material.tintOpacity).toBeGreaterThan(0);
     expect(d.colors.light.accent).toBe('#8B5CF6');
     expect(d.colors.dark.accent).toBe('#C084FC');
@@ -25,6 +27,10 @@ describe('Módulo de design aprovado',()=>{
     expect(source).toContain("import './engine/glass.css';");
     expect(source).toContain('--nv-scene-base');
     expect(source).toContain('variant={approvedDesign.profile.glassVariantId}');
+    expect(source).toContain('optics={approvedDesign.material.optics}');
+    expect(source).toContain('themeTokens={themeTokens}');
+    expect(source).toContain('toLiquiTokens(colors,scene)');
+    expect(source).toContain('color-mix(in srgb');
     expect(source).toContain('data-nivoo-profile-revision={approvedDesign.revision}');
   });
   it('encaminha o estilo persistido para alterações de frontend, não de backend',()=>{
@@ -42,7 +48,18 @@ describe('Módulo de design aprovado',()=>{
   it('leva a opacidade escolhida para o design aprovado e seu adapter',()=>{
     const d=approvedDesign({...profile,glassOpacity:.21},7)!;
     expect(d.material.tintOpacity).toBe(.21);
-    expect(approvedDesignSource(d)).toContain('--nv-glass-tint-opacity');
+    const source=approvedDesignSource(d);
+    expect(source).toContain('const opacity=approvedDesign.material.tintOpacity');
+    expect(source).toContain('themeTokens={themeTokens}');
+    expect(source).toContain('Math.max(opacity,floor)');
+  });
+  it('combina a óptica da variante com a composição selecionada',()=>{
+    const prism=approvedDesign({...profile,glassVariantId:'prism-glass',glassCompositionId:'glossy-dark'},7)!;
+    expect(prism.material.optics.dispersion).toBe(.35);
+    expect(prism.material.optics.frost).toBe(.3);
+    expect(prism.material.optics.specular).toBe(1);
+    expect(prism.composition.componentKit).toBe('glossy-dark-controls');
+    expect(approvedDesignSource(prism)).toContain('optics={approvedDesign.material.optics}');
   });
   it('materializa o adaptador, o motor, as fontes e licenças juntos',()=>{
     const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'nivoo-design-'));

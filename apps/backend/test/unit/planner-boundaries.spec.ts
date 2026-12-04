@@ -52,6 +52,13 @@ describe('Fronteiras do planejador', () => {
     expect(prompt).toContain('não apresente como validado');
     expect(prompt).not.toContain('Ex.: "npm install && npm test && npm run build"');
   });
+  it('aplica Liquid Glass, Google Fonts e Animate UI aos projetos web',()=>{
+    const prompt=plannerRules({media:false,softwareInterface:true,paidVideo:false,paidImage:false}).join('\n');
+    expect(prompt).toContain('ofereça somente Liquid Glass');
+    expect(prompt).toContain('catálogo Google Fonts');
+    expect(prompt).toContain('componentes animados oficiais do Animate UI');
+    expect(prompt).toContain('Não gere fundos raster por IA nesta fase');
+  });
   it('mantém mídia local sem Gemini',async()=>{
     const registry={has:jest.fn(()=>false),status:jest.fn()};
     const c=await selectPlannerCapabilities({template:'design-video'},registry as any);

@@ -9,16 +9,18 @@
     "preview": "vite preview"
   },
   "devDependencies": {
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "5.6",
     "vite": "^6.0.7"
   },
   "dependencies": {
-    "@liqui-design/glass": "^0.8.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
+    "@animate-ui/react": "2.4.6",
+    "@liqui-design/glass": "0.8.0",
+    "motion": "14.14.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-router-dom": "^6.28.0"
   }
 }

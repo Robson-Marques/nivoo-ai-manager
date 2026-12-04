@@ -37,7 +37,8 @@ describe('Liquid Glass Nivoo',()=>{
     expect(liquidGlassContext('planner','Refração SVG').join('\n')).toContain('No plano');
     expect(liquidGlassContext('execution','Refração SVG').join('\n')).toContain('Na etapa atual');
     expect(liquidGlassContext('execution','Contraste').join('\n')).not.toContain('- Refração:');
-    expect(LIQUID_GLASS_SKILL.body).toContain('WebGL');
+    expect(LIQUID_GLASS_SKILL.body).toContain('kernel');
+    expect(LIQUID_GLASS_SKILL.body).not.toContain('somente CSS/DOM');
   });
   it('valida escolha persistida, coopera com frontend e exclui mídia/executor',()=>{
     const base={phase:'planner' as const,media:false,software:true,text:'Criar dashboard'};

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { IconeAnimado } from '../Icones';
 import './VideoStudio.css';
 
 type Production={id:string;title:string;createdAt:string;updatedAt:string};
@@ -33,14 +34,14 @@ export function StudioHome(){
     finally{setRenaming(null)}
   };
   return <section className="studio studio-home">
-    <header className="studio-head"><div><h2>🎬 Nivoo Studio</h2><span>Produção audiovisual independente dos projetos de conversa</span></div>
-      <button disabled={creating} onClick={create}>+ Novo projeto de vídeo</button></header>
+    <header className="studio-head"><div><h2><IconeAnimado nome="clapperboard" /> Nivoo Studio</h2><span>Produção audiovisual independente dos projetos de conversa</span></div>
+      <button disabled={creating} onClick={create}><IconeAnimado nome="plus" /> Novo projeto de vídeo</button></header>
     {error&&<p className="studio-error">{error}</p>}
     <div className="studio-home-grid">
       {items.map(p=><div key={p.id} className="studio-home-item">
-        <strong>🎞 {p.title}</strong><small>Atualizado em {new Date(p.updatedAt).toLocaleDateString('pt-BR')}</small>
+        <strong><IconeAnimado nome="clapperboard" /> {p.title}</strong><small>Atualizado em {new Date(p.updatedAt).toLocaleDateString('pt-BR')}</small>
         <div className="studio-home-actions">
-          <Link to={'/studio/'+p.id}>Abrir editor →</Link>
+          <Link to={'/studio/'+p.id}>Abrir editor <IconeAnimado nome="arrow-right" /></Link>
           <button disabled={renaming===p.id} onClick={()=>rename(p)}>Renomear</button>
         </div>
       </div>)}

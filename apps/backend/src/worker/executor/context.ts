@@ -37,6 +37,7 @@ import { writeEgmHandoff,egmPlanningReferences,egmLiteReference } from '../../sp
 import { routeEgm,executionChecklist,renderExecutionChecklist,captureEgmBaseline,previousEgmBaseline } from '../../specialties/software/egm/lite-routing';
 import { previousSessions,stageCard,writeStageCard } from './stage-card';
 import { softwareInterfaceEnabled } from '../../specialties/scope';
+import { studioKnowledgeContext } from '../../knowledge/studio-retrieval';
 
 /** Context assembly for agents, separate from provider execution and job state. */
 export async function buildExecutionContext(prisma:PrismaService,workspace:WorkspaceService,job: Job, step: Step, profileText: string, worktree?: string): Promise<{ text: string; stats: ContextStats }> {
@@ -107,6 +108,11 @@ export async function buildExecutionContext(prisma:PrismaService,workspace:Works
     const guidance=skillContext(skills,worktree);
     if(guidance.length)add('skills',guidance);
     for(const section of softwareEngineeringSections(skills,{phase:'execution',text:task,worktree,testDbConfigured:bancoDeTesteDisponivel,previousError}))add(section.key,section.lines);
+    if(vinculo?.area?.template==='studio-workflow'){
+      const relevant=[objective?.text??'',task].join('\n');
+      const retrieved=studioKnowledgeContext(worktree,relevant,'execution');
+      if(retrieved.length)add('conhecimento-recuperado',retrieved);
+    }
     if(worktree&&skillIds.includes('codigo')&&!etapaMidia&&!nativeImage&&step.key!==RULE_REVIEW_STEP){
       const handoff=writeEgmHandoff(worktree,{approved,objective,steps,criteria});
       if(handoff.route==='design')egmPlanningReferences(worktree);
@@ -139,7 +145,7 @@ export async function buildExecutionContext(prisma:PrismaService,workspace:Works
         '## Inventário de adoção Liquid Glass — formato fechado',
         'O formato EXATO do arquivo '+glassAdoption.manifest+' (conferido pela verificação "mapa-de-adocao"), com o schema e a lista fechada de nomes oficiais aceitos, está em contexto/adocao-liquid-glass/FORMATO.md. Leia esse arquivo e siga-o à risca.',
         'Esqueleto: { "artifact":"liquid-glass", "source":"'+glassAdoption.source+'", "revision":"'+glassAdoption.revision+'", "families":[ {"id":"<familia>","callsites":["<arquivo-consumidor>"],"components":["<componente-oficial>"]} ] }.',
-        '"components" aceita só o nome approved-design.tsx e ele precisa ser importado por um callsite real da família. O engine CSS/DOM é dependência interna do adaptador; não declare registry óptico nem invente campos ou nomes. O Nivoo confere os imports reais.',
+        '"components" aceita só o nome approved-design.tsx e ele precisa ser importado por um callsite real da família. engine/nivoo.tsx é adaptador do kernel oficial instalado no app; a refração por Canvas e filtros SVG é interna e suportada. Não declare componentes do registry que não foram materializados nem invente campos. Confira a dependência, versão, imports e callsites reais.',
       ]);
     }
     const adoptsGlass=criteria.some(c=>adoptionOf(c.config)?.artifact==='liquid-glass');
@@ -149,7 +155,8 @@ export async function buildExecutionContext(prisma:PrismaService,workspace:Works
         add('fontes-visuais',visualFontAssetsContext(visual.profile,worktree));
         if(adoptsGlass&&!skillIds.includes('software-liquid-glass'))add('pacote-adocao-original',[...liquidGlassTemplateContext(worktree),...liquidGlassComponentsContext(worktree)]);
       }
-      if((adoptsGlass||skillIds.includes('software-liquid-glass'))&&worktree)add('esqueleto-liquid-glass',liquidGlassStarterContext(worktree));
+      const existingApp=worktree&&['src','app','pages','frontend/src','apps/web/src'].some(rel=>fs.existsSync(path.join(worktree,rel)));
+      if((adoptsGlass||skillIds.includes('software-liquid-glass'))&&worktree&&!existingApp)add('esqueleto-liquid-glass',liquidGlassStarterContext(worktree));
     }
     if(worktree){
       writeStageCard(worktree,stageCard(step,steps,priorAttempts,checkpoint,stepCheckpoint));

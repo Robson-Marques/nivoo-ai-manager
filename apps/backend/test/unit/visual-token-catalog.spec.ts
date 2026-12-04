@@ -1,4 +1,4 @@
-import { VISUAL_PALETTES,VISUAL_DENSITIES,STYLE_FOUNDATIONS,contrastRatio,findVisualPalette,visualTokenCatalog,selectedTokenContext } from '../../src/projects/visual-token-catalog';
+import { VISUAL_PALETTES,VISUAL_DENSITIES,STYLE_FOUNDATIONS,contrastRatio,findVisualPalette,visualTokenCatalog,selectedTokenContext,resolveVisualPalette } from '../../src/projects/visual-token-catalog';
 import { VISUAL_STYLES } from '../../src/projects/visual-style-catalog';
 import { parseVisualProfileUpdate,visualProfileContext } from '../../src/projects/visual-profile';
 
@@ -27,6 +27,15 @@ describe('Design tokens Nivoo',()=>{
         for(const fg of [t.controlBorder,t.focus])expect(contrastRatio(fg,bg)).toBeGreaterThanOrEqual(3);
       }
       expect(contrastRatio(t.accent,t.onAccent)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+  it('deriva foco e texto legíveis ao personalizar cor de destaque',()=>{
+    const base=VISUAL_PALETTES.find(p=>p.id==='emerald')!;
+    for(const p of [resolveVisualPalette(base,'#00B77B'),resolveVisualPalette(base,undefined,{control:'#00B77B'})]){
+      for(const t of [p.light,p.dark]){
+        expect(contrastRatio(t.accent,t.onAccent)).toBeGreaterThanOrEqual(4.5);
+        for(const bg of [t.background,t.surface,t.surfaceRaised])expect(contrastRatio(t.focus,bg)).toBeGreaterThanOrEqual(3);
+      }
     }
   });
   it('carrega somente paleta, tema e densidade escolhidos',()=>{

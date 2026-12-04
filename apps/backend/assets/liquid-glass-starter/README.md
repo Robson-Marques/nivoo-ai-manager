@@ -6,6 +6,10 @@ login, shell, dashboard, lista e formulário usando o kernel oficial
 `LiquiThemeProvider`. O código do produto continua local; o pacote oficial é a
 única implementação de material usada pelo starter.
 
+O runtime usa React 19.3.1. Para ícones de interface, use os componentes animados
+do registry oficial Animate UI e Motion já incluídos nas dependências; copie
+somente os ícones usados pelos callsites e respeite movimento reduzido.
+
 ## Como usar
 
 1. Copie os arquivos para a raiz do projeto e mantenha o perfil aprovado em
@@ -31,6 +35,12 @@ login, shell, dashboard, lista e formulário usando o kernel oficial
 
 - `src/App.tsx` — raiz com `LiquiBackdrop`, shell, navegação persistente e
   wrappers oficiais de superfície/controle.
+- `src/IconeAnimado.tsx` e `src/components/animate-ui/icons/` — adapter e
+  ícones usados pela navegação, copiados do registry oficial Animate UI.
 - `src/screens/Login.tsx` — login usando o mesmo material.
 - `src/screens/Workspace.tsx` — dashboard, lista e formulário com dados de
   demonstração para substituir pelos reais.
+
+`MotionConfig` aplica a preferência de movimento reduzido do dispositivo aos
+ícones. Ao adicionar outro símbolo, copie seu source file correspondente do
+registry Animate UI e importe-o pelo adapter; não desenhe SVGs nem use glifos.

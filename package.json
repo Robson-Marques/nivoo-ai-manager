@@ -11,5 +11,13 @@
     "dev:worker": "npm run start:worker -w apps/backend",
     "dev:web": "npm run dev -w apps/web",
     "test": "npm test -w apps/backend"
+  },
+  "overrides": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

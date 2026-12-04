@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useProjetos } from '../Layout';
 import { api, apiBlob, nomeUsuario } from '../api';
 import { EditorDeRegras, Materiais, SeletorModelo } from '../Pecas';
+import { IconeAnimado } from '../Icones';
 
 const ESTADO: Record<string, string> = { PENDENTE: 'na fila', EXECUTANDO: 'trabalhando', AGUARDANDO_RECURSO: 'esperando a IA', AGUARDANDO_APROVACAO: 'esperando sua confirmação' };
 
@@ -436,13 +437,13 @@ function VariaveisDaConferencia({ projeto }: { projeto: any }) {
           {dados.variaveis.map((n) => (
             <span key={n} className="confenv-chip">
               <code>{n}</code> <span className="muted small">guardado</span>
-              <button type="button" className="link perigo" aria-label={`Apagar ${n}`} onClick={() => apagar(n)}>×</button>
+              <button type="button" className="link perigo" aria-label={`Apagar ${n}`} onClick={() => apagar(n)}><IconeAnimado nome="x" tamanho={14} /></button>
             </span>
           ))}
           {dados.doGit.map((v) => (
             <span key={v.nome} className="confenv-chip">
               <code>{v.nome}</code> <span className="muted small">token da {v.conta}</span>
-              <button type="button" className="link perigo" aria-label={`Apagar ${v.nome}`} onClick={() => apagar(v.nome)}>×</button>
+              <button type="button" className="link perigo" aria-label={`Apagar ${v.nome}`} onClick={() => apagar(v.nome)}><IconeAnimado nome="x" tamanho={14} /></button>
             </span>
           ))}
         </div>

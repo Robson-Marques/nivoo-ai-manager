@@ -27,12 +27,12 @@ describe('API — perfil visual de projeto',()=>{
   });
   it('expõe o contrato local Liquid Glass sem alterar projetos',async()=>{
     const result=(await h.http().get('/api/projects/visual-templates/liquid-glass').expect(200)).body;
-    expect(result.id).toBe('liquid-glass');expect(result.version).toBe(3);expect(result.engine).toBe('static-css-dom');
+    expect(result.id).toBe('liquid-glass');expect(result.version).toBe(5);expect(result.engine).toBe('liqui-official-kernel');
     expect(result.files.map((f:any)=>f.name)).toEqual(['README.md','engine/nivoo.tsx','engine/glass.css']);
   });
   it('expõe famílias sem registry óptico',async()=>{
     const result=(await h.http().get('/api/projects/visual-templates/liquid-glass/components').expect(200)).body;
-    expect(result.version).toBe(4);expect(result.requires).toEqual({id:'liquid-glass',version:3});
+    expect(result.version).toBe(4);expect(result.requires).toEqual({id:'liquid-glass',version:5});
     expect(result.components).toHaveLength(38);
     expect(result.files.map((f:any)=>f.name)).toEqual(['components.md','components.json']);
   });

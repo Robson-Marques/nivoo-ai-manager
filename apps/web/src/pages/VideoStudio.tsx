@@ -6,6 +6,7 @@ import { StudioWaveform } from './StudioWaveform';
 import { StudioFilmstrip } from './StudioFilmstrip';
 import { StudioTransitionDemo } from './StudioTransitionDemo';
 import { NvidiaImagemStudio } from './NvidiaImagemStudio';
+import { IconeAnimado } from '../Icones';
 
 type Media = { caminho:string; nome:string; bytes:number; pasta:string; roteiro?:boolean };
 type TransitionType=string;
@@ -1616,19 +1617,19 @@ export function VideoStudio() {
           <label className="studio-upload">+ Importar mídias<input ref={inputRef} type="file" multiple hidden accept="video/*,audio/*,image/png,image/jpeg,image/webp" onChange={e=>upload(e.target.files)} /></label>
           <NvidiaImagemStudio projetoId={pid} onImport={importarImagemNvidia} />
           {busy&&progress>0&&<small>Enviando {progress}%</small>}
-          <button className="studio-section-toggle" type="button" aria-expanded={libraryOpen.videos} onClick={()=>toggleLibrary('videos')} title="Mostrar ou ocultar vídeos"><span>🎞 Vídeos <small>{mediaVideo.length}</small></span><span>{libraryOpen.videos?'▾':'▸'}</span></button>
+          <button className="studio-section-toggle" type="button" aria-expanded={libraryOpen.videos} onClick={()=>toggleLibrary('videos')} title="Mostrar ou ocultar vídeos"><span><IconeAnimado nome="clapperboard" /> Vídeos <small>{mediaVideo.length}</small></span><IconeAnimado nome={libraryOpen.videos?'chevron-up':'chevron-down'} /></button>
           {libraryOpen.videos&&<div className="studio-section-contents">{mediaVideo.map(m=><div className="studio-media-row" key={m.caminho}>
-            <button className="studio-media-add" title={'Adicionar '+m.nome} onClick={()=>append(m)}>＋ <span>{m.nome}</span></button>
-            {m.pasta==='entrada'&&<button className="studio-media-delete" disabled={busy} title={'Excluir '+m.nome+' do projeto'} aria-label={'Excluir vídeo '+m.nome} onClick={()=>removeMedia(m)}>✕</button>}
+            <button className="studio-media-add" title={'Adicionar '+m.nome} onClick={()=>append(m)}><IconeAnimado nome="plus" /> <span>{m.nome}</span></button>
+            {m.pasta==='entrada'&&<button className="studio-media-delete" disabled={busy} title={'Excluir '+m.nome+' do projeto'} aria-label={'Excluir vídeo '+m.nome} onClick={()=>removeMedia(m)}><IconeAnimado nome="x" /></button>}
           </div>)}</div>}
-          <button className="studio-section-toggle" type="button" aria-expanded={libraryOpen.images} onClick={()=>toggleLibrary('images')} title="Mostrar ou ocultar imagens"><span>▧ Imagens <small>{mediaImage.length}</small></span><span>{libraryOpen.images?'▾':'▸'}</span></button>
+          <button className="studio-section-toggle" type="button" aria-expanded={libraryOpen.images} onClick={()=>toggleLibrary('images')} title="Mostrar ou ocultar imagens"><span>Imagens <small>{mediaImage.length}</small></span><IconeAnimado nome={libraryOpen.images?'chevron-up':'chevron-down'} /></button>
           {libraryOpen.images&&<div className="studio-section-contents">{mediaImage.map(m=><div className="studio-media-row" key={m.caminho}>
             <span className="studio-media-filename" title={m.nome}>{m.nome}</span>
-            <button className="studio-media-mini" title={'Adicionar imagem '+m.nome} aria-label={'Adicionar imagem '+m.nome} onClick={()=>addImage(m)}>＋</button>
+            <button className="studio-media-mini" title={'Adicionar imagem '+m.nome} aria-label={'Adicionar imagem '+m.nome} onClick={()=>addImage(m)}><IconeAnimado nome="plus" /></button>
           </div>)}</div>}
-          {standalone&&<><button className="studio-section-toggle" type="button" aria-expanded={libraryOpen.narration} onClick={()=>toggleLibrary('narration')} title="Abrir ferramenta de narração"><span>🎙 Criar voz</span><span>{libraryOpen.narration?'▾':'▸'}</span></button>
+          {standalone&&<><button className="studio-section-toggle" type="button" aria-expanded={libraryOpen.narration} onClick={()=>toggleLibrary('narration')} title="Abrir ferramenta de narração"><span><IconeAnimado nome="mic" /> Criar voz</span><IconeAnimado nome={libraryOpen.narration?'chevron-up':'chevron-down'} /></button>
           {libraryOpen.narration&&<div className="studio-narration">
-            <h4>🎙 Criar narração com Kokoro</h4>
+            <h4><IconeAnimado nome="mic" /> Criar narração com Kokoro</h4>
             <textarea aria-label="Roteiro da narração" placeholder="Cole ou escreva o texto que será narrado…" value={script} onChange={e=>setScript(e.target.value)} rows={4} maxLength={5000}/>
             <select aria-label="Voz da narração" value={voice} onChange={e=>setVoice(e.target.value)}>
               <option value="pf_dora">Dora · Feminina</option>
@@ -1649,13 +1650,13 @@ export function VideoStudio() {
           {libraryOpen.audios&&<div className="studio-section-contents">{mediaAudio.map(m=><div key={m.caminho} className="studio-audio-source">
             <div className="studio-audio-heading">
               <span className="studio-audio-name" title={m.nome}>{m.nome}</span>
-              {m.pasta==='entrada'&&<button className="studio-audio-delete" disabled={busy} title={'Excluir '+m.nome+' da biblioteca'} aria-label={'Excluir áudio '+m.nome} onClick={()=>removeMedia(m)}>✕</button>}
+              {m.pasta==='entrada'&&<button className="studio-audio-delete" disabled={busy} title={'Excluir '+m.nome+' da biblioteca'} aria-label={'Excluir áudio '+m.nome} onClick={()=>removeMedia(m)}><IconeAnimado nome="x" /></button>}
             </div>
             <div className="studio-audio-actions">
-              <button className="studio-audio-icon-button" type="button" aria-label={previewing===m.caminho?'Parar áudio '+m.nome:'Ouvir áudio '+m.nome} title={previewing===m.caminho?'Parar prévia':'Ouvir áudio'} onClick={()=>previewAudio(m)}>{previewing===m.caminho?'■':'▶'}</button>
-              {standalone&&m.roteiro&&<button className="studio-audio-icon-button" type="button" aria-label={'Carregar roteiro de '+m.nome} title="Carregar roteiro" onClick={()=>loadScript(m)}>✎</button>}
-              <button className="studio-audio-icon-button" type="button" aria-label={'Adicionar '+m.nome+' à faixa de voz'} disabled={project.soundtrack?.source===m.caminho} onClick={()=>addAudio(m)} title={project.soundtrack?.source===m.caminho?'Este áudio já é uma trilha':'Adicionar à voz'}>🎙</button>
-              <button className="studio-audio-icon-button" type="button" aria-label={'Usar '+m.nome+' como trilha musical'} onClick={()=>{mutate(p=>({...p,audioTracks:(p.audioTracks??[]).filter(a=>a.source!==m.caminho),soundtrack:{source:m.caminho,volume:.24}}));setSelected(null);setTab('audio');}} title="Adicionar à trilha musical">♫</button>
+              <button className="studio-audio-icon-button" type="button" aria-label={previewing===m.caminho?'Parar áudio '+m.nome:'Ouvir áudio '+m.nome} title={previewing===m.caminho?'Parar prévia':'Ouvir áudio'} onClick={()=>previewAudio(m)}><IconeAnimado nome={previewing===m.caminho?'power':'signal'} /></button>
+              {standalone&&m.roteiro&&<button className="studio-audio-icon-button" type="button" aria-label={'Carregar roteiro de '+m.nome} title="Carregar roteiro" onClick={()=>loadScript(m)}><IconeAnimado nome="pencil" /></button>}
+              <button className="studio-audio-icon-button" type="button" aria-label={'Adicionar '+m.nome+' à faixa de voz'} disabled={project.soundtrack?.source===m.caminho} onClick={()=>addAudio(m)} title={project.soundtrack?.source===m.caminho?'Este áudio já é uma trilha':'Adicionar à voz'}><IconeAnimado nome="mic" /></button>
+              <button className="studio-audio-icon-button" type="button" aria-label={'Usar '+m.nome+' como trilha musical'} onClick={()=>{mutate(p=>({...p,audioTracks:(p.audioTracks??[]).filter(a=>a.source!==m.caminho),soundtrack:{source:m.caminho,volume:.24}}));setSelected(null);setTab('audio');}} title="Adicionar à trilha musical"><IconeAnimado nome="signal" /></button>
             </div>
           </div>)}</div>}
           <button className="studio-section-toggle" type="button" aria-expanded={libraryOpen.edits} onClick={()=>toggleLibrary('edits')} title="Mostrar ou ocultar edições"><span>▤ Edições <small>{list.length}</small></span><span>{libraryOpen.edits?'▾':'▸'}</span></button>
@@ -1709,14 +1710,14 @@ export function VideoStudio() {
               <label>Volume<input aria-label="Volume do corte" type="number" min="0" max="2" step=".1" value={selectedClip.volume??1} onChange={e=>updateClip('volume',e.target.value)}/></label>
             </div>
             <div className="studio-clip-tools" role="group" aria-label="Edição do corte selecionado">
-              <button type="button" title="Dividir no cursor" aria-label="Dividir no cursor" onClick={()=>split()}>✂</button>
-              <button type="button" title="Manter somente antes do cursor" aria-label="Manter somente antes do cursor" onClick={()=>keepSide('before')}>◧</button>
-              <button type="button" title="Manter somente depois do cursor" aria-label="Manter somente depois do cursor" onClick={()=>keepSide('after')}>◨</button>
-              <button type="button" title="Duplicar clipe" aria-label="Duplicar clipe" onClick={duplicateClip}>⧉</button>
-              <button type="button" title="Estender último quadro até o fim da narração" aria-label="Estender último quadro até o fim da narração" onClick={extendEnding}>▣</button>
-              <button type="button" title="Mover clipe para a esquerda" aria-label="Mover clipe para a esquerda" onClick={()=>move(selectedClip.id,-1)}>←</button>
-              <button type="button" title="Mover clipe para a direita" aria-label="Mover clipe para a direita" onClick={()=>move(selectedClip.id,1)}>→</button>
-              <button type="button" className="studio-clip-remove" title="Remover corte selecionado" aria-label="Remover corte selecionado" onClick={remove}>×</button>
+              <button type="button" title="Dividir no cursor" aria-label="Dividir no cursor" onClick={()=>split()}><IconeAnimado nome="scissors" /></button>
+              <button type="button" title="Manter somente antes do cursor" aria-label="Manter somente antes do cursor" onClick={()=>keepSide('before')}><IconeAnimado nome="arrow-left" /></button>
+              <button type="button" title="Manter somente depois do cursor" aria-label="Manter somente depois do cursor" onClick={()=>keepSide('after')}><IconeAnimado nome="arrow-right" /></button>
+              <button type="button" title="Duplicar clipe" aria-label="Duplicar clipe" onClick={duplicateClip}><IconeAnimado nome="copy" /></button>
+              <button type="button" title="Estender último quadro até o fim da narração" aria-label="Estender último quadro até o fim da narração" onClick={extendEnding}>Fim</button>
+              <button type="button" title="Mover clipe para a esquerda" aria-label="Mover clipe para a esquerda" onClick={()=>move(selectedClip.id,-1)}><IconeAnimado nome="arrow-left" /></button>
+              <button type="button" title="Mover clipe para a direita" aria-label="Mover clipe para a direita" onClick={()=>move(selectedClip.id,1)}><IconeAnimado nome="arrow-right" /></button>
+              <button type="button" className="studio-clip-remove" title="Remover corte selecionado" aria-label="Remover corte selecionado" onClick={remove}><IconeAnimado nome="x" /></button>
             </div>
             <span className="studio-clip-hint">Passe o mouse ou use Tab para ver as ações.</span>
           </div>}
@@ -1731,13 +1732,13 @@ export function VideoStudio() {
             <label>Animação <select value={selectedAsset.animation||'fade'} onChange={e=>updateAsset('animation',e.target.value)}>
               <option value="fade">Fade</option><option value="slide">Slide lateral</option><option value="none">Sem animação</option>
             </select></label><button onClick={remove}>Remover imagem</button></>}</div>}
-          {tab==='audio'&&<div className="studio-fields">{selectedAudio&&<><h4>Faixa de áudio selecionada</h4>{(['start','end','offset','volume','fadeIn','fadeOut'] as const).map(k=><label key={k}>{ {start:'Início no arquivo',end:'Fim no arquivo',offset:'Posição na timeline',volume:'Volume',fadeIn:'Fade de entrada (s)',fadeOut:'Fade de saída (s)'}[k]}<input type="number" min="0" step=".01" value={selectedAudio[k]??0} onChange={e=>updateAudio(k,e.target.value)}/></label>)}<button onClick={extendEnding} title="Congelar o último quadro até a narração terminar">❄ Ajustar vídeo à voz</button><button onClick={splitNarration}>✂ Dividir voz no cursor</button><button onClick={duplicateNarration}>Duplicar voz em sequência</button><button disabled={selectedAudio.offset===0} onClick={()=>mutate(p=>({...p,audioTracks:(p.audioTracks??[]).map(a=>a.id===selected?{...a,offset:0,end:Math.min(a.end,total)}:a)}))}>Alinhar voz ao início (00:00)</button><button onClick={remove}>Excluir segmento da voz</button></>}{project.soundtrack?<><p>Trilha: {mediaName(project.soundtrack.source)}</p><label>Volume da trilha <input type="range" min="0" max="2" step=".01" value={project.soundtrack.volume} onChange={e=>mutate(p=>({...p,soundtrack:p.soundtrack?{...p.soundtrack,volume:Number(e.target.value)}:null}))}/></label><button onClick={()=>mutate(p=>({...p,soundtrack:null}))}>Remover trilha</button></>:<p>Escolha um áudio da biblioteca para adicionar uma trilha.</p>}</div>}
+          {tab==='audio'&&<div className="studio-fields">{selectedAudio&&<><h4>Faixa de áudio selecionada</h4>{(['start','end','offset','volume','fadeIn','fadeOut'] as const).map(k=><label key={k}>{ {start:'Início no arquivo',end:'Fim no arquivo',offset:'Posição na timeline',volume:'Volume',fadeIn:'Fade de entrada (s)',fadeOut:'Fade de saída (s)'}[k]}<input type="number" min="0" step=".01" value={selectedAudio[k]??0} onChange={e=>updateAudio(k,e.target.value)}/></label>)}<button onClick={extendEnding} title="Congelar o último quadro até a narração terminar">Ajustar vídeo à voz</button><button onClick={splitNarration}><IconeAnimado nome="scissors" /> Dividir voz no cursor</button><button onClick={duplicateNarration}>Duplicar voz em sequência</button><button disabled={selectedAudio.offset===0} onClick={()=>mutate(p=>({...p,audioTracks:(p.audioTracks??[]).map(a=>a.id===selected?{...a,offset:0,end:Math.min(a.end,total)}:a)}))}>Alinhar voz ao início (00:00)</button><button onClick={remove}>Excluir segmento da voz</button></>}{project.soundtrack?<><p>Trilha: {mediaName(project.soundtrack.source)}</p><label>Volume da trilha <input type="range" min="0" max="2" step=".01" value={project.soundtrack.volume} onChange={e=>mutate(p=>({...p,soundtrack:p.soundtrack?{...p.soundtrack,volume:Number(e.target.value)}:null}))}/></label><button onClick={()=>mutate(p=>({...p,soundtrack:null}))}>Remover trilha</button></>:<p>Escolha um áudio da biblioteca para adicionar uma trilha.</p>}</div>}
           {tab==='protected'&&<div className="studio-fields"><button disabled={zoneDraft.state==='running'||dirty} onClick={detectZones}>Detectar rostos e textos localmente</button>{zoneDraft.state==='running'&&<p>Analisando quadros das cenas…</p>}{zoneDraft.state==='failed'&&<p className="studio-error">{zoneDraft.error}</p>}{zoneDraft.state==='draft'&&<><p>{zoneDraft.regions?.length??0} regiões sugeridas. {zoneDraft.warning}</p><button disabled={!(zoneDraft.regions?.length)} onClick={applyZones}>Aplicar regiões detectadas</button><button onClick={()=>setZoneDraft({state:'idle'})}>Descartar detecção</button></>}<button onClick={addZone}>+ Proteger uma região</button><p>Regiões marcadas ficam bloqueadas para legendas e imagens sobrepostas.</p>{(project.protectedZones??[]).map(z=><button key={z.id} onClick={()=>setSelected(z.id)}>{z.label}</button>)}{selectedZone&&<><label>Nome <input value={selectedZone.label} onChange={e=>updateZone('label',e.target.value)}/></label>{(['start','end','x','y','w','h'] as const).map(k=><label key={k}>{k}<input type="number" step=".01" value={selectedZone[k]} onChange={e=>updateZone(k,e.target.value)}/></label>)}<button onClick={remove}>Remover proteção</button></>}</div>}
           <details className="studio-ai studio-ai-collapsible">
-            <summary title="Mostrar ou ocultar ferramentas de inteligência artificial">✦ Assistente de IA</summary>
+            <summary title="Mostrar ou ocultar ferramentas de inteligência artificial"><IconeAnimado nome="star" /> Assistente de IA</summary>
             <div className="studio-ai-content">
             <button disabled={aligning.state==='running'} onClick={gerarLegendas}>Gerar legendas pela narração</button>
-            <button disabled={aiDraft.state==='running'} onClick={planAi}>✦ Criar design com IA</button>
+            <button disabled={aiDraft.state==='running'} onClick={planAi}><IconeAnimado nome="star" /> Criar design com IA</button>
             <p className="studio-ai-guide">{dirty?'● Salve as alterações antes de utilizar a IA.':!project.clips.length?'Adicione um vídeo para começar.':project.clips.length!==1||Boolean(project.soundtrack)||Boolean(project.audioTracks?.length)?running.state!=='done'?'Sua montagem tem várias cenas ou faixas: exporte o MP4 antes de gerar legendas.':'Montagem exportada: agora você pode gerar as legendas.':'Você pode gerar as legendas diretamente do vídeo.'}</p>
             {!project.captions.length&&<p className="studio-ai-guide">Para criar o design com IA, primeiro gere ou adicione legendas.</p>}
             {aiDraft.state==='running'&&<p>Analisando narração e componentes disponíveis…</p>}
@@ -1761,10 +1762,10 @@ export function VideoStudio() {
       <div className="studio-timeline">
         <div className="studio-timeline-head"><h3>Linha do tempo · {fmt(total)} {dirty&&<span className="studio-unsaved">● Não salvo</span>}</h3>
           <div className="studio-edit-tools">
-            <button className={editMode==='select'?'on':''} title="Selecionar e mover clipes (V)" onClick={()=>setEditMode('select')}>↖ Selecionar</button>
-            <button className={editMode==='blade'?'on':''} title="Clique no clipe para dividir no ponto escolhido (B)" onClick={()=>setEditMode('blade')}>✂ Cortar</button>
-            <button disabled={!selectedClip} title="Excluir o trecho selecionado, fechando o espaço (Delete)" onClick={remove}>⌫ Excluir trecho</button>
-            <button title="Abrir paleta de transições entre cenas" onClick={()=>openTransitions()}>◐ Transições</button>
+            <button className={editMode==='select'?'on':''} title="Selecionar e mover clipes (V)" onClick={()=>setEditMode('select')}>Selecionar</button>
+            <button className={editMode==='blade'?'on':''} title="Clique no clipe para dividir no ponto escolhido (B)" onClick={()=>setEditMode('blade')}><IconeAnimado nome="scissors" /> Cortar</button>
+            <button disabled={!selectedClip} title="Excluir o trecho selecionado, fechando o espaço (Delete)" onClick={remove}><IconeAnimado nome="x" /> Excluir trecho</button>
+            <button title="Abrir paleta de transições entre cenas" onClick={()=>openTransitions()}><IconeAnimado nome="star" /> Transições</button>
             <button className={snap?'on':''} title="Imantar narração ao início e às bordas de outras falas" onClick={()=>setSnap(v=>!v)}>⊙ Imã {snap?'ligado':'desligado'}</button>
             <label title="Ampliar a linha do tempo">Zoom <input type="range" min="1" max="4" step=".25" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label>
           </div></div>
@@ -1799,13 +1800,13 @@ export function VideoStudio() {
               </button>}
               <span className="studio-video-grip" data-edge="start" title="Arraste para aparar o começo"
                 onPointerDown={e=>startVideoTrim(e,c.id,'start')} onPointerMove={moveVideoTrim} onPointerUp={endVideoTrim} onPointerCancel={endVideoTrim}/>
-              <span className="studio-video-title"><StudioFilmstrip src={midiaUrl(pid,c.source,standalone)} start={c.start} end={c.end}/><span className="studio-video-caption">{c.freeze?'❄ Quadro congelado':mediaName(c.source)} <small>{c.duration.toFixed(1)}s</small></span></span>
+              <span className="studio-video-title"><StudioFilmstrip src={midiaUrl(pid,c.source,standalone)} start={c.start} end={c.end}/><span className="studio-video-caption">{c.freeze?'Quadro congelado':mediaName(c.source)} <small>{c.duration.toFixed(1)}s</small></span></span>
               <span className="studio-video-grip" data-edge="end" title="Arraste para aparar o fim"
                 onPointerDown={e=>startVideoTrim(e,c.id,'end')} onPointerMove={moveVideoTrim} onPointerUp={endVideoTrim} onPointerCancel={endVideoTrim}/>
             </div>)}</div></div>
           <div className="studio-track"><span>Legendas</span><div className="studio-track-overlay">{project.captions.map(c=>timelineBlock('caption',c.id,c.text,c.start,c.end))}</div></div>
           <div className="studio-track"><span>Imagens</span><div className="studio-track-overlay">{project.assets.map(a=>timelineBlock('asset',a.id,mediaName(a.source),a.start,a.end))}</div></div>
-          {audioLanes.map((lane,i)=><div className="studio-track" key={'voice-'+i}><span className="studio-track-name" title={'Faixa de voz '+(i+1)}><span aria-hidden="true">🎙</span> Voz {i+1}</span>
+          {audioLanes.map((lane,i)=><div className="studio-track" key={'voice-'+i}><span className="studio-track-name" title={'Faixa de voz '+(i+1)}><span aria-hidden="true"><IconeAnimado nome="mic" /></span> Voz {i+1}</span>
             <div className="studio-track-overlay studio-audio-timeline">{lane.map(a=>timelineBlock('audio',a.id,mediaName(a.source),a.offset,a.offset+a.end-a.start))}</div>
           </div>)}
           <div className="studio-track"><span>Proteção</span><div className="studio-track-overlay studio-protection-timeline">{(project.protectedZones??[]).map(z=>timelineBlock('zone',z.id,z.label,z.start,z.end))}</div></div>
@@ -1820,8 +1821,8 @@ export function VideoStudio() {
           onPointerMove={moveTransitionPanelDrag}
           onPointerUp={endTransitionPanelDrag}
           onPointerCancel={endTransitionPanelDrag}>
-          <strong>◐ Transições de cena</strong>
-          <button type="button" title="Fechar paleta" aria-label="Fechar paleta" onClick={()=>setTransitionOpen(false)}>✕</button>
+          <strong><IconeAnimado nome="star" /> Transições de cena</strong>
+          <button type="button" title="Fechar paleta" aria-label="Fechar paleta" onClick={()=>setTransitionOpen(false)}><IconeAnimado nome="x" /></button>
         </div>
         <div className="studio-transition-panel-body">
           <label>Entre quais cenas?

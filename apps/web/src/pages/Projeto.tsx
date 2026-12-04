@@ -2,7 +2,7 @@ import { ClipboardEvent, createContext, FormEvent, KeyboardEvent, useCallback, u
 import { LiquiGlass } from '@liqui-design/glass';
 import { LiquiGlassButton } from '../LiquiGlassButton';
 import { BotaoDitado } from '../Ditado';
-import { IconeMais } from '../Icones';
+import { IconeAnimado, IconeMais } from '../Icones';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, apiBlob, enviarVideo, enviarZipDeVideos, fileToBase64, lerArquivo, nomeUsuario, urlDoArquivo, urlAutenticada, copiarTexto } from '../api';
 import { useProjetos } from '../Layout';
@@ -804,7 +804,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
                 <span key={`a-${f.name}-${i}`} className="anexo-chip">
                   {f.type.startsWith('image/') ? <MiniaturaLocal arquivo={f} /> : <span className="anexo-tipo">{(f.name.split('.').pop() ?? '').toUpperCase().slice(0, 4)}</span>}
                   <span className="anexo-nome">{f.name}</span>
-                  <button type="button" className="link" aria-label={`Tirar ${f.name}`} onClick={() => setAnexos(anexos.filter((_, j) => j !== i))}>×</button>
+                  <button type="button" className="link" aria-label={`Tirar ${f.name}`} onClick={() => setAnexos(anexos.filter((_, j) => j !== i))}><IconeAnimado nome="x" tamanho={14} /></button>
                 </span>
               ))}
               {midiaAnexada.map((m) => (
@@ -812,7 +812,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
                   <span className="anexo-tipo">{(m.nome.split('.').pop() ?? (m.audio ? 'AUD' : 'VID')).toUpperCase().slice(0, 4)}</span>
                   <span className="anexo-nome">{m.nome}</span>
                   <span className="muted small">{m.erro ? 'falhou' : m.caminho ? 'enviado' : m.pct >= 100 ? 'finalizando…' : `enviando ${m.pct}%`}</span>
-                  <button type="button" className="link" aria-label={`Tirar ${m.nome}`} onClick={() => tirarMidia(m)}>×</button>
+                  <button type="button" className="link" aria-label={`Tirar ${m.nome}`} onClick={() => tirarMidia(m)}><IconeAnimado nome="x" tamanho={14} /></button>
                 </span>
               ))}
             </div>
@@ -849,7 +849,7 @@ function Conversa({ projeto, conversaId, painel, onPainel, aba, onAba, onProjeto
             aria-label={midiaSubindo ? 'Anexando' : ocupado ? 'Enviando' : 'Enviar mensagem'}
             disabled={ocupado || pensando || midiaSubindo || (!texto.trim() && !anexos.length && !temMidiaEnviada)}
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            <IconeAnimado nome="arrow-up" tamanho={18} />
           </button>
           </LiquiGlass>
         </form>
@@ -1456,7 +1456,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
           )}
           {(estado === 'no-ar' || estado === 'ligando') && <button className="secondary" onClick={() => acao('desligar')}>Desligar</button>}
           <button className="secondary previa-fechar" aria-label="Fechar a prévia" title="Fechar a prévia" onClick={onFechar}>
-            <span className="desktop-label">×</span>
+            <span className="desktop-label"><IconeAnimado nome="x" /></span>
             <span className="mobile-label">Fechar prévia</span>
           </button>
         </span>
@@ -1953,15 +1953,15 @@ function CatalogoMidiaProjeto({ projetoId, versao }: { projetoId: string; versao
 
 type ResultadoVisivel = { id: string; nome: string; bytes: number; sha256?: string; criadoEm?: string | null; principal?: boolean };
 
-function tipoDeResultado(r: ResultadoVisivel): { nome: string; icone: string; importante: boolean } {
+function tipoDeResultado(r: ResultadoVisivel): { nome: string; icone: 'clapperboard'|'signal'|'mic'|'archive'; importante: boolean } {
   const nome = String(r.nome).toLowerCase();
-  if (/\.(mp4|webm|mov)$/.test(nome)) return { nome: /(?:previa|prévia|preview|teste)[-_./]/i.test(nome) ? 'Prévia de vídeo' : 'Vídeo', icone: '🎬', importante: true };
+  if (/\.(mp4|webm|mov)$/.test(nome)) return { nome: /(?:previa|prévia|preview|teste)[-_./]/i.test(nome) ? 'Prévia de vídeo' : 'Vídeo', icone: 'clapperboard', importante: true };
   if (/\.(mp3|wav|m4a|ogg|aac)$/.test(nome)) {
-    if (/trilha|instrumental|musica|música|soundtrack/.test(nome)) return { nome: 'Trilha musical', icone: '🎵', importante: true };
-    if (/locucao|locução|narracao|narração|voz|fala|tts/.test(nome)) return { nome: 'Locução', icone: '🎙️', importante: true };
-    return { nome: 'Áudio', icone: '🎧', importante: true };
+    if (/trilha|instrumental|musica|música|soundtrack/.test(nome)) return { nome: 'Trilha musical', icone: 'signal', importante: true };
+    if (/locucao|locução|narracao|narração|voz|fala|tts/.test(nome)) return { nome: 'Locução', icone: 'mic', importante: true };
+    return { nome: 'Áudio', icone: 'signal', importante: true };
   }
-  return { nome: 'Arquivo técnico', icone: '📄', importante: false };
+  return { nome: 'Arquivo técnico', icone: 'archive', importante: false };
 }
 
 async function baixarResultadoDoTrabalho(projetoId: string, resultado: ResultadoVisivel): Promise<void> {
@@ -2064,7 +2064,7 @@ function ArquivosDoTrabalho({ projetoId, jobId }: { projetoId: string; jobId: st
                         aria-hidden="true"
                       />
                     </button>
-                  ) : <span aria-hidden="true" style={{ fontSize: 22 }}>{tipo.icone}</span>}
+                  ) : <span aria-hidden="true" style={{ display: 'inline-flex', alignItems: 'center' }}><IconeAnimado nome={tipo.icone} tamanho={22} /></span>}
                   <div style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
                     <strong>{tipo.nome}</strong>
                     <div className="small">{String(r.nome).split('/').pop()}</div>

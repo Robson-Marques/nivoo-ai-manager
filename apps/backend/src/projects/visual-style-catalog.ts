@@ -94,6 +94,10 @@ export const VISUAL_STYLES: readonly VisualStyle[]=[
   }
 ];
 
+/** Styles available for new visual selections. Legacy foundations stay in the
+ * catalog so saved profiles remain readable, but are no longer offered. */
+export const SELECTABLE_VISUAL_STYLES:readonly VisualStyle[]=VISUAL_STYLES.filter(style=>style.id==='liquid-glass');
+
 /** Fixed order, stable IDs, no project state or external calls. */
 export function findVisualStyle(id:string):VisualStyle|undefined{
   return VISUAL_STYLES.find(style=>style.id===id);
@@ -158,5 +162,5 @@ export function findGlassVariant(id:string):GlassVariant|undefined{
   return GLASS_VARIANTS.find(v=>v.id===id);
 }
 export function visualStyleCatalog(){
-  return {version:VISUAL_STYLE_CATALOG_VERSION,styles:VISUAL_STYLES,glassVariants:GLASS_VARIANTS};
+  return {version:VISUAL_STYLE_CATALOG_VERSION,styles:SELECTABLE_VISUAL_STYLES,glassVariants:GLASS_VARIANTS};
 }

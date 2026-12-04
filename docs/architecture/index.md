@@ -11,9 +11,11 @@ O Nivoo combina a interface React em `apps/web`, a API NestJS/Prisma e um worker
 | Módulo | Fonte autoritativa e responsabilidade | Consumidores diretos |
 |---|---|---|
 | Planejador | `apps/backend/src/worker/planner/contract.ts`: protocolo de planejamento; `apps/backend/src/worker/planner/context.ts`: contexto permitido | `PlannerService`, testes unitários de planejamento |
+| Conhecimento do Studio | `apps/backend/src/knowledge/studio-glossary.ts`: conceitos, sinônimos e dependências; `studio-retrieval.ts`: seleção de trechos com origem e hash | prompts do planejador e executor, testes de recuperação |
 | Execução e leitura | `apps/backend/src/worker/step-executor.service.ts`: ciclo da tentativa; `apps/backend/src/worker/executor/context.ts`: prompt; `apps/backend/src/worker/executor/source-reading.ts`: consistência do recibo declarado; `apps/backend/src/providers/agent-file-tools.ts`: leitura paginada em conectores que usam ferramentas de arquivo | provedores, verificador, finalização e testes de execução |
 | Prévia | `apps/backend/src/previa/previa.service.ts`: versão Git, cópia e servidor; `previa.controller.ts`: API; `apps/backend/src/jobs/approvals.service.ts`: decisão manual; `completion.service.ts`: incorporação | `apps/web/src/pages/Projeto.tsx`, `PreviaRemota.tsx`, testes de aceitação da prévia |
 | Interface | `apps/web/src/pages/Projeto.tsx`: conversa, aprovação e seletor da prévia; `apps/web/src/Layout.tsx`: shell e foco; `apps/web/src/main.tsx`: altura do viewport; `apps/web/src/styles.css`: responsividade e material | usuário em computador/celular, testes de interface |
+| Perfil visual e ícones | `apps/backend/src/projects/visual-style-catalog.ts`, `visual-typography-catalog.ts` e `visual-discovery.ts`: escolhas novas; `apps/web/src/Icones.tsx`: ícones do Manager; `apps/backend/assets/liquid-glass-starter/src/IconeAnimado.tsx`: ícones em projetos novos; `docs/third-party/animate-ui/README.md`: adoção | planejador, seletor visual, Manager e starter de novos produtos |
 
 O [registro do módulo de prévia](modules/preview-workflow.md) detalha entradas, saída e limites dessa frente. Os materiais do método estão em `apps/backend/modelos-prontos/studio-workflow/`; a [adaptação](../../apps/backend/modelos-prontos/studio-workflow/ADAPTACAO-NIVOO.md) explica seu uso pelo Nivoo.
 
@@ -27,4 +29,6 @@ O [registro do módulo de prévia](modules/preview-workflow.md) detalha entradas
 ## Registros e lacunas
 
 - [Correção da prévia e do protocolo de leitura](records/2026-12-03-preview-workflow.md): registro desta mudança.
+- [Recuperação de conhecimento e lacunas do Studio](records/2026-12-04-studio-knowledge.md): escopo, método, evidência e pendências da integração.
+- [React 19 e ícones Animate UI](records/2026-12-04-react-animate-ui.md): versões, regra do planejador, catálogos e starter.
 - A validação de teclado em aparelho real e a aceitação visual no servidor dependem da atualização operacional e de conferência no dispositivo. Typecheck e teste unitário não substituem essa prova.

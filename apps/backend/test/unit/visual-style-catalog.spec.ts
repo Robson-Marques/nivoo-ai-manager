@@ -1,4 +1,4 @@
-import { VISUAL_STYLES,findVisualStyle,visualStyleCatalog } from '../../src/projects/visual-style-catalog';
+import { VISUAL_STYLES,SELECTABLE_VISUAL_STYLES,findVisualStyle,visualStyleCatalog } from '../../src/projects/visual-style-catalog';
 import { parseVisualProfileUpdate,visualProfileContext } from '../../src/projects/visual-profile';
 
 describe('Catálogo de estilos Nivoo',()=>{
@@ -6,8 +6,9 @@ describe('Catálogo de estilos Nivoo',()=>{
   it('tem IDs estáveis e metadados de apresentação sem ativos remotos',()=>{
     const catalog=visualStyleCatalog();
     expect(catalog.version).toBe(1);
-    expect(catalog.styles.map(s=>s.id)).toEqual(ids);
-    expect(new Set(catalog.styles.map(s=>s.id)).size).toBe(ids.length);
+    expect(catalog.styles.map(s=>s.id)).toEqual(['liquid-glass']);
+    expect(SELECTABLE_VISUAL_STYLES).toEqual([VISUAL_STYLES[0]]);
+    expect(new Set(catalog.styles.map(s=>s.id)).size).toBe(1);
     for(const s of VISUAL_STYLES){
       expect(s.id).toMatch(/^[a-z0-9][a-z0-9-]{0,63}$/);
       expect(s.name).toBeTruthy();
@@ -20,6 +21,10 @@ describe('Catálogo de estilos Nivoo',()=>{
     expect(JSON.stringify(catalog)).not.toMatch(/https?:\/\//);
     expect(findVisualStyle('__proto__')).toBeUndefined();
     expect(findVisualStyle('unknown')).toBeUndefined();
+  });
+  it('mantém estilos antigos legíveis sem oferecê-los em novas seleções',()=>{
+    expect(VISUAL_STYLES.map(s=>s.id)).toEqual(ids);
+    expect(findVisualStyle('minimalist')?.name).toBe('Minimalista');
   });
   it('aceita qualquer escolha válida sem forçar tema, fonte, paleta ou densidade',()=>{
     for(const id of ids){

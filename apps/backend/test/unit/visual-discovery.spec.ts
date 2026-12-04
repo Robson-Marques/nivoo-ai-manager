@@ -36,14 +36,14 @@ describe('Assistente de definição visual',()=>{
   it('recomenda templates catalogados e valida respostas explícitas',()=>{
     const q=visualDiscoveryQuestions('Criar ERP','p',0);
     expect(q).toHaveLength(4);
-    expect(q[0].opcoes[0].id).toBe('corporate');
+    expect(q[0].opcoes.map(option=>option.id)).toEqual(['liquid-glass']);
     expect(visualDiscoveryQuestions('Criar aplicativo','p',0)[0].opcoes[0].id).toBe('liquid-glass');
     const answer=(ids:string[])=>['Minhas respostas:',...q.map((x,i)=>(i+1)+'. '+x.pergunta+'\n→ '+x.opcoes.find(o=>o.id===ids[i])!.rotulo)].join('\n\n');
-    expect(profileFromVisualAnswers(answer(['liquid-glass','both','geometric','system']),q,'p',0)).toEqual({schemaVersion:1,mode:'guided',styleId:'liquid-glass',usage:'both',fonts:{heading:'manrope',body:'inter',mono:'system-mono'},theme:'system'});
+    expect(profileFromVisualAnswers(answer(['liquid-glass','both','inter','system']),q,'p',0)).toEqual({schemaVersion:1,mode:'guided',styleId:'liquid-glass',usage:'both',fonts:{heading:'inter',body:'inter',mono:'system-mono'},theme:'system'});
     expect(q.every(x=>x.opcoes.every(o=>o.id!=='delegated'))).toBe(true);
-    expect(profileFromVisualAnswers(answer(['corporate','both','native','light'])+'; outra fonte',q,'p',0)).toBeNull();
-    expect(profileFromVisualAnswers(answer(['corporate','both','native','light']),q,'outro',0)).toBeNull();
-    expect(profileFromVisualAnswers(answer(['corporate','both','native','light']),q,'p',1)).toBeNull();
+    expect(profileFromVisualAnswers(answer(['liquid-glass','both','inter','light'])+'; outra fonte',q,'p',0)).toBeNull();
+    expect(profileFromVisualAnswers(answer(['liquid-glass','both','inter','light']),q,'outro',0)).toBeNull();
+    expect(profileFromVisualAnswers(answer(['liquid-glass','both','inter','light']),q,'p',1)).toBeNull();
     expect(profileFromVisualAnswers('Quero estilo personalizado',q,'p',0)).toBeNull();
     expect(validateVisualSelection({schemaVersion:1,mode:'guided',paletteId:'emerald',density:'compact'},'p',0,q)).toEqual({schemaVersion:1,mode:'guided',paletteId:'emerald',density:'compact'});
     expect(()=>validateVisualSelection({schemaVersion:1,mode:'guided',paletteId:'unknown'},'p',0,q)).toThrow();

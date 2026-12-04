@@ -2,6 +2,7 @@ import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { defaultGlassTheme, LiquiBackdrop, LiquiGlass, LiquiThemeProvider } from '@liqui-design/glass';
 import { Login } from './screens/Login';
 import { Dashboard, Clients, ClientForm } from './screens/Workspace';
+import { IconeAnimado } from './IconeAnimado';
 
 /** Official Liqui surface shared by every real screen. The selector's approved
  * profile supplies the tokens; this wrapper only defines product layout. */
@@ -19,7 +20,7 @@ export function GlassInput(props: InputHTMLAttributes<HTMLInputElement>) {
 }
 
 function NavItem({ active, children, onClick }: { active: boolean; children: ReactNode; onClick: () => void }) {
-  return <GlassControl small className={['lg-nav-control', active ? 'active' : ''].filter(Boolean).join(' ')}><a onClick={onClick}>{children}</a></GlassControl>;
+  return <GlassControl small className={['lg-nav-control', active ? 'active' : ''].filter(Boolean).join(' ')}><button type="button" aria-current={active ? 'page' : undefined} onClick={onClick}>{children}</button></GlassControl>;
 }
 
 type View = 'dashboard' | 'clients' | 'form';
@@ -40,10 +41,10 @@ export function App() {
       </Surface>
       <div className="lg-body">
         <Surface small className="lg-side" contentClassName="lg-side-inner">
-          <NavItem active={view === 'dashboard'} onClick={() => setView('dashboard')}>◈ Visão geral</NavItem>
-          <NavItem active={view === 'clients'} onClick={() => setView('clients')}>◎ Clientes</NavItem>
-          <NavItem active={view === 'form'} onClick={() => setView('form')}>✎ Novo cliente</NavItem>
-          <NavItem active={false} onClick={() => setLogged(false)}>⇦ Sair</NavItem>
+          <NavItem active={view === 'dashboard'} onClick={() => setView('dashboard')}><IconeAnimado nome="layout-dashboard" /> Visão geral</NavItem>
+          <NavItem active={view === 'clients'} onClick={() => setView('clients')}><IconeAnimado nome="users-round" /> Clientes</NavItem>
+          <NavItem active={view === 'form'} onClick={() => setView('form')}><IconeAnimado nome="plus" /> Novo cliente</NavItem>
+          <NavItem active={false} onClick={() => setLogged(false)}><IconeAnimado nome="log-out" /> Sair</NavItem>
         </Surface>
         <div className="lg-main">
           {view === 'dashboard' && <Dashboard onNew={() => setView('form')} />}

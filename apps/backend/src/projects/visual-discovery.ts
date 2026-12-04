@@ -1,5 +1,5 @@
-import { VISUAL_STYLES } from './visual-style-catalog';
-import { installedVisualFonts,findVisualFont } from './visual-typography-catalog';
+import { SELECTABLE_VISUAL_STYLES } from './visual-style-catalog';
+import { selectableGoogleFonts,findVisualFont } from './visual-typography-catalog';
 import { parseVisualProfileUpdate,type VisualProfileV1 } from './visual-profile';
 import { softwareInterfaceEnabled } from '../specialties/scope';
 import type { Prisma } from '@prisma/client';
@@ -70,20 +70,17 @@ function ordered(options:Option[],recommended:string):Option[]{
 export function visualDiscoveryQuestions(text:string,projectId:string,revision:number):Question[]{
   const t=normalize(text);
   const mobile=/\b(?:app|aplicativo|pwa|celular|mobile)\b/.test(t);
-  const operational=/\b(?:erp|crm|gestao|gerenciamento|administracao|cadastro|dashboard|painel|sistema)\b/.test(t);
-  const publicSite=/\b(?:site|website|landing page|loja virtual)\b/.test(t);
-  const glass=/\bliquid[- ]glass\b|\bvidro liquido\b|\bglassmorphism\b/.test(t);
-  const style=glass?'liquid-glass':operational?'corporate':mobile?'liquid-glass':publicSite?'minimalist':'minimalist';
+  const style='liquid-glass';
   const meta={version:1 as const,projectId,revision};
   const q=(id:string,pergunta:string,opcoes:Option[]):Question=>({id,pergunta,opcoes,multipla:false,visualDiscovery:meta});
   return [
-    q('style','Qual identidade visual você prefere?',ordered(VISUAL_STYLES.map(s=>({id:s.id,rotulo:s.name,descricao:s.description})),style)),
+    q('style','Qual identidade visual você prefere?',ordered(SELECTABLE_VISUAL_STYLES.map(s=>({id:s.id,rotulo:s.name,descricao:s.description})),style)),
     q('usage','Onde o software será mais utilizado?',ordered([
       {id:'desktop',rotulo:'Computador',descricao:'Prioridade para telas amplas e produtividade.'},
       {id:'mobile',rotulo:'Celular',descricao:'Prioridade para toque e telas pequenas.'},
       {id:'both',rotulo:'Ambos',descricao:'Interface responsiva para computador e celular.'},
     ],mobile?'mobile':'both')),
-    q('typography','Qual família tipográfica catalogada você prefere?',installedVisualFonts().map(f=>({id:f.id,rotulo:f.name,descricao:fontDescription(f.id)}))),
+    q('typography','Qual família tipográfica Google Fonts você prefere?',selectableGoogleFonts().map(f=>({id:f.id,rotulo:f.name,descricao:fontDescription(f.id)}))),
     q('theme','Qual tema você prefere?',ordered([
       {id:'light',rotulo:'Claro',descricao:'Superfícies claras.'},
       {id:'dark',rotulo:'Escuro',descricao:'Superfícies escuras.'},

@@ -1,45 +1,42 @@
 import { writeSessionContextFile } from '../common/session-context-file';
 
-export const LIQUID_GLASS_TEMPLATE_VERSION=4;
+export const LIQUID_GLASS_TEMPLATE_VERSION=5;
 export const LIQUID_GLASS_SOURCE='https://github.com/leefanv/liqui-design';
 export const LIQUI_UPSTREAM_COMMIT='27fea1b66069fcb8dcce133486c6fe5f49744db9';
 const GUIDE=`# Liquid Glass — kernel oficial Liqui Design
 Este pacote usa o kernel oficial \`@liqui-design/glass\` e os primitives \`LiquiGlass\`, \`LiquiBackdrop\` e \`LiquiThemeProvider\`. A seleção aprovada fornece a paleta, o fundo, o material, a densidade e as fontes; o produto usa esses dados nas superfícies reais em todas as telas.
 Não substitua LiquiGlass por gradientes, bordas, sombras ou uma implementação paralela. Não copie uma imagem da referência para dentro do produto. Use a composição catalogada como contrato de hierarquia, geometria e distribuição, mantendo componentes semânticos, foco, teclado, toque, contraste, zoom e responsividade.
-O pacote oficial usa o kernel de refração do Liqui Design. Ajuste material, profile, finish, frost, blur, refraction, bezel, dispersion, specular, radius e elevated conforme o perfil aprovado. O custo e o comportamento do material devem ser definidos pelos props oficiais, não por efeitos artesanais.
+O pacote oficial usa o kernel de refração do Liqui Design. Ajuste material, profile, finish, frost, blur, refraction, bezel, dispersion, specular, radius e elevated conforme o perfil aprovado. O adaptador normaliza os valores catalogados pelos padrões do kernel (refraction 140, bezel 26 e blur 2) e mapeia lightAngle, edgeShade, hairline e brightness para a iluminação oficial; tintFloor compõe os tokens de cor. O custo e o comportamento do material devem ser definidos pelos props oficiais, não por efeitos artesanais.
 `;
 const ENGINE=`import * as React from 'react';
-import { defaultGlassTheme, LiquiBackdrop, LiquiGlass, LiquiThemeProvider } from '@liqui-design/glass';
+import { defaultGlassTheme, defaultTokens, LiquiBackdrop, LiquiGlass, LiquiThemeProvider, type LiquiTokens } from '@liqui-design/glass';
 import '@liqui-design/glass/tokens.css';
 import '@liqui-design/glass/styles.css';
 
 const join=(...parts:Array<string|false|undefined>)=>parts.filter(Boolean).join(' ');
-type StyleVars=React.CSSProperties&Record<string,string|number>;
-export type NivooGlassRootProps=React.HTMLAttributes<HTMLDivElement>&{children?:React.ReactNode;backdrop?:React.ReactNode;variant?:string;dark?:boolean;accent?:string;textColor?:string;mutedColor?:string};
+export type NivooGlassOptics={frost?:number;blur?:number;refraction?:number;bezel?:number;specular?:number;dispersion?:number;finish?:'classic'|'prism';tintFloor?:number;saturation?:number;brightness?:number;profile?:'squircle'|'convex'|'rim';lightAngle?:number;edgeShade?:number;hairline?:number};
+export type NivooGlassRootProps=React.HTMLAttributes<HTMLDivElement>&{children?:React.ReactNode;backdrop?:React.ReactNode;variant?:string;dark?:boolean;optics?:NivooGlassOptics;themeTokens?:{light?:Partial<LiquiTokens>;dark?:Partial<LiquiTokens>};accent?:string;textColor?:string;mutedColor?:string};
 export type NivooGlassSurfaceProps=React.ComponentProps<typeof LiquiGlass>&{children?:React.ReactNode;contentClassName?:string};
 
 /** Scene content supplied to the official LiquiBackdrop. */
 export function NivooGlassBackdrop({className='',...props}:React.HTMLAttributes<HTMLDivElement>){
   return <div aria-hidden="true" {...props} className={join('nv-glass-backdrop',className)} />;
 }
-export function NivooGlassRoot({children,backdrop,className='',style,accent,textColor,mutedColor,variant:_variant,dark:_dark,...props}:NivooGlassRootProps){
-  const vars={...style,
-    '--lq-accent':accent??'var(--nv-color-accent, #2f80ed)',
-    '--lq-text':textColor??'var(--nv-color-text, #152033)',
-    '--lq-text-dim':mutedColor??'var(--nv-color-muted, #667085)',
-    '--lq-tint':'color-mix(in srgb, var(--nv-color-surface, rgba(255,255,255,.48)) var(--nv-glass-tint-opacity, 32%), transparent)',
-    '--lq-tint-deep':'color-mix(in srgb, var(--nv-color-surfaceRaised, rgba(255,255,255,.14)) var(--nv-glass-tint-deep-opacity, 13%), transparent)',
-    '--lq-rim-hi':'color-mix(in srgb, var(--nv-color-border, #fff) 74%, white)',
-    '--lq-rim-lo':'color-mix(in srgb, var(--nv-color-border, #334155) 58%, black)',
-    '--lq-shadow':'0 24px 60px color-mix(in srgb, var(--nv-scene-base, #10141c) 58%, transparent), 0 4px 14px color-mix(in srgb, var(--nv-color-controlBorder, #64748b) 18%, transparent)',
-    '--lq-highlight':'color-mix(in srgb, var(--nv-color-border, #fff) 66%, white)',
-    '--lq-control':'color-mix(in srgb, var(--nv-color-accent, #2f80ed) 42%, transparent)',
-    '--lq-control-rim':'color-mix(in srgb, var(--nv-color-controlBorder, #64748b) 72%, transparent)',
-    '--lq-danger':'var(--nv-color-danger, #ff383c)',
-    '--lq-danger-text':'var(--nv-color-danger, #e0262b)',
-    '--lq-scrim':'color-mix(in srgb, var(--nv-scene-base, #10141c) 48%, transparent)',
-  } as StyleVars;
-  return <LiquiThemeProvider theme={{glass:{...defaultGlassTheme,material:'auto',profile:'squircle',finish:'classic',saturation:1.35}}}><LiquiBackdrop {...props} className={join('nv-glass-root',className)} style={vars} backdrop={backdrop??<NivooGlassBackdrop />}>
+export function NivooGlassRoot({children,backdrop,className='',style,accent,textColor,mutedColor,variant,dark,optics={},themeTokens,...props}:NivooGlassRootProps){
+  const tokens={
+    light:{...defaultTokens.light,...themeTokens?.light,...(accent?{accent}:{}),...(textColor?{text:textColor}:{}),...(mutedColor?{'text-dim':mutedColor}:{})},
+    dark:{...defaultTokens.dark,...themeTokens?.dark,...(accent?{accent}:{}),...(textColor?{text:textColor}:{}),...(mutedColor?{'text-dim':mutedColor}:{})},
+  };
+  const prism=optics.finish==='prism';
+  const glass={...defaultGlassTheme,material:'auto' as const,profile:optics.profile??'squircle',finish:optics.finish??'classic',
+    frost:optics.frost??defaultGlassTheme.frost,specular:optics.specular??defaultGlassTheme.specular,
+    dispersion:optics.dispersion??defaultGlassTheme.dispersion,saturation:optics.saturation??defaultGlassTheme.saturation,
+    lightAngle:optics.lightAngle??(prism?1:0),edgeShade:optics.edgeShade??(prism?.48:.8),hairline:optics.hairline??(prism?.35:0),brightness:optics.brightness??(prism?1.14:1),
+    radiusScale:1,
+    refractionScale:optics.refraction!=null?optics.refraction/140:1,
+    bezelScale:optics.bezel!=null?optics.bezel/26:1,
+    blurScale:optics.blur!=null?optics.blur/2:1};
+  return <LiquiThemeProvider theme={{glass,...tokens}}><LiquiBackdrop {...props} data-nivoo-glass-variant={variant} data-nivoo-theme={dark?'dark':'light'} className={join('nv-glass-root',className)} style={style} backdrop={backdrop??<NivooGlassBackdrop />}>
     {children}
   </LiquiBackdrop></LiquiThemeProvider>;
 }
@@ -47,10 +44,16 @@ export function NivooGlassSurface({children,className='',contentClassName='',ele
   return <LiquiGlass {...props} elevated={elevated} className={join('nv-glass-surface',className)} contentClassName={join('nv-glass-surface-content',contentClassName)}>{children}</LiquiGlass>;
 }
 `;
+const STYLES=`.nv-glass-root{min-height:100%;background:var(--nv-scene-base,#10141c);color:var(--nv-color-text,#152033);isolation:isolate}
+.nv-glass-backdrop{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 85% 78%,var(--nv-scene-glow,#6387c9),transparent 45%),linear-gradient(135deg,var(--nv-scene-base,#10141c) 0%,var(--nv-scene-secondary,#283c58) 100%)}
+.nv-glass-surface{position:relative}
+.nv-glass-surface-content{position:relative;z-index:1}
+`;
 export function liquidGlassTemplate(){
   return {id:'liquid-glass',version:LIQUID_GLASS_TEMPLATE_VERSION,engine:'liqui-official-kernel',upstreamCommit:LIQUI_UPSTREAM_COMMIT,files:[
     {name:'README.md',content:GUIDE},
     {name:'engine/nivoo.tsx',content:ENGINE},
+    {name:'engine/glass.css',content:STYLES},
   ]};
 }
 export function liquidGlassTemplateContext(worktree?:string):string[]{

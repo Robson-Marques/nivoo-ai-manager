@@ -3,6 +3,7 @@ import { api } from '../api';
 import { FerramentasMcp } from './Mcp';
 import { ServidoresSsh } from './Ssh';
 import { NvidiaCatalogo } from './NvidiaCatalogo';
+import { IconeAnimado, type AnimatedIconName } from '../Icones';
 
 /**
  * Conexões: as IAs que trabalham nos projetos (Claude, ChatGPT, Gemini e NVIDIA — pela conta ou por chave de API)
@@ -459,30 +460,27 @@ function NovaConexao({ ias, onFechar, onCriada }: { ias: any[]; onFechar: () => 
   );
 }
 
-/** Ícones de traço simples (desenhados aqui; sem biblioteca externa). */
+const ICONES_INTERFACE: Record<string, AnimatedIconName> = {
+  atualizar: 'refresh-cw',
+  mais: 'plus',
+  estrela: 'star',
+  lapis: 'pencil',
+  lixeira: 'trash',
+  plugue: 'plug-zap',
+  desligar: 'power',
+  chave: 'key-round',
+  escudo: 'shield-check',
+  ramo: 'link-2',
+  sinal: 'signal',
+  aviso: 'circle-alert',
+  relogio: 'clock',
+  copiar: 'copy',
+  abaixo: 'chevron-down',
+  acima: 'chevron-up',
+  ok: 'check',
+};
+
 export function Icone({ nome, girando }: { nome: string; girando?: boolean }) {
-  const p: Record<string, ReactNode> = {
-    atualizar: <><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></>,
-    mais: <><path d="M12 5v14" /><path d="M5 12h14" /></>,
-    estrela: <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z" />,
-    lapis: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m14 6 4 4" /></>,
-    lixeira: <><path d="M4 7h16" /><path d="M9 7V4h6v3" /><path d="M6 7l1 13h10l1-13" /></>,
-    plugue: <><path d="M9 3v5" /><path d="M15 3v5" /><path d="M6 8h12v3a6 6 0 0 1-12 0z" /><path d="M12 17v4" /></>,
-    desligar: <><path d="M12 3v9" /><path d="M6.3 7.5a8 8 0 1 0 11.4 0" /></>,
-    chave: <><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9" /><path d="m17 6 3 3" /></>,
-    escudo: <><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z" /><path d="m9 12 2 2 4-4" /></>,
-    ramo: <><circle cx="6" cy="5" r="2" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="8" r="2" /><path d="M6 7v10" /><path d="M18 10c0 4-6 3-11.5 7.5" /></>,
-    sinal: <><path d="M5 12a10 10 0 0 1 14 0" /><path d="M8.5 15.5a5 5 0 0 1 7 0" /><circle cx="12" cy="19" r="1" /></>,
-    aviso: <><circle cx="12" cy="12" r="9" /><path d="M12 8v5" /><path d="M12 16h.01" /></>,
-    relogio: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
-    copiar: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
-    abaixo: <path d="m6 9 6 6 6-6" />,
-    acima: <path d="m6 15 6-6 6 6" />,
-    ok: <path d="m5 12 5 5 9-10" />,
-  };
-  return (
-    <svg className={girando ? 'icone girando' : 'icone'} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {p[nome]}
-    </svg>
-  );
+  const icone = ICONES_INTERFACE[nome];
+  return icone ? <IconeAnimado nome={icone} tamanho={16} className="icone" girando={girando} /> : null;
 }

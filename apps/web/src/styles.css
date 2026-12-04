@@ -284,8 +284,6 @@ textarea { resize: vertical; line-height: 1.5; }
 .tipo-conexao:hover { border-color: var(--accent); }
 .tipo-conexao > span:last-child { display: flex; flex-direction: column; gap: 2px; }
 .tipo-conexao .marca { width: 34px; height: 34px; font-size: 15px; }
-.icone.girando { animation: girar 1s linear infinite; }
-@keyframes girar { to { transform: rotate(360deg); } }
 @media (max-width: 640px) {
   .conexao-linha { flex-wrap: wrap; }
   .conexao-acoes { width: 100%; justify-content: flex-end; }
