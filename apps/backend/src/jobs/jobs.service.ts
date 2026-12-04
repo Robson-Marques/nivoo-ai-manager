@@ -32,6 +32,7 @@ import { OrchestratorService } from './orchestrator.service';
 import { approvedGoldfish,checkApprovedGoldfishStep } from '../specialties/software/egm/resolution-execution';
 import { assertGoldfishProofContracts } from '../specialties/software/egm/resolution-proof';
 import { capturasParaRecuperar } from './motion-capture-freshness';
+import { canContinueFromReview } from './correction-review-state';
 
 
 /**
@@ -280,11 +281,12 @@ export class JobsService {
    * trabalhos que ainda não chegaram ao estado terminal podem receber etapas
    * no próprio histórico.
    */
-  async continueWithCorrection(projectId: string, jobId: string, body: any) {
+  async continueWithCorrection(projectId: string, jobId: string, body: any, approvedScope?: import('./approved-scope').ApprovedScope) {
     const before = await this.get(projectId, jobId);
     if (before.status === 'CONCLUIDO') throw new ConflictException('Job concluído: a correção deve ser uma revisão incremental vinculada ao trabalho entregue.');
-    if (['PENDENTE', 'EXECUTANDO', 'AGUARDANDO_RECURSO', 'AGUARDANDO_APROVACAO'].includes(before.status)) {
-      throw new ConflictException('O trabalho-base ainda está em execução; acrescente a correção depois que a etapa atual parar.');
+    if (['PENDENTE', 'EXECUTANDO', 'AGUARDANDO_RECURSO'].includes(before.status)
+      || (before.status === 'AGUARDANDO_APROVACAO' && !canContinueFromReview(before))) {
+      throw new ConflictException('O trabalho-base ainda executa uma etapa ou aguarda aprovação de ação. Conclua essa pendência antes da correção.');
     }
     const objective = reqString(body, 'objective', 50000);
     await this.newObjectiveVersion(projectId, jobId, {
@@ -329,6 +331,9 @@ export class JobsService {
           mergedCommit: null,
           mergeStatus: null,
           completionState: Prisma.JsonNull,
+          // The next attempts must read the newly approved visual revision and request.
+          // Earlier approvals remain in the conversation and objective history.
+          ...(approvedScope ? { approvedScope: approvedScope as unknown as Prisma.InputJsonValue } : {}),
         },
       });
     });

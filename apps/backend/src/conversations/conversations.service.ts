@@ -5,6 +5,7 @@ import { VISUAL_DISCOVERY_KIND,VISUAL_CONFIRMED_KIND,VISUAL_DISCOVERY_TEXT,visua
 import type { VisualProfileV1 } from '../projects/visual-profile';
 import { optString, reqString } from '../common/validate';
 import { JobsService } from '../jobs/jobs.service';
+import { canContinueFromReview } from '../jobs/correction-review-state';
 import { readPlanningSource,type ApprovedScope } from '../jobs/approved-scope';
 import { minimalEnv,runProcess } from '../common/exec';
 import { readReviewCheckpoint,reviewBinding,assertReviewBinding } from '../specialties/software/egm/review-checkpoint';
@@ -404,11 +405,15 @@ export class ConversationsService {
     if (correctionOfJobId) {
       const parent = await this.prisma.job.findFirst({
         where: { id: correctionOfJobId, projectId },
-        select: { id: true, title: true, status: true },
+        select: { id: true, title: true, status: true,
+          steps: { select: { status: true } },
+          approvals: { select: { status: true, kind: true } },
+        },
       });
       if (!parent) throw new ConflictException('A correção aponta para um trabalho que não pertence a este projeto.');
-      if (['PENDENTE', 'EXECUTANDO', 'AGUARDANDO_RECURSO', 'AGUARDANDO_APROVACAO'].includes(parent.status)) {
-        throw new ConflictException('Esse trabalho ainda está em execução. Continue o trabalho existente; não abra uma correção concorrente.');
+      if (['PENDENTE', 'EXECUTANDO', 'AGUARDANDO_RECURSO'].includes(parent.status)
+        || (parent.status === 'AGUARDANDO_APROVACAO' && !canContinueFromReview(parent))) {
+        throw new ConflictException('O trabalho-base ainda executa uma etapa ou aguarda aprovação de ação. Conclua essa pendência antes da correção.');
       }
       if (parent.status === 'CONCLUIDO') {
         correctionBaseCommit = await this.workspace.headCommit(this.workspace.projectDirs(project.dirKey).repo) ?? undefined;
@@ -476,7 +481,7 @@ export class ConversationsService {
           objective: plan.objective,
           reason: `correção aprovada na mensagem ${msg.id}`,
           author: decidedBy,
-        });
+        }, scope);
       } else {
         job = await this.jobs.create(projectId, { conferencia: true, ...plan, ...(correctionBaseCommit ? { baseCommit: correctionBaseCommit } : {}), limits: undefined, semLimites: true, author: decidedBy },scope);
       }
