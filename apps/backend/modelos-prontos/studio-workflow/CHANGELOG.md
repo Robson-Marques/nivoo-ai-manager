@@ -4,6 +4,18 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). SemVer con
 
 ---
 
+## [4.3.0] — 2026-12-05
+
+**Atualização documental proposta.** Proíbe fallback em código e ocultação de
+implementação para manter funções mortas. Ausências e falhas necessárias devem
+parar com causa explícita; quando pedirem ocultação em vez de remoção, a IA
+informa a regra e oferece remover de verdade ou manter funcional.
+
+### Alterado (Changed)
+
+- `NIVOO-REGRAS.md` e `COMO-INTERAGIR-COM-O-RESPONSAVEL.md` — tornam a regra
+  transversal e aplicável a todos os materiais do Workflow.
+
 ## [4.2.2] — 2026-11-29
 
 **Atualização documental proposta.** Adiciona um sistema nativo de validação do

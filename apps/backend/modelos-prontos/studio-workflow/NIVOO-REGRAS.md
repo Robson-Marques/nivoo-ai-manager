@@ -97,8 +97,11 @@ da doutrina para gatilhos e contexto esperado.
 - Após compactação ou memória duvidosa, reancore silenciosamente nas regras, no
   RMME (`docs/architecture/index.md`), nos registros ativos e nos arquivos reais
   antes de afirmar estado.
-- Erro silencioso é proibido: não esconda falha com fallback plausível sem sinal
-  observável. Confirme resultados contra fontes reais.
+- Fallback é proibido em código: dado, escolha, configuração ou dependência
+  ausente deve interromper o fluxo com erro e causa explícitos; não use padrão,
+  substituto ou retorno plausível para prosseguir. Não oculte função para mantê-la
+  morta: remova-a ou mantenha-a funcional. Se pedirem ocultação, informe a regra.
+  Esta proibição prevalece sobre qualquer material conflitante.
 - Código e documentação são vivos: descrevem o estado atual, sem trecho morto,
   comentário histórico ou especificação temporária abandonada.
 - Preserve mudanças preexistentes e limite-se ao escopo aprovado. Decisão

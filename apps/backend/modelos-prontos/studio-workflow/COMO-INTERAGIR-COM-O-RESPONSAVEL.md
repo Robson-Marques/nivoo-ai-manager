@@ -21,11 +21,16 @@ projeto.
 Nunca completar uma lacuna com uma suposição plausível. Confirmar nos arquivos
 ou perguntar ao responsável pelo projeto.
 
-## 3. Desconfiar de erro silencioso
+## 3. Sem fallback: falha explícita
 
-O pior erro é o que devolve resultado plausível em vez de falhar claramente.
-Não criar `try/catch`, fallback ou valor padrão que oculte uma falha sem sinal
-observável. Resultado que "parece certo" deve ser confirmado contra dado real.
+Fallback é proibido em qualquer código. Não substitua automaticamente dado,
+escolha, arquivo, configuração, versão, provedor, implementação ou resultado
+ausente/inválido por valor padrão, alternativa, modo reduzido, conteúdo vazio ou
+resultado aproximado. Não capture uma falha para continuar por outro caminho.
+Quando uma entrada ou dependência necessária faltar ou falhar, interrompa com a
+causa explícita; só prossiga após corrigir a fonte ou receber uma escolha nova do
+responsável. `try/catch` só pode limpar recursos ou expor a mesma falha, nunca
+mascará-la. Confirme resultados contra fontes reais.
 
 ## 4. Documentação e código vivos
 
@@ -39,8 +44,14 @@ observável. Resultado que "parece certo" deve ser confirmado contra dado real.
   consumidores, dependências, contratos e invariantes; não copia implementação.
 - Função, rota, tabela ou fluxo removido também sai da documentação.
 - A documentação descreve o funcionamento atual, não vira diário de correções.
-- Código não guarda trecho morto/comentado nem comentário que narra o passado;
-  comentários explicam o comportamento atual e seu motivo.
+- Código não mantém função ou componente morto escondido por CSS, `hidden`, flag,
+  comentário, condição inacessível ou desvio. Se a retirada for pedida, remova
+  implementação e referências no escopo; não empilhe configurações para
+  desativá-la. Se o usuário pedir para ocultar função/menu em vez de removê-lo,
+  informe que o Workflow proíbe e ofereça remoção real ou manutenção funcional.
+  Estados de interface só podem variar quando o recurso continua operável e
+  alcançável pelo fluxo previsto. Comentários explicam o comportamento atual e
+  seu motivo; não guardam implementação ou histórico morto.
 - Plano ou especificação temporária sai quando a frente termina e o
   funcionamento permanente já está documentado.
 - Mudanças de instalação, atualização, prévia, migração, recuperação ou ambiente
