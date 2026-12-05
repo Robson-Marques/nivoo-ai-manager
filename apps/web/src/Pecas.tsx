@@ -140,12 +140,22 @@ export function VerArquivo({ path, conteudo, onFechar }: { path: string; conteud
 export function SeletorModelo({ projeto, onMudou, className, ia: iaFixa, mostrarAviso = false }: { projeto: any; onMudou: () => void; className?: string; ia?: string; mostrarAviso?: boolean }) {
   const ia = iaFixa ?? projeto.provider;
   const ehNvidia = ia === 'nvidia-api' || ia.startsWith('nvidia-api--');
-  const [opcoes, setOpcoes] = useState<Array<{ id: string; nome: string; categoria?: string; descricao?: string }>>([]);
+  const [opcoes, setOpcoes] = useState<Array<{ id: string; nome: string; categoria?: string; descricao?: string; reasoningEfforts?: string[]; defaultReasoningEffort?: string }>>([]);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [erroEsforco, setErroEsforco] = useState<string | null>(null);
+  const [salvandoEsforco, setSalvandoEsforco] = useState(false);
   const atual: string = (projeto.aiModels ?? {})[ia] ?? '';
+  const modeloAtual = opcoes.find((o) => o.id === atual);
+  const opcoesEsforco = modeloAtual?.reasoningEfforts ?? [];
+  const esforcoSalvo: string = (projeto.aiModelEfforts ?? {})[`${ia}::${atual}`] ?? '';
+  const esforcoAtual = opcoesEsforco.includes(esforcoSalvo) ? esforcoSalvo : '';
+  const nomeDoEsforco: Record<string, string> = {
+    none: 'Nenhum', minimal: 'Mínimo', low: 'Baixo', medium: 'Médio', high: 'Alto',
+    xhigh: 'Extra alto', max: 'Máximo', ultra: 'Ultra',
+  };
   useEffect(() => {
     setOpcoes([]);
-    api<{ opcoes: Array<{ id: string; nome: string; categoria?: string; descricao?: string }>; aviso?: string }>(`/accounts/${ia}/models`)
+    api<{ opcoes: Array<{ id: string; nome: string; categoria?: string; descricao?: string; reasoningEfforts?: string[]; defaultReasoningEffort?: string }>; aviso?: string }>(`/accounts/${ia}/models`)
       .then((r) => {
         setOpcoes(r.opcoes);
         setAviso(r.aviso ?? null);
@@ -161,6 +171,18 @@ export function SeletorModelo({ projeto, onMudou, className, ia: iaFixa, mostrar
     }
     await api(`/projects/${projeto.id}`, 'PATCH', { model, ...(iaFixa ? { modeloDe: iaFixa } : {}) });
     onMudou();
+  };
+  const salvarEsforco = async (valor: string) => {
+    setErroEsforco(null);
+    setSalvandoEsforco(true);
+    try {
+      await api(`/projects/${projeto.id}`, 'PATCH', { reasoningEffort: valor || null, ...(iaFixa ? { modeloDe: iaFixa } : {}) });
+      onMudou();
+    } catch (err: any) {
+      setErroEsforco(err?.message ?? 'Não foi possível salvar o esforço do modelo.');
+    } finally {
+      setSalvandoEsforco(false);
+    }
   };
   const lista: Array<{ id: string; nome: string; categoria?: string; descricao?: string }> = atual && !opcoes.some((o) => o.id === atual)
     ? [{ id: atual, nome: ehNvidia ? atual + ' (antigo/incompatível: escolha outro)' : atual, categoria: 'Outros' }, ...opcoes]
@@ -183,11 +205,26 @@ export function SeletorModelo({ projeto, onMudou, className, ia: iaFixa, mostrar
       {!ehNvidia && <option value="__outro__">Outro… (digitar o nome)</option>}
     </select>
   );
-  if (!mostrarAviso || !aviso) return seletor;
+  const seletorEsforco = opcoesEsforco.length > 0 ? (
+    <select
+      className="seletor-esforco"
+      value={esforcoAtual}
+      disabled={salvandoEsforco}
+      onChange={(e) => salvarEsforco(e.target.value)}
+      title="Nível de raciocínio anunciado por este modelo"
+      aria-label="Esforço de raciocínio do modelo"
+    >
+      <option value="">Esforço: padrão{modeloAtual?.defaultReasoningEffort ? ` (${nomeDoEsforco[modeloAtual.defaultReasoningEffort] ?? modeloAtual.defaultReasoningEffort})` : ''}</option>
+      {opcoesEsforco.map((effort) => <option key={effort} value={effort}>{nomeDoEsforco[effort] ?? effort}</option>)}
+    </select>
+  ) : null;
+  if (!mostrarAviso || !aviso) return <span className="seletor-modelo-grupo">{seletor}{seletorEsforco}{erroEsforco && <span className="error small">{erroEsforco}</span>}</span>;
   return (
-    <>
+    <span className="seletor-modelo-grupo">
       {seletor}
+      {seletorEsforco}
       <span className="muted small">{aviso}</span>
-    </>
+      {erroEsforco && <span className="error small">{erroEsforco}</span>}
+    </span>
   );
 }

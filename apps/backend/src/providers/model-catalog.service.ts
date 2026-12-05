@@ -5,12 +5,15 @@ import { GeminiVideoProvider } from './gemini-video.provider';
 import { NvidiaApiProvider } from './nvidia-api.provider';
 import { catalogarNvidiaModelos, modelosNvidiaParaWorkflow, NVIDIA_AREAS } from './nvidia-model-catalog';
 import { ProviderRegistry } from './provider-registry.service';
+import { supportedReasoningEfforts } from './model-effort';
 
 export interface ModelOption {
   id: string;
   nome: string;
   categoria?: string;
   descricao?: string;
+  reasoningEfforts?: string[];
+  defaultReasoningEffort?: string;
 }
 
 /** Nome de modelo aceito (aliases como "opus" ou ids completos como "gpt-6.1-sol"). */
@@ -122,7 +125,15 @@ export class ModelCatalogService {
     return modelos
       .filter((m) => m.slug && m.visibility !== 'hide')
       .sort((a, b) => (a.priority ?? 999) - (b.priority ?? 999))
-      .map((m) => ({ id: String(m.slug), nome: String(m.display_name ?? m.slug) }));
+      .map((m) => {
+        const reasoningEfforts=supportedReasoningEfforts(m);
+        return {
+          id: String(m.slug),
+          nome: String(m.display_name ?? m.slug),
+          ...(reasoningEfforts ? { reasoningEfforts } : {}),
+          ...(typeof m.default_reasoning_level === 'string' ? { defaultReasoningEffort: m.default_reasoning_level } : {}),
+        };
+      });
   }
 
   /** `gemini --list-models`: linhas "id (Nome)". */

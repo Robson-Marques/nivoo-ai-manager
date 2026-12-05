@@ -12,6 +12,8 @@ O Nivoo combina a interface React em `apps/web`, a API NestJS/Prisma e um worker
 |---|---|---|
 | Planejador | `apps/backend/src/worker/planner/contract.ts`: protocolo de planejamento; `apps/backend/src/worker/planner/context.ts`: contexto permitido | `PlannerService`, testes unitários de planejamento |
 | Conhecimento do Studio | `apps/backend/src/knowledge/studio-glossary.ts`: conceitos, sinônimos e dependências; `studio-retrieval.ts`: seleção de trechos com origem e hash | prompts do planejador e executor, testes de recuperação |
+| [Esforço do modelo](modules/model-effort.md) | `apps/backend/src/providers/model-catalog.service.ts`: níveis que o CLI anuncia; `model-effort.ts`: validação e seleção por conexão/modelo; `projects.service.ts`: persistência validada | seletor de modelo em `apps/web/src/Pecas.tsx`, planejador, executor e revisão Goldfish |
+| [Time tracking](modules/time-tracking.md) | `apps/backend/src/worker/step-executor.service.ts`: acumula duração de tentativas em `Job.activeSeconds`; `apps/backend/src/jobs/jobs.service.ts`: relatório `tempoAtivoSeg`; `apps/web/src/pages/Projeto.tsx`: exibe duração acumulada | UI de andamento/entrega e consumidores da API de relatório |
 | Execução e leitura | `apps/backend/src/worker/step-executor.service.ts`: ciclo da tentativa; `apps/backend/src/worker/executor/context.ts`: prompt; `apps/backend/src/worker/executor/source-reading.ts`: consistência do recibo declarado; `apps/backend/src/providers/agent-file-tools.ts`: leitura paginada em conectores que usam ferramentas de arquivo | provedores, verificador, finalização e testes de execução |
 | Prévia | `apps/backend/src/previa/previa.service.ts`: versão Git, cópia e servidor; `previa.controller.ts`: API; `apps/backend/src/jobs/approvals.service.ts`: decisão manual; `completion.service.ts`: incorporação | `apps/web/src/pages/Projeto.tsx`, `PreviaRemota.tsx`, testes de aceitação da prévia |
 | Interface | `apps/web/src/pages/Projeto.tsx`: conversa, aprovação e seletor da prévia; `apps/web/src/Layout.tsx`: shell e foco; `apps/web/src/main.tsx`: altura do viewport; `apps/web/src/styles.css`: responsividade e material | usuário em computador/celular, testes de interface |
@@ -30,5 +32,6 @@ O [registro do módulo de prévia](modules/preview-workflow.md) detalha entradas
 
 - [Correção da prévia e do protocolo de leitura](records/2026-12-03-preview-workflow.md): registro desta mudança.
 - [Recuperação de conhecimento e lacunas do Studio](records/2026-12-04-studio-knowledge.md): escopo, método, evidência e pendências da integração.
+- [Esforço por modelo e time tracking](records/2026-12-04-model-effort-time-tracking.md): seleção dinâmica de esforço Codex e duração ativa de trabalhos.
 - [React 19 e ícones Animate UI](records/2026-12-04-react-animate-ui.md): versões, regra do planejador, catálogos e starter.
 - A validação de teclado em aparelho real e a aceitação visual no servidor dependem da atualização operacional e de conferência no dispositivo. Typecheck e teste unitário não substituem essa prova.

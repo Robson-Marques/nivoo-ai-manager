@@ -8,6 +8,7 @@ import { codexMcpSession } from '../mcp/para-ia';
 import { observeMcpCalls,redactMcpLog } from '../mcp/observe';
 import { isolatedHome } from '../accounts/secrets';
 import { minimalEnv, runProcess } from '../common/exec';
+import { codexReasoningEffortArgs } from './model-effort';
 import {
   AiProvider,
   buildPrompt,
@@ -155,6 +156,7 @@ export class CodexCliProvider implements AiProvider {
     }catch(e){return {exitCode:1,output:'',error:'Ativo visual: '+String((e as Error).message),stopReason:'visual_asset_error'};}
     const model = req.options?.model ?? process.env.NIVOO_CODEX_MODEL;
     if (model) args.push('--model', model);
+    args.push(...codexReasoningEffortArgs(req.options?.reasoningEffort));
     req.onLog(`codex ${args.join(' ')} -${mcp.length ? ` + ferramentas MCP: ${mcp.map((m) => m.nome).join(', ')}` : ''}`); // sem os segredos
     // Ferramentas MCP do projeto: só para esta execução (o config.toml da conta não muda).
     args.push(...mcpSession.args);

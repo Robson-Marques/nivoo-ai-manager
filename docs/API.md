@@ -34,7 +34,7 @@ O `provider` de um projeto é o id da conexão.
 | PATCH | `/accounts/:id` | `{ "nome"?, "padrao"?: true }` — renomear e/ou usar como padrão (IA dos projetos novos sem IA escolhida). |
 | DELETE | `/accounts/:id` | Exclui a conexão (desconecta, apaga credencial e pasta própria). 409 se algum projeto a usa. |
 | POST | `/accounts/:id/disconnect` | Desconecta (logout / apaga a chave) mantendo a conexão na lista. |
-| GET | `/accounts/:id/models` | Modelos da IA, lidos do programa oficial (Claude: aliases fable/opus/sonnet; ChatGPT: `codex debug models`; Gemini: `gemini --list-models`); cache de 1 h. |
+| GET | `/accounts/:id/models` | Modelos da IA, lidos do programa oficial (Claude: aliases fable/opus/sonnet; ChatGPT: `codex debug models`; Gemini: `gemini --list-models`); cache de 1 h. Quando anunciados pelo catálogo Codex, cada opção inclui `reasoningEfforts` e `defaultReasoningEffort`. |
 | POST | `/accounts/:id/login` | Inicia o login oficial do CLI nesta conexão. Devolve `{ state, url?, userCode?, message }`. |
 | GET | `/accounts/:id/login` | Estado do login: `iniciando`, `aguardando_codigo` (Claude, Gemini), `aguardando_site` (ChatGPT), `conectado`, `erro`, `cancelado`. 404 se não houver login em andamento. |
 | POST | `/accounts/:id/login/code` | `{ "code" }` — código colado pelo usuário (Claude e Gemini). 409 se o login não estiver esperando código. |
@@ -63,8 +63,8 @@ Lista de conexões em `conexoes.json`; credenciais em `segredos.json` (permissã
 |---|---|---|
 | GET | `/projects` | Lista projetos ativos (com o modelo). Os arquivados ficam em `GET /arquivados`. |
 | POST | `/projects` | `{ "name", "description"?, "base"? (slug do modelo; padrão `geral`), "provider"? (id de uma conexão de IA; padrão: a conexão padrão), "rules"?, "author"? }`. A descrição vira memória ESPECIFICACAO; `rules` vira a versão 1 das regras do projeto. |
-| GET | `/projects/:pid` | Projeto com regras vigentes, arquivos de conhecimento e `custoGastoUsd` (trabalhos + conversa). |
-| PATCH | `/projects/:pid` | `{ "name"?, "description"?, "provider"?, "model"? (modelo da IA do projeto; `null` = padrão; guardado por IA em `aiModels`), "modeloDe"? (guardar o modelo de outro conector, ex.: `gemini-video`), "reserva"? (lista ordenada de conexões de IA reserva), "maxCostUsd"? (número ou `null`), "archived"? (true/false) }`. |
+| GET | `/projects/:pid` | Projeto com regras vigentes, arquivos de conhecimento, preferências `aiModels`/`aiModelEfforts` e `custoGastoUsd` (trabalhos + conversa). |
+| PATCH | `/projects/:pid` | `{ "name"?, "description"?, "provider"?, "model"? (modelo da IA do projeto; `null` = padrão; guardado por IA em `aiModels`), "reasoningEffort"? (nível anunciado pelo catálogo para o modelo selecionado; `null` = padrão; guardado por conexão e modelo), "modeloDe"? (guardar a preferência de outro conector, ex.: `gemini-video`), "reserva"? (lista ordenada de conexões de IA reserva), "maxCostUsd"? (número ou `null`), "archived"? (true/false) }`. |
 | DELETE | `/projects/:pid` | Exclui o projeto: para antes os trabalhos e respostas em andamento (espera até 20 s as sessões encerrarem) e apaga registros, pasta e artefatos. |
 | POST | `/projects/:pid/rules` | `{ "text", "reason"?, "author"? }` — nova versão das regras do projeto. |
 | GET | `/projects/:pid/rules/history` | Todas as versões das regras. |
@@ -134,7 +134,7 @@ Categorias: `ESPECIFICACAO`, `ARQUITETURA_RESTRICOES`, `DECISAO_APROVADA`, `EVID
 | GET | `/jobs` | Todos os jobs (`?status=BLOQUEADO`). |
 | GET / POST | `/projects/:pid/jobs` | Lista / cria (exemplo abaixo). |
 | GET | `/projects/:pid/jobs/:jid` | Job completo: objetivos, etapas, tentativas, critérios com evidência, checkpoints, artefatos, aprovações e `ultimaAtividade` ({mensagem, em}: última linha do log, para a tela mostrar o andamento). |
-| GET | `/projects/:pid/jobs/:jid/report` | Estado real e pendências (o que falta para concluir). |
+| GET | `/projects/:pid/jobs/:jid/report` | Estado real e pendências (o que falta para concluir), inclusive `tempoAtivoSeg` (soma das tentativas do agente; sem fila nem aprovação manual). |
 | POST | `/projects/:pid/jobs/:jid/start` | PENDENTE → EXECUTANDO. |
 | POST | `/projects/:pid/jobs/:jid/pause` | `{ "by"? }` — pausa na hora (BLOQUEADO/PAUSADO), guardando tudo; `resume` ("Continuar") segue de onde parou. |
 | POST | `/projects/:pid/jobs/:jid/resume` | `{ "by"? }` — retoma do último checkpoint. |

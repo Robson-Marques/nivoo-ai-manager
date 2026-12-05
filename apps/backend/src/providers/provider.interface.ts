@@ -46,10 +46,10 @@ export interface ExecutionRequest {
   onSpawn?: (pid: number) => void;
   /** Adapter observations only; not model claims or log parsing. */
   onSkillRead?: (event:SkillObservation)=>void;
-  /** Opções por etapa (não secretas): modelo e limite de turnos da sessão. */
+  /** Opções por etapa (não secretas): modelo, esforço anunciado e limite de turnos da sessão. */
   /** images: arquivos de imagem anexados (para IAs que recebem imagem pela linha de comando). */
   /** Etapa de vídeo: arquivo, duracaoSeg, proporcao, resolucao, negativo, imagem, conexao. */
-  options?: { model?: string; maxTurns?: number; images?: string[]; [k: string]: unknown };
+  options?: { model?: string; reasoningEffort?: string; maxTurns?: number; images?: string[]; [k: string]: unknown };
   /** Ferramentas MCP liberadas para o projeto (já com os segredos; nunca vão para o texto da IA). */
   mcp?: McpResolvido[];
 }

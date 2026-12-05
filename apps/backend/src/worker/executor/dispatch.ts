@@ -9,7 +9,7 @@ import { collectSkillCoverage } from '../../specialties/skill-evidence';
 import { SKILLS_VERSION } from '../../specialties/skills';
 import type { ContextStats } from '../context-builder';
 import { registrarErro } from '../../diagnostico/erros';
-import { projectModel } from '../../providers/project-model';
+import { projectModel,projectModelReasoningEffort } from '../../providers/project-model';
 import { selectedModel } from '../../providers/model-capabilities';
 import { projectSessionMcp } from '../../mcp/session-policy';
 import { hasMotionCommand } from '../../jobs/motion/command';
@@ -21,7 +21,7 @@ export function executionTimeoutMs(job:Pick<Job,'maxDurationSec'|'activeSeconds'
 }
 
 /** Dispatch exactly once. The caller owns attempt creation, outcome and retry. */
-export async function dispatchExecution(prisma:PrismaService,logs:LogService,registry:ProviderRegistry,provider:AiProvider,providerId:string,job:Job&{project:{aiModels:unknown}},step:Step,attempt:{id:string},worktree:string,outputDir:string,projectMediaDir:string,context:string,profileText:string,timeoutMs:number,signal:AbortSignal,started:number,contextStats?:ContextStats|null):Promise<ExecutionResult>{
+export async function dispatchExecution(prisma:PrismaService,logs:LogService,registry:ProviderRegistry,provider:AiProvider,providerId:string,job:Job&{project:{aiModels:unknown;aiModelEfforts?:unknown}},step:Step,attempt:{id:string},worktree:string,outputDir:string,projectMediaDir:string,context:string,profileText:string,timeoutMs:number,signal:AbortSignal,started:number,contextStats?:ContextStats|null):Promise<ExecutionResult>{
   const isAi=provider.kind!=='executor';
   const skillCoverage=collectSkillCoverage(contextStats?.skillManifest??[]);
     let result: ExecutionResult;
@@ -38,6 +38,8 @@ export async function dispatchExecution(prisma:PrismaService,logs:LogService,reg
       });
     }, 60_000);
     try {
+      const model=selectedModel(projectModel(job.project,providerId),step.providerOptions);
+      const reasoningEffort=projectModelReasoningEffort(job.project,providerId,model);
       const request:ExecutionRequest = {
         jobId: job.id,
         stepId: step.id,
@@ -53,7 +55,8 @@ export async function dispatchExecution(prisma:PrismaService,logs:LogService,reg
         // Modelo: o da etapa (se definido) ou o escolhido para esta IA no projeto; senão, o padrão da IA.
         options: {
           ...((step.providerOptions ?? {}) as { model?: string; maxTurns?: number }),
-          model:selectedModel(projectModel(job.project,providerId),step.providerOptions),
+          model,
+          ...(reasoningEffort?{reasoningEffort}:{}),
           // Sem corte arbitrário em 20 turnos: a sessão já tem timeout controlado.
           // Só encaminha um teto se o plano/projeto o configurou explicitamente.
           ...((step.providerOptions as { maxTurns?: number } | null)?.maxTurns ? { maxTurns: (step.providerOptions as { maxTurns: number }).maxTurns } : {}),

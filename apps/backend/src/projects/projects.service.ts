@@ -18,8 +18,9 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { softwareInterfaceEnabled } from '../specialties/scope';
 import { parseVisualProfileUpdate } from './visual-profile';
-import { checkModelName } from '../providers/model-catalog.service';
+import { checkModelName, ModelCatalogService } from '../providers/model-catalog.service';
 import { ProviderRegistry } from '../providers/provider-registry.service';
+import { modelEffortKey } from '../providers/model-effort';
 import { MotorNarracao, VOZES_NARRACAO, vozConhecida, vozPadraoDoMotor } from '../providers/vozes';
 import { WorkspaceService } from '../storage/workspace.service';
 import { BlockedReason } from '../common/status';
@@ -59,6 +60,7 @@ export class ProjectsService {
     private readonly registry: ProviderRegistry,
     private readonly queue: QueueService,
     private readonly git: GitService,
+    private readonly modelCatalog: ModelCatalogService,
   ) {}
 
   async create(body: any) {
@@ -168,17 +170,39 @@ export class ProjectsService {
         if (trocado !== p.provider) data.provider = trocado;
       }
     }
-    // Modelo da IA (por IA: trocar de IA e voltar mantém a escolha). null/"" = padrão da IA.
-    if (body && 'model' in body) {
-      const atual = await this.prisma.project.findUniqueOrThrow({ where: { id }, select: { provider: true, aiModels: true } });
+    // Modelo e esforço são preferências separadas por conexão e por modelo.
+    if (body && ('model' in body || 'reasoningEffort' in body)) {
+      const atual = await this.prisma.project.findUniqueOrThrow({ where: { id }, select: { provider: true, aiModels: true, aiModelEfforts: true } });
       // "modeloDe": guardar o modelo de outro conector (ex.: gemini-video) sem trocar a IA do projeto.
       const de = optString(body, 'modeloDe', 60);
       if (de && !this.registry.has(de)) throw new BadRequestException(`Conector desconhecido: ${de}`);
       const ia = de ?? (data.provider as string | undefined) ?? atual.provider;
       const modelos = { ...((atual.aiModels ?? {}) as Record<string, string>) };
-      if (body.model === null || body.model === '') delete modelos[ia];
-      else modelos[ia] = checkModelName(body.model);
-      data.aiModels = modelos;
+      if ('model' in body) {
+        if (body.model === null || body.model === '') delete modelos[ia];
+        else modelos[ia] = checkModelName(body.model);
+        data.aiModels = modelos;
+      }
+      if ('reasoningEffort' in body) {
+        const effort = body.reasoningEffort;
+        const efforts = { ...((atual.aiModelEfforts ?? {}) as Record<string, string>) };
+        const model = modelos[ia];
+        if (effort === null || effort === '') {
+          if (model) delete efforts[modelEffortKey(ia, model)];
+        } else {
+          if (typeof effort !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(effort)) {
+            throw new BadRequestException('Nível de esforço inválido');
+          }
+          if (!model) throw new BadRequestException('Escolha um modelo antes de definir o esforço de raciocínio');
+          const catalog = await this.modelCatalog.list(ia);
+          const option = catalog.opcoes.find((item) => item.id === model);
+          if (!option?.reasoningEfforts?.includes(effort)) {
+            throw new BadRequestException(catalog.aviso ?? 'Este modelo não anuncia esse nível de esforço na conexão atual');
+          }
+          efforts[modelEffortKey(ia, model)] = effort;
+        }
+        data.aiModelEfforts = efforts;
+      }
     }
     // IAs reserva (em ordem): para onde o trabalho vai sozinho se a IA do projeto ficar sem crédito/limite.
     if (body && 'reserva' in body) {

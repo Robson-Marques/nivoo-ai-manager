@@ -37,6 +37,8 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).toContain('shared/structural-documentation.md');
     expect(rules).toContain('validação comportamental em validation/');
     expect(rules).toContain('REGRA DE NÃO-SUPOSIÇÃO VISUAL');
+    expect(rules).toContain('PROTOCOLO DE COMPREENSÃO');
+    expect(rules).toContain('paginando até EOF');
     expect(rules).toContain('hipótese não verificada');
     expect(rules).toContain('não diga “corrigido”');
     expect(rules).toContain('FONTES INDICADAS SÃO OBRIGATÓRIAS');

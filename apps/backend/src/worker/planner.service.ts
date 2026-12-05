@@ -28,6 +28,7 @@ import type { ExecutionResult } from '../providers/provider.interface';
 import { plannerBinding,plannerCost,plannerReplay,readPlannerReceipt,type PlannerReceipt } from './planner/receipt';
 import { SKILLS_VERSION } from '../specialties/skills';
 import { measureAiCall } from './token-benchmark';
+import { projectModel,projectModelReasoningEffort } from '../providers/project-model';
 import { trocarParaReserva,markModelIncompatible } from '../projects/mover-trabalho';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -41,7 +42,6 @@ import { ArtifactStoreService } from '../storage/artifact-store.service';
 import { jobsDaConversa } from '../conversations/jobs-da-conversa';
 import { ConversationsService } from '../conversations/conversations.service';
 import { historicoGit } from '../git/contexto-git';
-import { projectModel } from '../providers/project-model';
 import { assessModel } from '../providers/model-capabilities';
 import { buildPlannerPrompt } from './planner/prompt';
 import { extractJson,salvarTextoDaResposta,normalizarPerguntas } from './planner/response';
@@ -444,7 +444,7 @@ export class PlannerService {
         const maxTurns=Number.isFinite(configuredTurns)?Math.min(20,Math.max(1,Math.floor(configuredTurns))):20;
         const transport=createGoldfishDispatch({
           provider:this.registry.get(providerId),providerType:tipoDe(providerId),root:reviewRoot,
-          jobId:'conversa',stepId:msg.conversationId,model:projectModel(project,providerId),
+          jobId:'conversa',stepId:msg.conversationId,model:projectModel(project,providerId),reasoningEffort:projectModelReasoningEffort(project,providerId,projectModel(project,providerId)),
           deadline:Date.now()+seconds*1000,maxTurns,
           canContinue:()=>!cancelled&&!signal.aborted,
           onLog:linha=>registrarTempo('goldfish_revisor_inicio',{provedor:providerId,revisor:linha}),
@@ -586,6 +586,7 @@ export class PlannerService {
         options: {
           maxTurns: Math.min(20,Math.max(1,Number(process.env.NIVOO_PLANNER_MAX_TURNS ?? 20))),
           model: projectModel(project, providerId),
+          reasoningEffort: projectModelReasoningEffort(project,providerId,projectModel(project,providerId)),
           // Imagens anexadas: quem aceita imagem pela linha de comando (ChatGPT/Codex) recebe-as direto também.
           images: anexos.filter((a) => a.tipo === 'imagem').map((a) => path.join(tmp, a.caminho)),
         },
@@ -713,7 +714,11 @@ export class PlannerService {
               mcp:[],
               timeoutMs: Math.min(180_000, Number(process.env.NIVOO_PLANNER_TIMEOUT_SEC ?? 900) * 1000),
               signal,
-              options: { maxTurns: 3, model: projectModel(project, providerId) },
+              options: {
+                maxTurns: 3,
+                model: projectModel(project, providerId),
+                reasoningEffort: projectModelReasoningEffort(project,providerId,projectModel(project,providerId)),
+              },
               onLog: (linha) => gravarAndamento(linha),
             }));
             if(!oldRepair&&!reparo.interrupted&&!await saveReceipt({version:1,binding,phase:'REPAIRED',result,repair:reparo},reparo))return;

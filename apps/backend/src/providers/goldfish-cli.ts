@@ -4,6 +4,7 @@ import * as os from 'node:os';
 import { runProcess } from '../common/exec';
 import type { ExecutionRequest,ExecutionResult } from './provider.interface';
 import { buildPrompt,looksLikeResourceProblem } from './provider.interface';
+import { codexReasoningEffortArgs } from './model-effort';
 
 export type ReviewCli='codex'|'claude';
 export const GOLD_FISH_CODEX_CONFIG=[
@@ -19,11 +20,11 @@ export const GOLD_FISH_CODEX_CONFIG=[
   'mcp_servers={}',
 ] as const;
 
-export function goldfishCliArgs(type:ReviewCli,cwd:string,model?:string):string[]{
+export function goldfishCliArgs(type:ReviewCli,cwd:string,model?:string,reasoningEffort?:string):string[]{
   if(type==='codex')return [
     'exec','--json','--ephemeral','--ignore-user-config','--ignore-rules',
     '--sandbox','read-only','--skip-git-repo-check','-C',cwd,
-    ...GOLD_FISH_CODEX_CONFIG.flatMap(c=>['-c',c]),...(model?['--model',model]:[]),'-',
+    ...GOLD_FISH_CODEX_CONFIG.flatMap(c=>['-c',c]),...(model?['--model',model]:[]),...codexReasoningEffortArgs(reasoningEffort),'-',
   ];
   return ['-p','--output-format','stream-json','--verbose','--restricted',
     '--strict-mcp-config','--permission-mode','default','--tools','',
@@ -118,7 +119,7 @@ export async function executeGoldfishCli(type:ReviewCli,bin:string,env:NodeJS.Pr
     const required=type==='codex'?['--ephemeral','--ignore-user-config','--ignore-rules','--sandbox','--json']:['--restricted','--strict-mcp-config','--no-session-persistence','--tools','--disable-slash-commands','--no-chrome'];
     if(help.exitCode!==0||!required.every(flag=>help.stdout.includes(flag)))return unavailable('Versão do CLI não anuncia todas as opções de isolamento necessárias.');
     if(Date.now()>=deadline)return unavailable('Tempo de revisão esgotado antes da chamada.');
-    const args=goldfishCliArgs(type,cwd,req.options?.model);
+    const args=goldfishCliArgs(type,cwd,req.options?.model,req.options?.reasoningEffort);
     req.onLog('Goldfish CLI: sessão nova, entrada inline, sem ferramentas, '+type);
     const r=await runProcess(bin,args,{cwd,env,input:prompt,timeoutMs:Math.max(1,deadline-Date.now()),signal:req.signal,onSpawn:req.onSpawn});
     return parseGoldfishCliResult(type,r);

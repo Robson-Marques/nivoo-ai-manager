@@ -1261,6 +1261,11 @@ function Progresso({ projetoId, jobId, onMudou, onAbrirPrevia }: { projetoId: st
   return (
     <div className={`progresso p-${job.status}${job.blockedReason === 'PAUSADO' ? ' pausado' : ''}`}>
       {job.status === 'CONCLUIDO' && <span className="muted small">Concluído. Entrega abaixo.</span>}
+      {Number.isFinite(job.activeSeconds) && job.activeSeconds > 0 && (
+        <div className="muted small" title="Soma do tempo de execução das tentativas deste trabalho; não inclui espera na fila ou aprovação manual.">
+          Tempo ativo da IA: {duracaoSegundos(job.activeSeconds)}
+        </div>
+      )}
       {job.parentJob && <span className="muted small" style={{ display: 'block' }}>Correção incremental de “{job.parentJob.title}”. O trabalho original foi preservado.</span>}
       {['EXECUTANDO', 'PENDENTE'].includes(job.status) && <Andamento job={job} feitas={feitas} atual={atual} />}
       {job.status === 'AGUARDANDO_RECURSO' && (
@@ -1744,6 +1749,14 @@ function duracao(desde: string | Date): string {
   if (s < 60) return `${s} s`;
   const m = Math.floor(s / 60);
   if (m < 60) return `${m} min`;
+  return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+}
+
+function duracaoSegundos(valor: number): string {
+  const s = Math.max(0, Math.floor(valor));
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m} min ${String(s % 60).padStart(2, '0')} s`;
   return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
 }
 

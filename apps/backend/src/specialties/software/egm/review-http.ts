@@ -79,7 +79,7 @@ export function loadGoldfishTarget(root:string,scope:string){
 }
 
 type DispatchInput={
-  provider:AiProvider;providerType:string|null;root:string;jobId:string;stepId:string;model?:string;
+  provider:AiProvider;providerType:string|null;root:string;jobId:string;stepId:string;model?:string;reasoningEffort?:string;
   deadline:number;maxTurns:number;onLog:(line:string)=>void;
   invoke:(request:Parameters<AiProvider['execute']>[0],meta:{stage:number;role:string;attempt:number})=>Promise<ExecutionResult>;
   onUsage:(result:ExecutionResult)=>Promise<void>;
@@ -133,7 +133,7 @@ export function createGoldfishDispatch(input:DispatchInput):GoldfishDispatch{
           jobId:input.jobId,stepId:input.stepId,attemptId:id,
           instructions,context:'',systemPrompt:AGENT_RULES.join('\n'),cwd,outputDir:path.join(cwd,'out'),
           timeoutMs:Math.max(1,input.deadline-Date.now()),signal:req.signal,mcp:[],
-          options:{model:input.model,maxTurns:input.maxTurns,readOnlyReview:true,images:[],...(cli?{goldfishIsolatedReview:true}:{})},
+          options:{model:input.model,...(cli&&input.reasoningEffort?{reasoningEffort:input.reasoningEffort}:{}),maxTurns:input.maxTurns,readOnlyReview:true,images:[],...(cli?{goldfishIsolatedReview:true}:{})},
           onLog:()=>undefined,
         },{stage:req.stage,role:req.role,attempt:req.attempt});
         await input.onUsage(result);

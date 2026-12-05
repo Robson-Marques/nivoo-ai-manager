@@ -29,6 +29,11 @@ describe('Goldfish dedicated CLI transport',()=>{
     expect(args).not.toContain('workspace-write');expect(args).not.toContain('resume');expect(args).not.toContain('--dangerously-bypass-approvals-and-sandbox');
     expect(args.at(-1)).toBe('-');
   });
+  it('preserves the project-selected reasoning effort in isolated Codex review sessions',()=>{
+    const args=goldfishCliArgs('codex','/tmp/review','gpt-6-luna','xhigh');
+    expect(args).toContain('model_reasoning_effort="xhigh"');
+    expect(args[args.indexOf('--model')+1]).toBe('gpt-6-luna');
+  });
   it('builds restricted Claude sessions without tools, skills, chrome or history',()=>{
     const args=goldfishCliArgs('claude','/tmp/review');
     expect(args).toEqual(expect.arrayContaining(['--restricted','--strict-mcp-config','--no-session-persistence','--disable-slash-commands','--no-chrome','--disallowedTools','*']));
