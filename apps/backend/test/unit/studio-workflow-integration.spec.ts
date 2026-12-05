@@ -65,4 +65,13 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(repair).toContain('MANUAL_APPROVAL');
     expect(plannerRepairRules('Outro erro de contrato')).toEqual([]);
   });
+
+  it('corrige adoptionFamilies para a Capability estrutural sem alterar critérios alheios',()=>{
+    const repair=plannerRepairRules('Critério aceitar: adoptionFamilies deve apontar famílias do contrato estrutural na mesma Capability.').join('\n');
+    expect(repair).toContain('mesmo capability.id e capability.contract');
+    expect(repair).toContain('somente em um critério COMMAND de phase acceptance');
+    expect(repair).toContain('config.adoption.families');
+    expect(repair).toContain('Preserve comandos e critérios de outras Capabilities');
+    expect(repair).toContain('mantenha explícito esse bloqueio');
+  });
 });

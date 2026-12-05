@@ -126,6 +126,12 @@ export function plannerRules(capabilities:PlannerCapabilities):string[]{
 
 /** Adds targeted repair instructions for deterministic planner-validator failures. */
 export function plannerRepairRules(error:string):string[]{
+  if(/adoptionFamilies deve apontar famílias do contrato estrutural na mesma Capability/i.test(error))return [
+    'O validador rejeitou adoptionFamilies. Preserve o contrato estrutural existente como fonte de verdade e alinhe a referência dos critérios da mesma Capability no plano.',
+    'Nos critérios structural, acceptance e decision dessa adoção, mantenha exatamente o mesmo capability.id e capability.contract; use phase structural, acceptance e decision, respectivamente.',
+    'Declare adoptionFamilies somente em um critério COMMAND de phase acceptance da mesma Capability estrutural. Use apenas IDs presentes em config.adoption.families do critério structural e cubra todas essas famílias entre os critérios acceptance integrados.',
+    'Preserve comandos e critérios de outras Capabilities sem reclassificá-los. Não crie uma Capability paralela, não invente famílias ou comandos e não remova critérios para contornar a validação. Se não houver um COMMAND real de aceitação integrado para essa Capability, mantenha explícito esse bloqueio em vez de declarar cobertura inexistente.',
+  ];
   const missingVerification=/Etapa\s+([a-z0-9_-]+)\s+usa conector de IA e exige verifyCommand/i.exec(error);
   if(!missingVerification)return [];
   const stageKey=missingVerification[1];
