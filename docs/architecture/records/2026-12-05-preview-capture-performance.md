@@ -12,6 +12,8 @@ O visualizador fazia uma captura JPEG a cada 500 ms mesmo quando ninguém intera
 - Depois de um toque, rolagem ou digitação, volta a 500 ms por 5 s para manter retorno rápido durante a interação.
 - A aba oculta pausa as capturas; ao voltar para ela, solicita um quadro imediatamente.
 - Requisições têm prazo de 12 s. Uma falha preserva o último quadro e a interação disponível, e tenta reconectar com backoff até 6 s.
+- Toque em controle não abre o teclado local. O teclado só aparece quando o Chromium remoto confirma foco em campo editável; o quadro rola para manter o campo tocado visível acima do teclado.
+- O botão de fechar a prévia e o de voltar na navegação do software têm rótulos distintos no celular.
 
 ## Verificação
 

@@ -10,17 +10,51 @@ const INTERVALO_OCIOSO = { computador: 1000, celular: 1400 } as const;
 const INTERVALO_ATIVO = 500;
 const PRAZO_QUADRO = 12_000;
 
-export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projetoId: string; tamanho: Tamanho; geracao: string; recarga: number }) {
+export function PreviaRemota({ projetoId, tamanho, geracao, recarga, onVoltarNoSite }: { projetoId: string; tamanho: Tamanho; geracao: string; recarga: number; onVoltarNoSite?: (acao: (() => void) | null) => void }) {
   const caminho = '/projects/'+projetoId+'/previa/visualizador';
   const [imagem,setImagem] = useState('');
   const [erro,setErro] = useState('');
   const [tentativa,setTentativa] = useState(0);
   const atual = useRef<{id:string; ativa:boolean; pronta:boolean; url:string; fila:Promise<unknown>; pendentes:number; ultimaInteracao:number} | null>(null);
   const img = useRef<HTMLImageElement>(null);
+  const tela = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const toque = useRef<{x:number;y:number;px:number;py:number} | null>(null);
+  const alvoFoco = useRef<number | null>(null);
+  const enviarRef = useRef<(comando:Acao) => Promise<any>>(() => Promise.resolve(null));
   const scroll = useRef({x:0,y:0,dx:0,dy:0,timer:0});
   const ultimaRecarga = useRef(recarga);
+
+  function manterCampoVisivel() {
+    const y = alvoFoco.current;
+    if (y === null) return;
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      const container = tela.current;
+      const imagem = img.current;
+      if (!container || !imagem || alvoFoco.current === null) return;
+      const caixa = container.getBoundingClientRect();
+      const quadro = imagem.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const topoVisivel = Math.max(caixa.top, viewport?.offsetTop ?? 0) + 8;
+      const baseVisivel = Math.min(caixa.bottom, (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight)) - 8;
+      if (baseVisivel <= topoVisivel) return;
+      const ponto = quadro.top + alvoFoco.current * quadro.height;
+      const destino = topoVisivel + (baseVisivel - topoVisivel) * 0.4;
+      container.scrollTop += ponto - destino;
+    }));
+  }
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    viewport?.addEventListener('resize', manterCampoVisivel);
+    viewport?.addEventListener('scroll', manterCampoVisivel);
+    window.addEventListener('resize', manterCampoVisivel);
+    return () => {
+      viewport?.removeEventListener('resize', manterCampoVisivel);
+      viewport?.removeEventListener('scroll', manterCampoVisivel);
+      window.removeEventListener('resize', manterCampoVisivel);
+    };
+  }, []);
 
   useEffect(() => {
     const sessao = { id:novoId(), ativa:true, pronta:false, url:'', fila:Promise.resolve() as Promise<unknown>, pendentes:0, ultimaInteracao:0 };
@@ -84,15 +118,22 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
     };
   }, [caminho,tamanho,geracao,tentativa]);
 
-  function enviar(comando:Acao) {
+  function enviar(comando:Acao): Promise<any> {
     const s=atual.current;
-    if(!s?.ativa||!s.pronta||s.pendentes>=8)return;
+    if(!s?.ativa||!s.pronta||s.pendentes>=8)return Promise.resolve(null);
     s.ultimaInteracao=Date.now();
     s.pendentes++;
-    s.fila=s.fila.then(async()=>{
-      if(s.ativa)await api(caminho+'/acao','POST',{id:s.id,comando});
-    }).catch(e=>{if(s.ativa)setErro(e instanceof Error?e.message:String(e));}).finally(()=>{s.pendentes--;});
+    const tarefa=s.fila.then(()=>s.ativa?api(caminho+'/acao','POST',{id:s.id,comando}):null);
+    s.fila=tarefa.catch(e=>{if(s.ativa)setErro(e instanceof Error?e.message:String(e));return null;}).finally(()=>{s.pendentes--;});
+    return tarefa.catch(()=>null);
   }
+  enviarRef.current=enviar;
+  useEffect(()=>{
+    if(!onVoltarNoSite)return;
+    const voltar=()=>{void enviarRef.current({tipo:'voltar'});};
+    onVoltarNoSite(voltar);
+    return ()=>onVoltarNoSite(null);
+  },[onVoltarNoSite]);
   useEffect(()=>{
     if(ultimaRecarga.current!==recarga){ultimaRecarga.current=recarga;enviar({tipo:'recarregar'});}
   },[recarga]);
@@ -117,10 +158,16 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
       const escala=r?.width?(tamanho==='celular'?390:1366)/r.width:1;
       enviar({tipo:'rolar',x:inicio.x,y:inicio.y,dx:Math.max(-2000,Math.min(2000,dx*escala)),dy:Math.max(-2000,Math.min(2000,dy*escala))});
     }else {
-      // A geometria da imagem muda quando o teclado abre. Use a posição
-      // capturada antes dessa mudança para focar o campo remoto correto.
-      enviar({tipo:'clique',x:inicio.x,y:inicio.y});
-      entrada.current?.focus({ preventScroll: true });
+      void enviar({tipo:'clique',x:inicio.x,y:inicio.y}).then(resultado=>{
+        if(resultado?.teclado){
+          alvoFoco.current=p.y;
+          entrada.current?.focus({ preventScroll: true });
+          manterCampoVisivel();
+        }else{
+          alvoFoco.current=null;
+          entrada.current?.blur();
+        }
+      });
     }
   }
   useEffect(()=>{
@@ -155,33 +202,33 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
     }
   }
   return <div className={'previa-remota t-'+tamanho}>
+    <input
+      ref={entrada}
+      className="previa-remota-entrada"
+      aria-label="Teclado da prévia"
+      autoComplete="off"
+      autoCapitalize="none"
+      spellCheck={false}
+      inputMode="text"
+      onKeyDown={teclaEntrada}
+      onPaste={e=>{
+        e.preventDefault();
+        const valor=e.clipboardData.getData('text').slice(0,4000);
+        if(valor) enviar({tipo:'texto',texto:valor});
+      }}
+      onChange={e=>{
+        const valor=e.currentTarget.value;
+        if(valor) enviar({tipo:'texto',texto:valor});
+        e.currentTarget.value='';
+      }}
+    />
     <div className="previa-remota-barra">
       <span className="small muted" title="Toque na tela para interagir e usar o teclado do celular.">{imagem?'Prévia':'Conectando…'}</span>
-      <button type="button" className="secondary" disabled={!imagem} onClick={()=>enviar({tipo:'voltar'})}>Voltar</button>
-      <input
-        ref={entrada}
-        className="previa-remota-entrada"
-        aria-label="Teclado da prévia"
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        inputMode="text"
-        onKeyDown={teclaEntrada}
-        onPaste={e=>{
-          e.preventDefault();
-          const valor=e.clipboardData.getData('text').slice(0,4000);
-          if(valor) enviar({tipo:'texto',texto:valor});
-        }}
-        onChange={e=>{
-          const valor=e.currentTarget.value;
-          if(valor) enviar({tipo:'texto',texto:valor});
-          e.currentTarget.value='';
-        }}
-      />
+      <button type="button" className="secondary" disabled={!imagem} aria-label="Voltar no site" title="Voltar no site" onClick={()=>enviar({tipo:'voltar'})}>Voltar no site</button>
     </div>
     {imagem&&<div className="previa-remota-ajuda small muted">Toque no campo da tela para digitar. Enter e o teclado do celular funcionam diretamente.</div>}
     {erro&&<div className="error small previa-remota-erro">{erro} <button type="button" className="secondary" onClick={()=>setTentativa(x=>x+1)}>Reconectar</button></div>}
-    <div className="previa-remota-tela" tabIndex={0} aria-label="Tela interativa do software" onKeyDown={tecla} onPaste={e=>{e.preventDefault();enviar({tipo:'texto',texto:e.clipboardData.getData('text').slice(0,4000)});}}>
+    <div ref={tela} className="previa-remota-tela" tabIndex={0} aria-label="Tela interativa do software" onKeyDown={tecla} onPaste={e=>{e.preventDefault();enviar({tipo:'texto',texto:e.clipboardData.getData('text').slice(0,4000)});}}>
       {imagem?<img ref={img} draggable={false} alt="Tela do software em execução" src={imagem} onPointerDown={down} onPointerUp={up} onPointerCancel={()=>{toque.current=null;}}/>:<div className="previa-info">{erro?'A conexão falhou.':'Abrindo o software no Chromium do servidor…'}</div>}
     </div>
   </div>;

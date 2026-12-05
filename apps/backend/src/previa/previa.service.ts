@@ -521,8 +521,7 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
   }
   async acaoVisual(projectId: string, id: unknown, comando: unknown) {
     const s = this.sessaoVisual(projectId,id);
-    await this.visualizadores.acao(projectId,s.p.token,s.id,comando);
-    return { ok: true };
+    return this.visualizadores.acao(projectId,s.p.token,s.id,comando);
   }
   async fecharVisual(projectId: string, id: unknown) {
     if (typeof id === 'string' && /^[a-zA-Z0-9-]{16,80}$/.test(id)) await this.visualizadores.fechar(projectId,id);

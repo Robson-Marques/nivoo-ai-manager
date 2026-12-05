@@ -151,12 +151,21 @@ class Sessao {
       if (a.tipo === 'clique') {
         const x = Math.min(v.width - 1, a.x * v.width), y = Math.min(v.height - 1, a.y * v.height);
         if (this.tamanho === 'celular') await p.touchscreen.tap(x,y); else await p.mouse.click(x,y);
+        const teclado = await p.evaluate(() => {
+          const el = (globalThis as any).document.activeElement as { tagName?: string; isContentEditable?: boolean; type?: string } | null;
+          if (!el) return false;
+          if (el.isContentEditable || el.tagName === 'TEXTAREA') return true;
+          if (el.tagName !== 'INPUT') return false;
+          return !['button','checkbox','color','date','datetime-local','file','hidden','image','month','radio','range','reset','submit','time','week'].includes(el.type ?? 'text');
+        });
+        return { ok: true, teclado };
       }
       else if (a.tipo === 'rolar') { await p.mouse.move(a.x * v.width, a.y * v.height); await p.mouse.wheel(a.dx, a.dy); }
       else if (a.tipo === 'texto') await p.keyboard.insertText(a.texto);
       else if (a.tipo === 'tecla') await p.keyboard.press(a.tecla);
       else if (a.tipo === 'recarregar') await p.reload({ waitUntil: 'domcontentloaded', timeout: 15000 });
       else if (a.tipo === 'voltar') await p.goBack({ waitUntil: 'domcontentloaded', timeout: 15000 });
+      return { ok: true, teclado: false };
     });
   }
   async fechar() {

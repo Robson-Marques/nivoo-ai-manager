@@ -1351,10 +1351,16 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
   const [fontes,setFontes]=useState<Array<{id:string;title:string;status?:string}>>([]);
   const [fonte,setFonte]=useState('');
   const [avisoVersao,setAvisoVersao]=useState('');
+  const voltarNoSite=useRef<(()=>void)|null>(null);
+  const [temVoltarNoSite,setTemVoltarNoSite]=useState(false);
   const controlesMobile=useRef<HTMLDetailsElement>(null);
   const trocandoFonte=useRef(false);
   const escolhaManual=useRef(false);
   const abriuFonteInicial=useRef(false);
+  const registrarVoltarNoSite=useCallback((acao:(()=>void)|null)=>{
+    voltarNoSite.current=acao;
+    setTemVoltarNoSite(!!acao);
+  },[]);
   const carregar = useCallback(async () => {
     try {
       const [estado,opcoes]=await Promise.all([api<any>(`/projects/${projetoId}/previa`),api<Array<{id:string;title:string;status?:string}>>(`/projects/${projetoId}/previa/fontes`)]);
@@ -1470,6 +1476,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
             <span className="mobile-label">Fechar prévia</span>
           </button>
         </span>
+        {temVoltarNoSite&&<button type="button" className="secondary previa-voltar-site-mobile" aria-label="Voltar no site" title="Voltar na navegação do software" onClick={()=>voltarNoSite.current?.()}>‹ Site</button>}
         <details className="previa-opcoes-mobile" ref={controlesMobile}>
           <summary>Opções</summary>
           <div className="previa-opcoes-painel">
@@ -1491,7 +1498,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
             {(estado === 'no-ar' || estado === 'ligando') && <button className="secondary" onClick={()=>{fecharControlesMobile();void acao('desligar');}}>Desligar prévia</button>}
           </div>
         </details>
-        <button type="button" className="secondary previa-fechar previa-voltar-mobile" aria-label="Voltar à conversa" onClick={onFechar}>Voltar</button>
+        <button type="button" className="secondary previa-fechar previa-voltar-mobile" aria-label="Fechar prévia" onClick={onFechar}>Fechar</button>
       </div>
       {semEndereco && (
         <div className="aviso-sistema">A prévia ainda não tem endereço público configurado. Para usar o domínio atual, execute <code>nivoo previa</code>.</div>
@@ -1502,7 +1509,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
       {erro && <div className="error small">{erro}</div>}
       {estado!=='parada'&&<div className="previa-corpo">
         {estado === 'no-ar' && e?.url ? (
-          e.visualizador ? <PreviaRemota projetoId={projetoId} tamanho={tamanho} geracao={String(e.ligadaEm)} recarga={recarga}/> : <div className={`previa-moldura t-${tamanho}`}>
+          e.visualizador ? <PreviaRemota projetoId={projetoId} tamanho={tamanho} geracao={String(e.ligadaEm)} recarga={recarga} onVoltarNoSite={registrarVoltarNoSite}/> : <div className={`previa-moldura t-${tamanho}`}>
             <iframe key={`${e.url}-${recarga}`} src={e.url} title="Prévia do projeto" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-modals allow-downloads" />
           </div>
         ) : estado === 'ligando' ? (

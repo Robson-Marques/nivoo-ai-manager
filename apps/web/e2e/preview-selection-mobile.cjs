@@ -25,6 +25,7 @@ async function run() {
       const starts = [];
       const frameSizes = [];
       const frameTimes = [];
+      const previewActions = [];
       const errors = [];
       page.on('pageerror', error => errors.push(error.stack || error.message));
       await page.route('**/api/**', async route => {
@@ -48,6 +49,10 @@ async function run() {
           if (mobile && frameSizes.length === 2) { await route.abort('failed'); return; }
           await route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=', 'base64') });
           return;
+        } else if (path === `/projects/${projectId}/previa/visualizador/acao`) {
+          const comando = request.postDataJSON().comando;
+          previewActions.push(comando);
+          data = { ok: true, teclado: comando.tipo === 'clique' && comando.y > 0.5 };
         } else if (path === `/projects/${projectId}/previa`) data = state;
         else if (path === '/system/workers') data = [{ online: true }];
         else if (path === '/accounts/codex-cli/models') data = { opcoes: [] };
@@ -85,17 +90,50 @@ async function run() {
         assert.ok(frameSizes.length >= 2, 'a prévia deve se recuperar sozinha após uma captura falhar');
         assert.equal(frameSizes[0], 'celular');
         assert.ok(frameTimes[2] - frameTimes[1] >= 1000, `a reconexão deve aguardar o backoff: ${frameTimes}`);
+        assert.equal(await page.getByRole('button', { name: 'Fechar prévia' }).count(), 1, 'a ação superior fecha a prévia');
+        const voltarSite = page.getByRole('button', { name: 'Voltar no site' });
+        assert.equal(await voltarSite.count(), 1, 'a navegação do site aparece uma vez na barra principal');
+        assert.equal(await voltarSite.isVisible(), true);
+        assert.equal(await page.locator('.previa-remota-barra').isVisible(), false, 'a barra interna não deve duplicar a barra móvel');
+        const frame = page.locator('.previa-remota-tela img');
+        await frame.evaluate(el => { el.style.height = '844px'; });
+        const frameBox = await frame.boundingBox();
+        const keyboardInput = page.locator('.previa-remota-entrada');
+        assert.ok(frameBox.y + 650 < 852, `toque de teste deve ficar dentro da tela: ${JSON.stringify(frameBox)}`);
+        await page.touchscreen.tap(frameBox.x + Math.min(100, frameBox.width / 2), frameBox.y + 100);
+        await page.waitForTimeout(50);
+        assert.equal(await keyboardInput.evaluate(el => document.activeElement === el), false, 'toques em botões não devem abrir o teclado');
+        await page.touchscreen.tap(frameBox.x + Math.min(100, frameBox.width / 2), frameBox.y + 650);
+        try {
+          await page.waitForFunction(() => document.activeElement === document.querySelector('.previa-remota-entrada'), { timeout: 5000 });
+        } catch (error) {
+          console.error('debug toque remoto', JSON.stringify({ frameBox, previewActions, focused: await keyboardInput.evaluate(el => document.activeElement === el) }));
+          throw error;
+        }
+        await page.setViewportSize({ width: 393, height: 480 }); // simula o espaço restante quando o teclado abre
+        await page.waitForTimeout(100);
+        const focoVisivel = await page.evaluate(() => {
+          const box = document.querySelector('.previa-remota-tela');
+          const image = box.querySelector('img');
+          const targetY = image.getBoundingClientRect().top + image.getBoundingClientRect().height * 0.77;
+          const top = Math.max(box.getBoundingClientRect().top, visualViewport?.offsetTop ?? 0) + 8;
+          const bottom = Math.min(box.getBoundingClientRect().bottom, (visualViewport?.offsetTop ?? 0) + (visualViewport?.height ?? innerHeight)) - 8;
+          return { targetY, top, bottom };
+        });
+        assert.ok(focoVisivel.targetY >= focoVisivel.top && focoVisivel.targetY <= focoVisivel.bottom,
+          `o campo tocado deve continuar visível acima do teclado: ${JSON.stringify(focoVisivel)}`);
+        await page.setViewportSize({ width: 393, height: 852 });
       } else {
         assert.equal(await page.locator('.previa-moldura iframe').isVisible(), true);
       }
-      await page.getByRole('button', { name: mobile ? 'Voltar à conversa' : 'Fechar a prévia' }).click();
+      await page.getByRole('button', { name: mobile ? 'Fechar prévia' : 'Fechar a prévia' }).click();
       const abrirPrincipal = page.waitForResponse(response => response.url().endsWith(`/projects/${projectId}/previa/ligar`) && response.request().postDataJSON()?.jobId === null);
       await page.locator('button[title="Ver o site ou sistema do projeto rodando, ao lado da conversa"]').click();
       await abrirPrincipal;
       assert.deepEqual(starts, [oldJobId, latestJobId, null], 'a prévia geral deve abrir a versão principal');
       assert.equal(await sourceSelect.inputValue(), '');
       if (mobile) {
-        await page.getByRole('button', { name: 'Voltar à conversa' }).click();
+        await page.getByRole('button', { name: 'Fechar prévia' }).click();
         await page.locator('.entrada textarea').waitFor({ state: 'visible' });
         await page.evaluate(() => document.documentElement.style.setProperty('--nivoo-visual-height', '560px'));
         const geometry = await page.evaluate(() => {
