@@ -50,6 +50,7 @@ interface Previa {
   projectId: string;
   sourceJobId?: string;
   sourceCommit: string;
+  sourceInspection?: boolean;
   token: string;
   estado: Estado;
   mensagem: string;
@@ -228,6 +229,7 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
       estado: p.estado,
       sourceJobId: p.sourceJobId ?? null,
       sourceCommit: p.sourceCommit ?? null,
+      sourceInspection: !!p.sourceInspection,
       mensagem: p.mensagem,
       credenciais: this.credenciaisDaPrevia(p),
       tipo: p.como?.tipo ?? null,
@@ -263,12 +265,15 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
    * As demais continuam no histórico dos trabalhos, fora do seletor. */
   async fontes(projectId: string) {
     return this.prisma.job.findMany({
-      where:{projectId,status:'AGUARDANDO_APROVACAO',steps:{some:{},every:{status:'CONCLUIDO'}},approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
+      where:{projectId,OR:[
+        {status:'AGUARDANDO_APROVACAO',steps:{some:{},every:{status:'CONCLUIDO'}},approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
+        {status:'BLOQUEADO',blockedReason:'CONFLITO_INCORPORACAO',mergeStatus:'CONFLITO',steps:{some:{},every:{status:'CONCLUIDO'}}},
+      ]},
       select:{id:true,title:true,updatedAt:true,status:true},orderBy:{updatedAt:'desc'},take:1,
     });
   }
 
-  private async fonte(projectId:string,raw:unknown):Promise<{sourceJobId?:string;sourceCommit:string}>{
+  private async fonte(projectId:string,raw:unknown):Promise<{sourceJobId?:string;sourceCommit:string;sourceInspection?:boolean}>{
     const repo=await this.repoDo(projectId);
     if(raw===undefined||raw===null||raw===''){
       const result=await this.git(repo,['rev-parse','--verify','refs/heads/main^{commit}']);
@@ -281,14 +286,15 @@ export class PreviaService implements OnModuleInit, OnModuleDestroy {
       where:{id:raw,projectId,steps:{some:{},every:{status:'CONCLUIDO'}},OR:[
         {status:'AGUARDANDO_APROVACAO',approvals:{some:{status:'PENDENTE',kind:'CRITERIO_SUBJETIVO'}}},
         {status:'BLOQUEADO',blockedReason:'CRITERIOS_NAO_ATENDIDOS',approvals:{some:{kind:'CRITERIO_SUBJETIVO'}}},
+        {status:'BLOQUEADO',blockedReason:'CONFLITO_INCORPORACAO',mergeStatus:'CONFLITO'},
       ]},
-      select:{id:true},
+      select:{id:true,status:true,blockedReason:true},
     });
     if(!job)throw new BadRequestException('O trabalho não possui um resultado concluído disponível para avaliação ou inspeção neste projeto.');
     const result=await this.git(repo,['rev-parse','--verify','refs/heads/'+this.workspace.jobBranch(job.id)+'^{commit}']);
     const sourceCommit=result.stdout.trim();
     if(result.exitCode!==0||!/^[0-9a-f]{40}$/.test(sourceCommit))throw new BadRequestException('Não encontrei o checkpoint do resultado a avaliar.');
-    return {sourceJobId:job.id,sourceCommit};
+    return {sourceJobId:job.id,sourceCommit,sourceInspection:job.status==='BLOQUEADO'&&job.blockedReason==='CONFLITO_INCORPORACAO'};
   }
 
   /** Confirm the selected pending snapshot is actually responding. The human

@@ -1439,7 +1439,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
         <span className="previa-acoes">
           {fontes.length>0&&<select aria-label="Versão a visualizar" value={fonte} onChange={x=>void selecionarFonte(x.target.value)} disabled={estado==='ligando'}>
             <option value="">Versão atual aprovada</option>
-            {fontes.map(f=><option key={f.id} value={f.id}>Atualização para avaliar: {f.title}</option>)}
+            {fontes.map(f=><option key={f.id} value={f.id}>{f.status==='BLOQUEADO'?`Inspecionar resultado não incorporado: ${f.title}`:`Atualização para avaliar: ${f.title}`}</option>)}
              {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Resultado aberto para inspeção</option>}
           </select>}
           {(estado === 'parada' || estado === 'erro') && <button onClick={() => acao('ligar')}>Ligar a prévia</button>}
@@ -1465,7 +1465,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
         <div className="aviso-sistema">A prévia ainda não tem endereço público configurado. Para usar o domínio atual, execute <code>nivoo previa</code>.</div>
       )}
       {avisoVersao&&<div className="aviso-sistema" role="status">{avisoVersao}</div>}
-      {e?.sourceJobId&&<div className="aviso-sistema">Exibindo a cópia selecionada para avaliação · {String(e.sourceCommit??'').slice(0,8)}. Teste com dados descartáveis; a prévia não altera a versão principal nem aprova o trabalho.</div>}
+      {e?.sourceJobId&&<div className="aviso-sistema">{e.sourceInspection?'Inspecionando resultado não incorporado':'Exibindo a cópia selecionada para avaliação'} · {String(e.sourceCommit??'').slice(0,8)}. A prévia não altera a versão principal nem aprova o trabalho.</div>}
       {e?.credenciais&&<div className="aviso-sistema previa-credenciais" role="status"><strong>Acesso de teste da prévia</strong><pre className="texto-arquivo">{e.credenciais}</pre><span className="muted small">Use somente nesta prévia; os dados são sintéticos.</span></div>}
       {erro && <div className="error small">{erro}</div>}
       {estado!=='parada'&&<div className="previa-corpo">

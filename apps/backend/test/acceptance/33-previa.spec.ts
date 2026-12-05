@@ -204,6 +204,39 @@ describe('Prévia do projeto', () => {
     await h.http().post(base+'/previa/desligar').expect(201);
   });
 
+  it('publica para inspeção o resultado bloqueado por conflito de incorporação sem aprová-lo', async () => {
+    const p=await projetoCom('Inspeção de conflito de incorporação',{'index.html':'<h1>Versão principal</h1>'});
+    const base='/api/projects/'+p.id;
+    h.worker.start();
+    const j=(await h.http().post(base+'/jobs').send({
+      title:'Revisão do Validar',objective:'Disponibilizar o resultado para inspeção',defaultProvider:'local-shell',
+      steps:[{key:'a',instructions:"printf '<h1>Nova versão</h1>' > index.html"}],
+      criteria:[{key:'html',kind:'COMMAND',description:'Resultado presente',config:{command:"grep -q 'Nova versão' index.html"}},
+        {key:'aceite',kind:'MANUAL_APPROVAL',description:'Conferir a aplicação em prévia'}],
+    }).expect(201)).body;
+    await h.http().post(base+'/jobs/'+j.id+'/start').expect(201);
+    const waiting=await waitFor(async()=>{
+      const state=(await h.http().get(base+'/jobs/'+j.id).expect(200)).body;
+      return state.status==='AGUARDANDO_APROVACAO'?state:null;
+    },60000);
+    const approval=waiting.approvals.find((a:any)=>a.status==='PENDENTE');
+    await h.prisma.job.update({where:{id:j.id},data:{status:'BLOQUEADO',blockedReason:'CONFLITO_INCORPORACAO',mergeStatus:'CONFLITO'}});
+
+    expect((await h.http().get(base+'/previa/fontes').expect(200)).body).toEqual([expect.objectContaining({id:j.id,status:'BLOQUEADO'})]);
+    await h.http().post(base+'/previa/ligar').send({jobId:j.id}).expect(201);
+    const e=await noAr(p.id);
+    expect(e).toMatchObject({estado:'no-ar',sourceJobId:j.id,sourceInspection:true});
+    const {base:origin,cookie}=await abrir(e.url);
+    expect((await pedir(origin+'/',cookie)).corpo).toContain('Nova versão');
+    expect(fs.readFileSync(path.join(p.workspacePath,'repo','index.html'),'utf8')).toContain('Versão principal');
+
+    await h.http().post('/api/approvals/'+approval.id+'/decide').send({decision:'APROVADO',decidedBy:'operador'}).expect(400);
+    const unchanged=(await h.http().get(base+'/jobs/'+j.id).expect(200)).body;
+    expect(unchanged.status).toBe('BLOQUEADO');
+    expect(unchanged.approvals.find((a:any)=>a.id===approval.id).status).toBe('PENDENTE');
+    await h.http().post(base+'/previa/desligar').expect(201);
+  });
+
   it('permite inspecionar um resultado rejeitado sem reabrir a aprovação ou iniciar nova tentativa',async()=>{
     const p=await projetoCom('Inspeção de resultado rejeitado',{'index.html':'<h1>Original</h1>'});
     const base='/api/projects/'+p.id;

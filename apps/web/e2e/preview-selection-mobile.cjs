@@ -35,11 +35,11 @@ async function run() {
         else if (path === `/projects/${projectId}/conversations`) data = [{ id: conversationId, title: 'Teste de interface', projectId }];
         else if (path === `/projects/${projectId}/conversations/${conversationId}`) data = { id: conversationId, title: 'Teste de interface', messages: [message] };
         else if (path === `/projects/${projectId}/jobs/${oldJobId}`) data = oldJob;
-        else if (path === `/projects/${projectId}/previa/fontes`) data = [{ id: latestJobId, title: 'Resultado recente', status: 'AGUARDANDO_APROVACAO' }];
+        else if (path === `/projects/${projectId}/previa/fontes`) data = [{ id: latestJobId, title: 'Resultado recente', status: 'BLOQUEADO' }];
         else if (path === `/projects/${projectId}/previa/ligar`) {
           const jobId = request.postDataJSON().jobId;
           starts.push(jobId);
-          state = { estado: 'no-ar', sourceJobId: jobId, sourceCommit: 'a'.repeat(40), url: '/mock-preview', visualizador: false, enderecoConfigurado: true };
+          state = { estado: 'no-ar', sourceJobId: jobId, sourceCommit: 'a'.repeat(40), sourceInspection: jobId===latestJobId, url: '/mock-preview', visualizador: false, enderecoConfigurado: true };
           data = state;
         } else if (path === `/projects/${projectId}/previa/visualizador/quadro`) {
           frameSizes.push(request.postDataJSON().tamanho);
@@ -58,9 +58,14 @@ async function run() {
       await page.getByLabel('Versão a visualizar').waitFor();
       assert.deepEqual(starts, [oldJobId], 'o botão deve abrir o trabalho histórico, não o mais recente');
       assert.equal(await page.getByLabel('Versão a visualizar').inputValue(), oldJobId);
+      assert.equal(await page.getByRole('option', { name: 'Inspecionar resultado não incorporado: Resultado recente' }).count(), 1);
       assert.equal(await page.getByRole('option', { name: 'Resultado aberto para inspeção' }).count(), 1);
+      const abriuConflito = page.waitForResponse(response => response.url().endsWith(`/projects/${projectId}/previa/ligar`) && response.request().postDataJSON()?.jobId === latestJobId);
+      await page.getByLabel('Versão a visualizar').selectOption(latestJobId);
+      await abriuConflito;
+      assert.equal(await page.getByText(/Inspecionando resultado não incorporado/).count(), 1);
       await page.waitForTimeout(1800);
-      assert.deepEqual(starts, [oldJobId], 'a atualização automática não pode trocar o trabalho escolhido');
+      assert.deepEqual(starts, [oldJobId, latestJobId], 'a atualização automática não pode trocar o trabalho escolhido');
       if (mobile) {
         const preview = await page.locator('.conversa > .previa').boundingBox();
         assert.ok(preview && preview.height >= 700 && preview.width >= 390, `prévia deveria ocupar a tela: ${JSON.stringify(preview)}`);
@@ -71,7 +76,7 @@ async function run() {
       const abrirPrincipal = page.waitForResponse(response => response.url().endsWith(`/projects/${projectId}/previa/ligar`) && response.request().postDataJSON()?.jobId === null);
       await page.locator('button[title="Ver o site ou sistema do projeto rodando, ao lado da conversa"]').click();
       await abrirPrincipal;
-      assert.deepEqual(starts, [oldJobId, null], 'a prévia geral deve abrir a versão principal');
+      assert.deepEqual(starts, [oldJobId, latestJobId, null], 'a prévia geral deve abrir a versão principal');
       assert.equal(await page.getByLabel('Versão a visualizar').inputValue(), '');
       if (mobile) {
         await page.getByRole('button', { name: 'Fechar a prévia' }).click();
