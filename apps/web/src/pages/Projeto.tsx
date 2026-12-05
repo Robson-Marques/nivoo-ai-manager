@@ -1351,6 +1351,7 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
   const [fontes,setFontes]=useState<Array<{id:string;title:string;status?:string}>>([]);
   const [fonte,setFonte]=useState('');
   const [avisoVersao,setAvisoVersao]=useState('');
+  const controlesMobile=useRef<HTMLDetailsElement>(null);
   const trocandoFonte=useRef(false);
   const escolhaManual=useRef(false);
   const abriuFonteInicial=useRef(false);
@@ -1432,6 +1433,9 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
     setTamanho(t);
     gravarPreferencia('nivoo_previa_tamanho', t);
   };
+  const fecharControlesMobile = () => {
+    if (controlesMobile.current) controlesMobile.current.open = false;
+  };
   const estado = e?.estado ?? 'parada';
   const incorporando=!!e?.sourceJobId&&!fontes.some(f=>f.id===e.sourceJobId)&&!escolhaManual.current;
   const semEndereco = e && !e.enderecoConfigurado && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
@@ -1441,7 +1445,8 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
       <div className="previa-barra">
         <span className={`previa-estado e-${estado}`}>● {estado==='no-ar'&&e?.visualizador?'Servidor iniciado':rotulo[estado] ?? estado}</span>
         {estado === 'no-ar' && e?.mensagem && <span className="muted small previa-origem">{e.mensagem}</span>}
-        <span className="previa-acoes">
+        <span className="previa-mobile-titulo">Prévia</span>
+        <span className="previa-acoes previa-acoes-desktop">
           {fontes.length>0&&<select aria-label="Versão a visualizar" value={fonte} onChange={x=>void selecionarFonte(x.target.value)} disabled={estado==='ligando'}>
             <option value="">Versão atual aprovada</option>
             {fontes.map(f=><option key={f.id} value={f.id}>{f.status==='BLOQUEADO'?`Inspecionar resultado não incorporado: ${f.title}`:`Atualização para avaliar: ${f.title}`}</option>)}
@@ -1465,6 +1470,28 @@ function PreviaDoProjeto({ projetoId, initialJobId, onFechar, onPedirIa }: { pro
             <span className="mobile-label">Fechar prévia</span>
           </button>
         </span>
+        <details className="previa-opcoes-mobile" ref={controlesMobile}>
+          <summary>Opções</summary>
+          <div className="previa-opcoes-painel">
+            {fontes.length>0&&<select aria-label="Versão a visualizar" value={fonte} onChange={x=>{void selecionarFonte(x.target.value);fecharControlesMobile();}} disabled={estado==='ligando'}>
+              <option value="">Versão atual aprovada</option>
+              {fontes.map(f=><option key={f.id} value={f.id}>{f.status==='BLOQUEADO'?`Inspecionar resultado não incorporado: ${f.title}`:`Atualização para avaliar: ${f.title}`}</option>)}
+              {fonte&&!fontes.some(f=>f.id===fonte)&&<option value={fonte} disabled>Resultado aberto para inspeção</option>}
+            </select>}
+            {(estado === 'parada' || estado === 'erro') && <button onClick={()=>{fecharControlesMobile();void acao('ligar');}}>Ligar a prévia</button>}
+            {estado === 'no-ar' && <>
+              <button className="secondary" onClick={()=>{fecharControlesMobile();setRecarga(n=>n+1);}}>Recarregar</button>
+              <button className="secondary" disabled={incorporando} onClick={()=>{fecharControlesMobile();void acao('ligar');}}>{incorporando?'Atualizando prévia…':fonte!==(e?.sourceJobId??'')?'Abrir versão selecionada':'Atualizar versão'}</button>
+              <span className="tamanhos">
+                <button className={tamanho==='computador'?'secondary ativo':'secondary'} aria-pressed={tamanho==='computador'} onClick={()=>mudarTamanho('computador')}>Computador</button>
+                <button className={tamanho==='celular'?'secondary ativo':'secondary'} aria-pressed={tamanho==='celular'} onClick={()=>mudarTamanho('celular')}>Celular</button>
+              </span>
+              <a className="secondary" href={e.url} target="_blank" rel="noreferrer" onClick={fecharControlesMobile}>Abrir em nova aba</a>
+            </>}
+            {(estado === 'no-ar' || estado === 'ligando') && <button className="secondary" onClick={()=>{fecharControlesMobile();void acao('desligar');}}>Desligar prévia</button>}
+          </div>
+        </details>
+        <button type="button" className="secondary previa-fechar previa-voltar-mobile" aria-label="Voltar à conversa" onClick={onFechar}>Voltar</button>
       </div>
       {semEndereco && (
         <div className="aviso-sistema">A prévia ainda não tem endereço público configurado. Para usar o domínio atual, execute <code>nivoo previa</code>.</div>

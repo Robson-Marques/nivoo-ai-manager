@@ -55,31 +55,39 @@ async function run() {
       await page.route('**/mock-preview', route => route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Resultado anterior</h1>' }));
       await page.goto(`http://127.0.0.1:5173/p/${projectId}/c/${conversationId}`);
       await page.getByRole('button', { name: 'Abrir este resultado na prévia' }).click();
-      await page.getByLabel('Versão a visualizar').waitFor();
+      const sourceSelect = page.locator(mobile ? '.previa-opcoes-mobile select' : '.previa-acoes-desktop select');
+      if (mobile) await page.locator('.previa-opcoes-mobile > summary').click();
+      await sourceSelect.waitFor();
       assert.deepEqual(starts, [oldJobId], 'o botão deve abrir o trabalho histórico, não o mais recente');
-      assert.equal(await page.getByLabel('Versão a visualizar').inputValue(), oldJobId);
-      assert.equal(await page.getByRole('option', { name: 'Inspecionar resultado não incorporado: Resultado recente' }).count(), 1);
-      assert.equal(await page.getByRole('option', { name: 'Resultado aberto para inspeção' }).count(), 1);
+      assert.equal(await sourceSelect.inputValue(), oldJobId);
+      assert.equal(await sourceSelect.locator('option', { hasText: 'Inspecionar resultado não incorporado: Resultado recente' }).count(), 1);
+      assert.equal(await sourceSelect.locator('option', { hasText: 'Resultado aberto para inspeção' }).count(), 1);
+      if (mobile) assert.equal(await page.locator('.previa-opcoes-mobile').getAttribute('open'), '');
       const abriuConflito = page.waitForResponse(response => response.url().endsWith(`/projects/${projectId}/previa/ligar`) && response.request().postDataJSON()?.jobId === latestJobId);
-      await page.getByLabel('Versão a visualizar').selectOption(latestJobId);
+      await sourceSelect.selectOption(latestJobId);
       await abriuConflito;
+      if (mobile) assert.equal(await page.locator('.previa-opcoes-mobile').getAttribute('open'), null, 'ao selecionar uma versão, o menu deve fechar');
       assert.equal(await page.getByText(/Inspecionando resultado não incorporado/).count(), 1);
       await page.waitForTimeout(1800);
       assert.deepEqual(starts, [oldJobId, latestJobId], 'a atualização automática não pode trocar o trabalho escolhido');
       if (mobile) {
         const preview = await page.locator('.conversa > .previa').boundingBox();
         assert.ok(preview && preview.height >= 700 && preview.width >= 390, `prévia deveria ocupar a tela: ${JSON.stringify(preview)}`);
+        assert.equal(await page.locator('.previa-mobile-titulo').isVisible(), true, 'a prévia deve ter cabeçalho móvel próprio');
+        assert.equal(await page.locator('.previa-acoes-desktop').isVisible(), false, 'a barra completa não deve ocupar a tela móvel');
+        const compactHeader = await page.locator('.conversa > .previa > .previa-barra').boundingBox();
+        assert.ok(compactHeader && compactHeader.height <= 60, `cabeçalho móvel deve ser compacto: ${JSON.stringify(compactHeader)}`);
         assert.equal(await page.locator('.conversa-col').isVisible(), false, 'o chat não deve ocupar metade da tela');
         assert.equal(await page.locator('.previa-moldura iframe').isVisible(), true);
       }
-      await page.getByRole('button', { name: 'Fechar a prévia' }).click();
+      await page.getByRole('button', { name: mobile ? 'Voltar à conversa' : 'Fechar a prévia' }).click();
       const abrirPrincipal = page.waitForResponse(response => response.url().endsWith(`/projects/${projectId}/previa/ligar`) && response.request().postDataJSON()?.jobId === null);
       await page.locator('button[title="Ver o site ou sistema do projeto rodando, ao lado da conversa"]').click();
       await abrirPrincipal;
       assert.deepEqual(starts, [oldJobId, latestJobId, null], 'a prévia geral deve abrir a versão principal');
-      assert.equal(await page.getByLabel('Versão a visualizar').inputValue(), '');
+      assert.equal(await sourceSelect.inputValue(), '');
       if (mobile) {
-        await page.getByRole('button', { name: 'Fechar a prévia' }).click();
+        await page.getByRole('button', { name: 'Voltar à conversa' }).click();
         await page.locator('.entrada textarea').waitFor({ state: 'visible' });
         await page.evaluate(() => document.documentElement.style.setProperty('--nivoo-visual-height', '560px'));
         const geometry = await page.evaluate(() => {

@@ -397,6 +397,7 @@ textarea { resize: vertical; line-height: 1.5; }
 .previa-estado.e-parada { color: var(--muted); }
 .previa-origem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
 .previa-acoes { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.previa-mobile-titulo, .previa-opcoes-mobile, .previa-voltar-mobile { display: none; }
 .previa-acoes button { padding: 4px 10px; font-size: 13px; }
 .tamanhos { display: inline-flex; gap: 2px; }
 button.ativo { border-color: var(--accent); color: var(--accent); }
@@ -1242,4 +1243,102 @@ html, body, #root { min-width: 0; }
   .previa-pagina > .previa-barra button { padding: 6px 7px; white-space: nowrap; }
   .previa-pagina > .previa-versao { flex: 0 0 auto; padding: 4px 8px; font-size: 12px; }
   .previa-remota-ajuda { display: none; }
+
+  /* A visualização é a tela principal no celular. Um único cabeçalho fica
+     visível; troca de versão e ações ficam em um menu opaco sob demanda. */
+  .conversa.com-previa > .previa .previa-barra {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 5px 8px;
+    overflow: visible;
+    background: #071924;
+  }
+  .conversa.com-previa > .previa .previa-estado,
+  .conversa.com-previa > .previa .previa-acoes-desktop { display: none !important; }
+  .conversa.com-previa > .previa .previa-mobile-titulo {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: auto;
+    color: #effaff;
+    font-size: 14px;
+    font-weight: 650;
+  }
+  .conversa.com-previa > .previa .previa-opcoes-mobile {
+    position: static;
+    display: block;
+    flex: 0 0 auto;
+  }
+  .previa-opcoes-mobile > summary {
+    display: block;
+    list-style: none;
+    cursor: pointer;
+    padding: 7px 11px;
+    border: 1px solid rgba(151, 224, 245, .28);
+    border-radius: 999px;
+    background: #102d3c;
+    color: #effaff;
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .previa-opcoes-mobile > summary::-webkit-details-marker { display: none; }
+  .previa-opcoes-mobile[open] > summary { border-color: #70c6e9; }
+  .previa-opcoes-painel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 1px);
+    left: 8px;
+    right: 8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    max-height: calc(var(--nivoo-visual-height, 100dvh) - 76px);
+    overflow: auto;
+    padding: 10px;
+    border: 1px solid rgba(151, 224, 245, .3);
+    border-radius: 0 0 12px 12px;
+    background: #071924;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .42);
+  }
+  .previa-opcoes-painel select,
+  .previa-opcoes-painel button,
+  .previa-opcoes-painel a {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    margin: 0;
+  }
+  .previa-opcoes-painel .tamanhos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .previa-opcoes-painel .tamanhos button { white-space: nowrap; }
+  .previa-opcoes-painel a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .conversa.com-previa > .previa .previa-voltar-mobile {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+  .conversa.com-previa > .previa .previa-remota-barra {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    min-height: 38px;
+    padding: 4px 8px;
+  }
+  .conversa.com-previa > .previa .previa-remota-barra > .small.muted { display: none; }
+  .conversa.com-previa > .previa .previa-remota-barra button { min-height: 30px; padding: 4px 10px; }
 }
