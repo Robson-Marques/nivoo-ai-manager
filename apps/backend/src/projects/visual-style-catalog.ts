@@ -121,7 +121,7 @@ export const GLASS_VARIANTS:readonly GlassVariant[]=[
     "tintOpacity": 0.56,
     "blurPx": 5,
     "highlight": "inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.36), inset 1px 0 0 rgba(255,255,255,.48)",
-    "guidance": "Crystal: adaptação Nivoo do motor original com frost reduzido; use glassPreset e preserve legibilidade.",
+    "guidance": "Crystal: vidro claro com difusão mínima, refração catalogada e contorno polido; não aplique dispersão cromática. Preserve a opacidade e a paleta escolhidas.",
     "optics": {"frost":0.025,"blur":0,"refraction":210,"bezel":30,"specular":0.94,"dispersion":0,"finish":"classic","tintFloor":0,"saturation":1.12,"brightness":1.02,"profile":"convex"}
   },
   {

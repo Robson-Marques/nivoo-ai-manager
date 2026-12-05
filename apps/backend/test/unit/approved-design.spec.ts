@@ -53,11 +53,11 @@ describe('Módulo de design aprovado',()=>{
     expect(source).toContain('themeTokens={themeTokens}');
     expect(source).toContain('Math.max(opacity,floor)');
   });
-  it('combina a óptica da variante com a composição selecionada',()=>{
+  it('mantém a óptica do material selecionado separada da composição',()=>{
     const prism=approvedDesign({...profile,glassVariantId:'prism-glass',glassCompositionId:'glossy-dark'},7)!;
     expect(prism.material.optics.dispersion).toBe(.35);
-    expect(prism.material.optics.frost).toBe(.3);
-    expect(prism.material.optics.specular).toBe(1);
+    expect(prism.material.optics.frost).toBe(.16);
+    expect(prism.material.optics.specular).toBe(.95);
     expect(prism.composition.componentKit).toBe('glossy-dark-controls');
     expect(approvedDesignSource(prism)).toContain('optics={approvedDesign.material.optics}');
   });
