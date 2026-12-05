@@ -24,6 +24,7 @@ async function run() {
       let state = { estado: 'parada', sourceJobId: null, url: null, enderecoConfigurado: true };
       const starts = [];
       const frameSizes = [];
+      const frameTimes = [];
       const errors = [];
       page.on('pageerror', error => errors.push(error.stack || error.message));
       await page.route('**/api/**', async route => {
@@ -39,10 +40,12 @@ async function run() {
         else if (path === `/projects/${projectId}/previa/ligar`) {
           const jobId = request.postDataJSON().jobId;
           starts.push(jobId);
-          state = { estado: 'no-ar', sourceJobId: jobId, sourceCommit: 'a'.repeat(40), sourceInspection: jobId===latestJobId, url: '/mock-preview', visualizador: false, enderecoConfigurado: true };
+          state = { estado: 'no-ar', sourceJobId: jobId, sourceCommit: 'a'.repeat(40), sourceInspection: jobId===latestJobId, url: '/mock-preview', visualizador: mobile, enderecoConfigurado: true };
           data = state;
         } else if (path === `/projects/${projectId}/previa/visualizador/quadro`) {
           frameSizes.push(request.postDataJSON().tamanho);
+          frameTimes.push(Date.now());
+          if (mobile && frameSizes.length === 2) { await route.abort('failed'); return; }
           await route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lXcAAAAASUVORK5CYII=', 'base64') });
           return;
         } else if (path === `/projects/${projectId}/previa`) data = state;
@@ -78,6 +81,11 @@ async function run() {
         const compactHeader = await page.locator('.conversa > .previa > .previa-barra').boundingBox();
         assert.ok(compactHeader && compactHeader.height <= 60, `cabeçalho móvel deve ser compacto: ${JSON.stringify(compactHeader)}`);
         assert.equal(await page.locator('.conversa-col').isVisible(), false, 'o chat não deve ocupar metade da tela');
+        await page.locator('.previa-remota-tela img').waitFor({ state: 'visible' });
+        assert.ok(frameSizes.length >= 2, 'a prévia deve se recuperar sozinha após uma captura falhar');
+        assert.equal(frameSizes[0], 'celular');
+        assert.ok(frameTimes[2] - frameTimes[1] >= 1000, `a reconexão deve aguardar o backoff: ${frameTimes}`);
+      } else {
         assert.equal(await page.locator('.previa-moldura iframe').isVisible(), true);
       }
       await page.getByRole('button', { name: mobile ? 'Voltar à conversa' : 'Fechar a prévia' }).click();

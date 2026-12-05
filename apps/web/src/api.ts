@@ -145,12 +145,12 @@ export async function api<T = any>(path: string, method = 'GET', body?: unknown)
 }
 
 /** Variante para áudio/imagem binários protegidos pelo mesmo login da API. */
-export async function apiBlob(path: string, method = 'GET', body?: unknown): Promise<Blob> {
+export async function apiBlob(path: string, method = 'GET', body?: unknown, options: { signal?: AbortSignal } = {}): Promise<Blob> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['content-type'] = 'application/json';
   const token = getToken();
   if (token) headers.authorization = `Bearer ${token}`;
-  const ir = () => fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const ir = () => fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: options.signal });
   let res: Response;
   try {
     res = await ir();
@@ -159,6 +159,7 @@ export async function apiBlob(path: string, method = 'GET', body?: unknown): Pro
       res = await ir();
     }
   } catch {
+    if (options.signal?.aborted) throw new ApiError(0, 'A captura da prévia excedeu o tempo limite.');
     throw new ApiError(0, 'Sem resposta do servidor.');
   }
   if (!res.ok) {

@@ -7,7 +7,7 @@ Em `NIVOO_PREVIA_URL=/previa` (comando `nivoo previa`), a interface do Nivoo exi
 
 - Clique, rolagem, teclado, texto e navegação de volta; computador 1366×900 e celular 390×844.
 - Abra a prévia na conversa ou em nova aba; cada visualizador tem contexto independente.
-- O navegador só é iniciado quando solicitado. Capturas JPEG são pedidas no máximo a cada 500 ms enquanto a página estiver visível; quatro sessões simultâneas, fechamento ao sair e expiração após inatividade. O processo do software e banco de teste seguem a política existente.
+- O navegador só é iniciado quando solicitado. As capturas JPEG ocorrem em intervalo ocioso de 1 s no computador e 1,4 s no celular; por 5 s após interação, o intervalo cai para 500 ms. Aba em segundo plano pausa as capturas, chamadas têm limite de 12 s e falhas tentam reconectar com backoff de até 6 s. Há quatro sessões simultâneas; elas fecham ao sair e expiram após inatividade. O processo do software e banco de teste seguem a política existente.
 - O proxy local limita tráfego HTTP/WebSocket ao endereço do software. Chromium usa sandbox (sem fallback para --no-sandbox); o instalador permite namespaces na API para esse fim e mantém as outras restrições systemd. O ambiente do navegador não recebe credenciais do Nivoo. Isso não é isolamento completo de código de projeto no sistema operacional: o servidor do software continua executando com o modelo de confiança existente.
 - URLs externas, pop-ups, downloads, diálogos nativos e service workers não são suportados nesse visualizador. A imagem interativa não substitui um navegador local para acessibilidade ou ferramentas de desenvolvimento.
 - O modo antigo de subdomínio de origem separada continua disponível.

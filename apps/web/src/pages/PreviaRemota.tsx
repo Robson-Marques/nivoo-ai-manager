@@ -6,13 +6,16 @@ type Tamanho = 'computador' | 'celular';
 type Acao = Record<string, string | number>;
 const teclas = new Set(['Enter','Tab','Backspace','Delete','Escape','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown']);
 const novoId = () => globalThis.crypto?.randomUUID?.() ?? (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
+const INTERVALO_OCIOSO = { computador: 1000, celular: 1400 } as const;
+const INTERVALO_ATIVO = 500;
+const PRAZO_QUADRO = 12_000;
 
 export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projetoId: string; tamanho: Tamanho; geracao: string; recarga: number }) {
   const caminho = '/projects/'+projetoId+'/previa/visualizador';
   const [imagem,setImagem] = useState('');
   const [erro,setErro] = useState('');
   const [tentativa,setTentativa] = useState(0);
-  const atual = useRef<{id:string; ativa:boolean; pronta:boolean; url:string; fila:Promise<unknown>; pendentes:number} | null>(null);
+  const atual = useRef<{id:string; ativa:boolean; pronta:boolean; url:string; fila:Promise<unknown>; pendentes:number; ultimaInteracao:number} | null>(null);
   const img = useRef<HTMLImageElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const toque = useRef<{x:number;y:number;px:number;py:number} | null>(null);
@@ -20,29 +23,58 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
   const ultimaRecarga = useRef(recarga);
 
   useEffect(() => {
-    const sessao = { id:novoId(), ativa:true, pronta:false, url:'', fila:Promise.resolve() as Promise<unknown>, pendentes:0 };
+    const sessao = { id:novoId(), ativa:true, pronta:false, url:'', fila:Promise.resolve() as Promise<unknown>, pendentes:0, ultimaInteracao:0 };
     atual.current = sessao;
     setImagem(''); setErro('');
     let timer:number|undefined;
+    let falhas=0;
+    let capturando=false;
+    let capturaAtual:AbortController|undefined;
     const proximo = async () => {
       if (!sessao.ativa) return;
-      if (document.visibilityState === 'hidden' || sessao.pendentes) { timer=window.setTimeout(proximo,500); return; }
+      if (document.visibilityState === 'hidden') return;
+      if (sessao.pendentes) { timer=window.setTimeout(proximo,200); return; }
+      if (capturando) return;
+      capturando=true;
+      const controlador=new AbortController();
+      capturaAtual=controlador;
+      const prazo=window.setTimeout(()=>controlador.abort(),PRAZO_QUADRO);
       try {
-        const blob = await apiBlob(caminho+'/quadro','POST',{id:sessao.id,tamanho});
+        const blob = await apiBlob(caminho+'/quadro','POST',{id:sessao.id,tamanho},{signal:controlador.signal});
         if (!sessao.ativa) return;
         const url = URL.createObjectURL(blob);
         if (sessao.url) URL.revokeObjectURL(sessao.url);
         sessao.url=url; sessao.pronta=true;
+        falhas=0;
+        setErro('');
         setImagem(url);
-        timer=window.setTimeout(proximo,500);
+        const interacaoRecente=Date.now()-sessao.ultimaInteracao<5000;
+        timer=window.setTimeout(proximo,interacaoRecente?INTERVALO_ATIVO:INTERVALO_OCIOSO[tamanho]);
       } catch (e) {
-        if (sessao.ativa) { sessao.pronta=false; setErro(e instanceof Error?e.message:String(e)); }
+        if (sessao.ativa) {
+          falhas++;
+          sessao.pronta=!!sessao.url;
+          setErro(e instanceof Error?e.message:String(e));
+          timer=window.setTimeout(proximo,Math.min(6000,1200*2**Math.min(falhas-1,2)));
+        }
+      } finally {
+        window.clearTimeout(prazo);
+        if(capturaAtual===controlador)capturaAtual=undefined;
+        capturando=false;
       }
     };
+    const retomar=()=>{
+      if(document.visibilityState!=='visible'||capturando||!sessao.ativa)return;
+      if(timer!==undefined)window.clearTimeout(timer);
+      timer=window.setTimeout(proximo,0);
+    };
+    document.addEventListener('visibilitychange',retomar);
     void proximo();
     return () => {
       sessao.ativa=false;
       if(timer!==undefined)window.clearTimeout(timer);
+      capturaAtual?.abort();
+      document.removeEventListener('visibilitychange',retomar);
       if(scroll.current.timer)window.clearTimeout(scroll.current.timer);
       scroll.current={x:0,y:0,dx:0,dy:0,timer:0};
       if(sessao.url)URL.revokeObjectURL(sessao.url);
@@ -55,6 +87,7 @@ export function PreviaRemota({ projetoId, tamanho, geracao, recarga }: { projeto
   function enviar(comando:Acao) {
     const s=atual.current;
     if(!s?.ativa||!s.pronta||s.pendentes>=8)return;
+    s.ultimaInteracao=Date.now();
     s.pendentes++;
     s.fila=s.fila.then(async()=>{
       if(s.ativa)await api(caminho+'/acao','POST',{id:s.id,comando});
