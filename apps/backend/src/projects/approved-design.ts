@@ -17,9 +17,9 @@ export function approvedDesign(value:unknown, revision:number) {
   let p;
   try { p=parseVisualProfile(value); } catch { return null; }
   if(!p || p.styleId!=='liquid-glass'||!p.glassVariantId||!p.paletteId||!p.backgroundId||!p.theme||!p.density||!p.fonts?.heading||!p.fonts.body||!p.fonts.mono)return null;
-  // Profiles created before the composition catalog remain valid; new guided
-  // selections always carry an explicit composition ID.
-  const palette=findVisualPalette(p.paletteId), background=findVisualBackground(p.backgroundId), variant=findGlassVariant(p.glassVariantId), composition=findGlassComposition(p.glassCompositionId??'frosted-white');
+  // A composition is an explicit choice. Legacy profiles without it remain
+  // readable, but cannot compile into a new implementation by guessing one.
+  const palette=findVisualPalette(p.paletteId), background=findVisualBackground(p.backgroundId), variant=findGlassVariant(p.glassVariantId), composition=p.glassCompositionId?findGlassComposition(p.glassCompositionId):undefined;
   const density=VISUAL_DENSITIES.find(d=>d.id===p.density);
   const foundation=STYLE_FOUNDATIONS.find(f=>f.styleId===p.styleId);
   const font=(id:string,role:'heading'|'body'|'mono')=>{const f=findVisualFont(id);return f&&f.roles.includes(role)?f:undefined;};
@@ -30,7 +30,7 @@ export function approvedDesign(value:unknown, revision:number) {
   return {
     schemaVersion:1,revision,profile:p,
     engine:{name:'liqui-official-kernel',version:LIQUID_GLASS_TEMPLATE_VERSION,commit:LIQUI_UPSTREAM_COMMIT},
-    colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},material:{id:variant.id,tintOpacity:p.glassOpacity??variant.tintOpacity,highlight:variant.highlight,optics:{...composition.optics,...variant.optics}},density,foundation,
+    colors,backgrounds:{light:backgrounds.light,dark:backgrounds.dark},material:{id:variant.id,tintOpacity:p.glassOpacity??variant.tintOpacity,highlight:variant.highlight,optics:variant.optics},density,foundation,
     fonts:{heading:heading.stack,body:body.stack,mono:mono.stack},composition,
   };
 }
@@ -81,7 +81,10 @@ export function approvedDesignSource(design:NonNullable<ReturnType<typeof approv
 }
 
 export function approvedDesignContext(value:unknown,revision:number,worktree?:string):string[]{
+  let profile:ReturnType<typeof parseVisualProfile>;
+  try{profile=parseVisualProfile(value);}catch{throw new Error('O perfil visual aprovado é inválido. Interrompa a execução; não escolha uma substituição.');}
   const design=approvedDesign(value,revision);
+  if(profile?.styleId==='liquid-glass'&&!design)throw new Error('O perfil Liquid Glass está incompleto ou não pode ser compilado pelo catálogo. Interrompa a execução e solicite a escolha explícita que falta; não aplique defaults.');
   if(!worktree||!design)return [];
   const target='templates-nivoo/liquid-glass/';
   // Use the same engine binaries/sources as the selector; no UI-specific copy
@@ -100,7 +103,7 @@ export function approvedDesignContext(value:unknown,revision:number,worktree?:st
   return [
     '## Design aprovado — módulo React pronto para integração',
     'O pacote local de revisão '+revision+' em contexto/'+target+' contém approved-design.tsx, approved-design.css, approved-profile.json, engine/ e fonts/. Copie estes itens para uma pasta do frontend real; instale @liqui-design/glass e importe ApprovedDesignRoot no shell e ApprovedDesignSurface nas superfícies reais. Use elementos semânticos do produto nos controles e os tokens do perfil. Os 14 tokens oficiais Liqui são fornecidos ao LiquiThemeProvider no documento, incluindo menus e diálogos em portais; as ópticas usam as escalas normalizadas do kernel. O engine/ é o adaptador do kernel oficial; não crie outro renderizador.',
-    'Contrato material/composição: approvedDesign.material.optics é a fonte dos dials ópticos do vidro em painéis e shell. approvedDesign.composition.componentKit e composition.optics descrevem a composição e seus controles; nunca espalhe a óptica da composição pelo material inteiro nem sobrescreva os dials da variante selecionada.',
+    'Contrato material/composição: approvedDesign.material.optics vem exclusivamente da variante de material selecionada e controla o vidro das superfícies. approvedDesign.composition.componentKit e composition.optics pertencem à composição e aos controles em que ela se aplica; nunca misture nem sobrescreva dials do material com dials da composição. Não deduza glossy-dark do tema escuro. Se qualquer seleção não estiver compilada, interrompa em vez de escolher um default.',
     'Use as variáveis --nv-color-<papel>, --nv-space-<xs|sm|md|lg|xl>, --nv-radius-<control|panel|overlay>, --nv-font-<heading|body|mono>, --nv-control-height, --nv-touch-height e --nv-table-row-height nos controles, conteúdo e estados reais. Substitua dados e textos pelo domínio real sem trocar a geometria, a hierarquia ou o material por um dashboard genérico. A raiz acompanha o tema aprovado. Não copie telas de demonstração nem substitua o domínio, a navegação ou a API. Não aplique fora do escopo. Se a pilha não for React, não a troque sem aprovação.',
     'Integração visual obrigatória: o software final mantém um único shell funcional compartilhado, com cabeçalho, navegação e páginas reais. A forma do shell vem dos componentes e tokens escolhidos neste painel; não gere imagem independente, mockup substituto ou painel separado da aplicação.',
     'Ao implementar interface compatível com este perfil, integre o módulo no fluxo real; a mera presença dos arquivos não é entrega. Na conferência já prevista, observe no DOM a raiz data-nivoo-profile-revision='+revision+' e superfícies reais .nv-glass-surface, fontes carregadas, navegação e operação. O atributo sozinho não prova fidelidade nem funcionalidade.',

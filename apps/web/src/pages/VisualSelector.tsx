@@ -8,11 +8,18 @@ import { LOCAL_FONTS,loadImportedVisualFont,loadVisualFont,previewGoogleVisualFo
 
 type Props={questions:VisualQuestion[];onConfirm:(profile:VisualProfile)=>Promise<void>};
 type GoogleFontEntry={id:string;name:string;license:string;source:string;installed:boolean};
-const VISUAL_CHOICES_SESSION_KEY='nivoo.visual-selector.choices.v5';
-function readSessionChoices():Choices{
+const LEGACY_VISUAL_CHOICES_SESSION_KEY='nivoo.visual-selector.choices.v5';
+function visualChoicesSessionKey(questions:VisualQuestion[]):string{
+  const discovery=questions[0]?.visualDiscovery;
+  return discovery
+    ? `nivoo.visual-selector.choices.v6:${discovery.projectId}:${discovery.revision}`
+    : 'nivoo.visual-selector.choices.v6:unbound';
+}
+function readSessionChoices(storageKey:string):Choices{
   if(typeof window==='undefined')return {...emptyChoices};
   try{
-    const raw=window.sessionStorage.getItem(VISUAL_CHOICES_SESSION_KEY);
+    window.sessionStorage.removeItem(LEGACY_VISUAL_CHOICES_SESSION_KEY);
+    const raw=window.sessionStorage.getItem(storageKey);
     if(!raw)return {...emptyChoices};
     const parsed=JSON.parse(raw) as Partial<Choices>;
     const opacity=typeof parsed.glassOpacity==='number'&&Number.isFinite(parsed.glassOpacity)?Math.min(.82,Math.max(.08,parsed.glassOpacity)):emptyChoices.glassOpacity;
@@ -161,6 +168,7 @@ function Preview({style,palette,background,dark,mobile,density,heading,body,mono
 }
 
 export function VisualSelector({questions,onConfirm}:Props){
+  const choicesStorageKey=visualChoicesSessionKey(questions);
   const [catalog,setCatalog]=useState<Catalog|null>(null);
   const [fontStates,setFontStates]=useState<FontStates>({});
   useEffect(()=>{let live=true;for(const font of LOCAL_FONTS)void loadVisualFont(font).then(state=>{if(live)setFontStates(s=>({...s,[font.id]:state}));});return ()=>{live=false;};},[]);
@@ -171,7 +179,7 @@ export function VisualSelector({questions,onConfirm}:Props){
   const [googleImporting,setGoogleImporting]=useState('');
   const [googlePreviewing,setGooglePreviewing]=useState('');
   const [googlePreviewStates,setGooglePreviewStates]=useState<FontStates>({});
-  const [choices,setChoices]=useState<Choices>(readSessionChoices);
+  const [choices,setChoices]=useState<Choices>(()=>readSessionChoices(choicesStorageKey));
   const [dark,setDark]=useState(false);
   const [device,setDevice]=useState<'desktop'|'mobile'>(()=>typeof window!=='undefined'&&window.matchMedia('(max-width:600px)').matches?'mobile':'desktop');
   const [screen,setScreen]=useState<PreviewScreen>('dashboard');
@@ -180,7 +188,7 @@ export function VisualSelector({questions,onConfirm}:Props){
   const [retry,setRetry]=useState(0);
   const [saving,setSaving]=useState(false);
   const sending=useRef(false);
-  useEffect(()=>{try{window.sessionStorage.setItem(VISUAL_CHOICES_SESSION_KEY,JSON.stringify(choices));}catch{}},[choices]);
+  useEffect(()=>{try{window.sessionStorage.setItem(choicesStorageKey,JSON.stringify(choices));}catch{}},[choices,choicesStorageKey]);
   useEffect(()=>{
     let live=true;
     setLoading(true);setErro('');

@@ -4,6 +4,7 @@ import { resolveInside,caminhoDoProjeto } from '../../common/path-guard';
 import { liquidGlassTemplate } from '../../projects/liquid-glass-template';
 import type { Adoption } from './adoption-contract';
 import { approvedDesign,approvedDesignSource } from '../../projects/approved-design';
+import { selectedVisualStyleId } from '../../projects/visual-profile';
 
 type Row={id?:unknown;callsites?:unknown;notApplicable?:unknown;components?:unknown};
 const file=(root:string,p:string)=>{const f=resolveInside(root,p);if(!fs.statSync(f).isFile())throw Error('Não é arquivo: '+p);return fs.readFileSync(f,'utf8');};
@@ -73,6 +74,7 @@ export function verifyAdoptionInventory(root:string,a:Adoption,visual?:{profile:
   }
   if(a.artifact==='liquid-glass'&&visual){
     const design=approvedDesign(visual.profile,visual.revision);
+    if(selectedVisualStyleId(visual.profile)==='liquid-glass'&&!design)throw Error('O perfil Liquid Glass aprovado não pôde ser compilado integralmente; não aceite inventar ou substituir material, composição ou tokens.');
     if(design){
       if(file(root,a.packagePath+'/approved-design.tsx')!==approvedDesignSource(design))throw Error('Raiz do design aprovado foi alterada. Adapte o consumidor, não a identidade aprovada.');
       const profile=JSON.parse(file(root,a.packagePath+'/approved-profile.json'));

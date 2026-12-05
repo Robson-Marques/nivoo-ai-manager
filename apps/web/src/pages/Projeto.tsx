@@ -952,7 +952,7 @@ function Mensagem({ m, projetoId, podeFazer, onFazer, onMudou, onAbrirPrevia, on
         ? <p className="texto texto-catalogo-visual">Monte a identidade pelos controles visuais e confira a composição na prévia antes de continuar.</p>
         : !(m.kind === 'plano' && m.jobId) && !(m.kind === 'entrega' && m.jobId) && <TextoDaIa texto={m.content} />}
       {m.kind==='perfil-visual' ? (
-        onVisualConfirm&&validQuestions(m.perguntas,projetoId) ? <VisualSelector questions={m.perguntas} onConfirm={onVisualConfirm}/> : <span className="muted small">Seleção visual encerrada ou indisponível nesta mensagem. Solicite uma nova reformulação por template.</span>
+        onVisualConfirm&&validQuestions(m.perguntas,projetoId) ? <VisualSelector key={`${projetoId}:${m.id}`} questions={m.perguntas} onConfirm={onVisualConfirm}/> : <span className="muted small">Seleção visual encerrada ou indisponível nesta mensagem. Solicite uma nova reformulação por template.</span>
       ) : m.kind !== 'entrega' && Array.isArray(m.perguntas) && m.perguntas.length > 0 && (
         <PerguntasComOpcoes perguntas={m.perguntas} respondida={respondida} onResponder={onResponder} />
       )}
