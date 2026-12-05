@@ -1,6 +1,6 @@
 import {studioAlignmentSkills,selectSkills} from '../../src/specialties/skills';
 import {findTemplate,AREAS_INSTALADAS,STUDIO_WORKFLOW_VERSION} from '../../src/areas/area-templates';
-import {plannerRules} from '../../src/worker/planner/contract';
+import {plannerRepairRules,plannerRules} from '../../src/worker/planner/contract';
 describe('Studio Workflow e Skills coexistem',()=>{
   it('disponibiliza o pacote original e mantém a base Software',()=>{
     const t=findTemplate('studio-workflow')!;
@@ -42,6 +42,8 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).toContain('hipótese não verificada');
     expect(rules).toContain('não diga “corrigido”');
     expect(rules).toContain('FONTES INDICADAS SÃO OBRIGATÓRIAS');
+    expect(rules).toContain('FONTE DA SELEÇÃO VISUAL');
+    expect(rules).toContain('A ausência do anexo mencionado não bloqueia o trabalho');
     expect(rules).toContain('não preencha o espaço com comportamento inventado pela IA');
     expect(rules).toContain('build e typecheck não comprovam layout ou interação');
     expect(rules).toContain('asserções objetivas sobre o comportamento alterado e os fluxos adjacentes');
@@ -54,5 +56,13 @@ describe('Studio Workflow e Skills coexistem',()=>{
     expect(rules).not.toContain('Leia integralmente o componente relevante');
     const normal=plannerRules({media:false,softwareInterface:true,paidVideo:false}).join('\n');
     expect(normal).toContain('ausência de catálogo de especialidades');
+  });
+
+  it('corrige especificamente etapas de IA sem verificação determinística',()=>{
+    const repair=plannerRepairRules('Etapa conferir-previa usa conector de IA e exige verifyCommand (verificação determinística)').join('\n');
+    expect(repair).toContain('"conferir-previa"');
+    expect(repair).toContain('comando Bash determinístico');
+    expect(repair).toContain('MANUAL_APPROVAL');
+    expect(plannerRepairRules('Outro erro de contrato')).toEqual([]);
   });
 });

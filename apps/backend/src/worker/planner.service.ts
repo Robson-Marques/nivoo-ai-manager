@@ -44,6 +44,7 @@ import { ConversationsService } from '../conversations/conversations.service';
 import { historicoGit } from '../git/contexto-git';
 import { assessModel } from '../providers/model-capabilities';
 import { buildPlannerPrompt } from './planner/prompt';
+import { plannerRepairRules } from './planner/contract';
 import { extractJson,salvarTextoDaResposta,normalizarPerguntas } from './planner/response';
 import { ProjectProfileService } from '../projects/project-profile.service';
 import { registrarErro } from '../diagnostico/erros';
@@ -695,6 +696,7 @@ export class PlannerService {
               'ou COMMAND com verificação determinística adequada, nunca invente uma métrica.',
               'Não retire critérios importantes nem troque uma checagem semântica por simples existência',
               'para forçar aprovação. Prefira um critério operacional que prove a entrega pretendida.',
+              ...plannerRepairRules(erroInicial),
               'Responda SOMENTE um bloco JSON completo de tipo plano, com job íntegro.',
               'JSON ANTERIOR:',
               JSON.stringify(parsed),

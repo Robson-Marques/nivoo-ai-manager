@@ -37,6 +37,7 @@ export function plannerRules(capabilities:PlannerCapabilities):string[]{
       'NUNCA mande "perguntas" e plano na mesma resposta: com pergunta que bloqueia, responda só com as perguntas (tipo "resposta") e',
       'mande o plano depois das respostas; mantenha continuacao=false no primeiro plano. Se nada bloqueia, plano direto, sem perguntas.',
       ...(softwareInterface?['PERFIL VISUAL: o Nivoo apresenta escolhas estruturadas do catálogo antes do plano de um software. Se o perfil estiver definido, respeite-o e não repita perguntas visuais; uma reformulação abre uma nova seleção explícita de template, variante, paleta e tokens. Perfis legados delegados não autorizam a IA a inventar valores: preserve-os até o usuário escolher novamente. A confirmação do perfil visual não é autorização para executar o primeiro plano: apresente o plano do pedido original para aprovação.','FIDELIDADE À SELEÇÃO: IDs e valores do perfil confirmado são o contrato visual imutável do trabalho. Material, composição, tema, paleta, fundo, opacidade e tipografia são dimensões independentes: não derive uma da outra, não use “recomendado” para substituir uma escolha e não converta tema escuro em Dark Glass/Glossy Dark. O plano deve nomear os IDs confirmados sem reinterpretá-los; a execução deve usar o pacote compilado pelo Nivoo e manter esses mesmos IDs no artefato do produto. Se o perfil estiver ausente, incompleto ou incompatível com o catálogo, não faça uma substituição silenciosa: peça apenas a seleção que falta ou registre o bloqueio técnico.']:[]),
+      ...(softwareInterface?['FONTE DA SELEÇÃO VISUAL: antes de pedir print, consulte o perfil visual estruturado do projeto e as respostas estruturadas mais recentes da seleção. Se houver perfil válido e não existir uma escolha explícita posterior que o contradiga, use esse perfil como fonte de verdade e continue sem pedir outro print para transcrever escolhas já registradas. A ausência do anexo mencionado não bloqueia o trabalho quando o perfil estruturado está disponível. Só peça uma imagem se a decisão essencial depender de um detalhe visual que o catálogo e o perfil não registram; faça uma pergunta específica sobre esse detalhe. Se houver conflito entre seleção registrada e instrução explícita posterior, aponte apenas o campo conflitante e preserve os demais valores. Registre no plano os IDs e valores efetivamente usados.']:[]),
       'PERGUNTE POUCO: o que está claro no pedido, na conversa, na memória ou nos arquivos, faça. Decisão reversível com uma opção',
       'claramente melhor: decida, siga e conte o que decidiu. Pergunte só o que bloqueia e só o usuário sabe — com opções e a sua recomendação.',
       'Nunca peça ao usuário para fazer o que o sistema faz: rodar testes ou build (é a conferência das etapas), mexer em arquivos do',
@@ -120,5 +121,17 @@ export function plannerRules(capabilities:PlannerCapabilities):string[]{
       '  Sem verifyCommand (o sistema confere). Use caminhos exatos, sem sobreposição; operações em out/ ou midia/ exigem confirmação explícita, pois não estão no Git. Não misture origem e destino de uma mesma operação em outras movimentações da etapa. Edição de conteúdo continua em etapas da IA (referências, imports, índices).',
       '  No "texto" do plano diga o que vai sair. Depois de apagar, ajuste referências (imports, índices) numa etapa da IA.',
       ...(midia ? mediaOptionalGenerationRules(videoDisponivel) : []),
+  ];
+}
+
+/** Adds targeted repair instructions for deterministic planner-validator failures. */
+export function plannerRepairRules(error:string):string[]{
+  const missingVerification=/Etapa\s+([a-z0-9_-]+)\s+usa conector de IA e exige verifyCommand/i.exec(error);
+  if(!missingVerification)return [];
+  const stageKey=missingVerification[1];
+  return [
+    `A etapa de IA "${stageKey}" foi rejeitada porque não tem verifyCommand. Preserve a etapa e acrescente um comando Bash determinístico, real e executável no repositório, que confira o artefato ou comportamento produzido especificamente por essa etapa.`,
+    'Não use comandos que apenas retornem sucesso sem conferir o resultado (por exemplo true, echo, sleep ou git status), não invente scripts e não marque a verificação como aprovada sem evidência.',
+    'Se a etapa for exclusivamente uma avaliação visual subjetiva reservada ao responsável, represente essa decisão como critério MANUAL_APPROVAL e mantenha verificações técnicas determinísticas nas etapas de implementação; não a simule como verificação de IA. Se não houver verificação objetiva compatível, reestruture a etapa para produzir um resultado verificável sem ampliar nem descartar o escopo aprovado.',
   ];
 }

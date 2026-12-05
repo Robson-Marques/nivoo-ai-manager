@@ -10,7 +10,7 @@ O Nivoo combina a interface React em `apps/web`, a API NestJS/Prisma e um worker
 
 | Módulo | Fonte autoritativa e responsabilidade | Consumidores diretos |
 |---|---|---|
-| Planejador | `apps/backend/src/worker/planner/contract.ts`: protocolo de planejamento; `apps/backend/src/worker/planner/context.ts`: contexto permitido | `PlannerService`, testes unitários de planejamento |
+| Planejador | `apps/backend/src/worker/planner/contract.ts`: protocolo e instruções de reparo; `apps/backend/src/worker/planner/context.ts`: contexto permitido; `apps/backend/src/worker/planner.service.ts`: validação e reparo de plano; `apps/backend/src/projects/project-profile.service.ts`: perfil visual estruturado injetado | planejamento e reparos no `PlannerService`, testes unitários |
 | Conhecimento do Studio | `apps/backend/src/knowledge/studio-glossary.ts`: conceitos, sinônimos e dependências; `studio-retrieval.ts`: seleção de trechos com origem e hash | prompts do planejador e executor, testes de recuperação |
 | [Esforço do modelo](modules/model-effort.md) | `apps/backend/src/providers/model-catalog.service.ts`: níveis que o CLI anuncia; `model-effort.ts`: validação e seleção por conexão/modelo; `projects.service.ts`: persistência validada | seletor de modelo em `apps/web/src/Pecas.tsx`, planejador, executor e revisão Goldfish |
 | [Time tracking](modules/time-tracking.md) | `apps/backend/src/worker/step-executor.service.ts`: acumula duração de tentativas em `Job.activeSeconds`; `apps/backend/src/jobs/jobs.service.ts`: relatório `tempoAtivoSeg`; `apps/web/src/pages/Projeto.tsx`: exibe duração acumulada | UI de andamento/entrega e consumidores da API de relatório |
@@ -32,6 +32,7 @@ O [registro do módulo de prévia](modules/preview-workflow.md) detalha entradas
 
 - [Correção da prévia e do protocolo de leitura](records/2026-12-03-preview-workflow.md): registro desta mudança.
 - [Recuperação de conhecimento e lacunas do Studio](records/2026-12-04-studio-knowledge.md): escopo, método, evidência e pendências da integração.
+- [Seleção visual como fonte e reparo de planos](records/2026-12-05-planner-visual-source.md): uso do perfil estruturado sem print redundante e instruções específicas para corrigir `verifyCommand` ausente.
 - [Esforço por modelo e time tracking](records/2026-12-04-model-effort-time-tracking.md): seleção dinâmica de esforço Codex e duração ativa de trabalhos.
 - [React 19 e ícones Animate UI](records/2026-12-04-react-animate-ui.md): versões, regra do planejador, catálogos e starter.
 - A validação de teclado em aparelho real e a aceitação visual no servidor dependem da atualização operacional e de conferência no dispositivo. Typecheck e teste unitário não substituem essa prova.
